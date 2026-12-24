@@ -1,0 +1,14 @@
+{
+  "name": "modul-coding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal pembelajaran dasar coding interaktif dengan autentikasi akun dan sinkronisasi progres belajar.",
+  "scripts": {
+    "build": "bun build src/firebase-client.js --outfile=assets/firebase-client.js --bundle --format=esm --minify",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase": "^11.6.1"
+  }
+}

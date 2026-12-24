@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "ModuleProgress": {
+      "title": "Module Progress",
+      "description": "Per-user learning progress for a coding module, tracking completed chapters and last visited chapter.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner who owns this progress record.",
+          "maxLength": 128
+        },
+        "moduleId": {
+          "type": "string",
+          "description": "Slug identifier of the learning module (e.g. dasar-logika).",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "lastChapterId": {
+          "type": "string",
+          "description": "ID of the last opened chapter in this module (e.g. bab1).",
+          "maxLength": 32,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "completedChapters": {
+          "type": "array",
+          "description": "Deduplicated list of completed chapter IDs in this module.",
+          "items": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "maxItems": 50
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when this progress record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of the most recent progress update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "moduleId",
+        "lastChapterId",
+        "completedChapters",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearningHistoryEntry": {
+      "title": "Learning History Entry",
+      "description": "Timestamped learning milestone or saved pseudocode snapshot recorded for a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the learner who owns this history entry.",
+          "maxLength": 128
+        },
+        "moduleId": {
+          "type": "string",
+          "description": "Slug identifier of the module.",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "chapterId": {
+          "type": "string",
+          "description": "Chapter identifier associated with this event.",
+          "maxLength": 32,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "chapterTitle": {
+          "type": "string",
+          "description": "Human-readable chapter title for display in learning history.",
+          "maxLength": 150
+        },
+        "actionType": {
+          "type": "string",
+          "description": "Type of learning event: chapter_completed, quiz_passed, or code_saved.",
+          "enum": ["chapter_completed", "quiz_passed", "code_saved"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Short description of the completed milestone or saved code.",
+          "maxLength": 300
+        },
+        "codeSnippet": {
+          "type": "string",
+          "description": "Optional pseudocode saved by the learner (empty string if not a code snapshot).",
+          "maxLength": 8000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when this learning event occurred."
+        }
+      },
+      "required": [
+        "ownerId",
+        "moduleId",
+        "chapterId",
+        "chapterTitle",
+        "actionType",
+        "note",
+        "codeSnippet",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/module_progress/{progressId}": {
+      "schema": "ModuleProgress",
+      "description": "Private per-user progress documents keyed by {ownerId}_{moduleId}."
+    },
+    "/learning_history/{entryId}": {
+      "schema": "LearningHistoryEntry",
+      "description": "Private per-user learning history timeline and saved code snapshots."
+    }
+  }
+}

@@ -1,0 +1,96 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection module_progress (ID: {ownerId}_{moduleId}) -> fields:
+//     ownerId: string (required, immutable, <= 128, == request.auth.uid)
+//     moduleId: string (required, immutable, <= 64, ^[a-z0-9-]+$)
+//     lastChapterId: string (required, <= 32, ^[a-z0-9-]+$)
+//     completedChapters: list<string> (required, size <= 50, deduplicated)
+//     createdAt: timestamp (required, immutable)
+//     updatedAt: timestamp (required)
+// - Collection learning_history (ID: auto) -> fields:
+//     ownerId: string (required, immutable, <= 128, == request.auth.uid)
+//     moduleId: string (required, immutable, <= 64, ^[a-z0-9-]+$)
+//     chapterId: string (required, immutable, <= 32, ^[a-z0-9-]+$)
+//     chapterTitle: string (required, <= 150)
+//     actionType: string (required, in ['chapter_completed', 'quiz_passed', 'code_saved'])
+//     note: string (required, <= 300)
+//     codeSnippet: string (required, <= 8000)
+//     createdAt: timestamp (required, immutable)
+//
+// Access Matrix:
+// - module_progress -> get: owner (including own non-existent deterministic ID); list: owner (ownerId == request.auth.uid);
+//     create: owner (ownerId == request.auth.uid, ID == {uid}_{moduleId}, valid schema);
+//     update: owner (immutable ownerId/moduleId/createdAt, valid schema);
+//     delete: owner (ownerId == request.auth.uid)
+// - learning_history -> get/list: owner (ownerId == request.auth.uid);
+//     create: owner (ownerId == request.auth.uid, valid schema);
+//     update: denied (append-only history);
+//     delete: owner (ownerId == request.auth.uid)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isOwnProgressDocId(progressId) {
+      return progressId.split('_').size() == 2
+        && progressId.split('_')[0] == request.auth.uid
+        && progressId.split('_')[1].matches('^[a-z0-9-]+$');
+    }
+
+    function isValidModuleProgress(data) {
+      return data.keys().hasAll(['ownerId', 'moduleId', 'lastChapterId', 'completedChapters', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'moduleId', 'lastChapterId', 'completedChapters', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.moduleId is string && data.moduleId.size() > 0 && data.moduleId.size() <= 64 && data.moduleId.matches('^[a-z0-9-]+$')
+        && data.lastChapterId is string && data.lastChapterId.size() > 0 && data.lastChapterId.size() <= 32 && data.lastChapterId.matches('^[a-z0-9-]+$')
+        && data.completedChapters is list && data.completedChapters.size() <= 50 && data.completedChapters.toSet().size() == data.completedChapters.size()
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearningHistoryEntry(data) {
+      return data.keys().hasAll(['ownerId', 'moduleId', 'chapterId', 'chapterTitle', 'actionType', 'note', 'codeSnippet', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'moduleId', 'chapterId', 'chapterTitle', 'actionType', 'note', 'codeSnippet', 'createdAt'])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.moduleId is string && data.moduleId.size() > 0 && data.moduleId.size() <= 64 && data.moduleId.matches('^[a-z0-9-]+$')
+        && data.chapterId is string && data.chapterId.size() > 0 && data.chapterId.size() <= 32 && data.chapterId.matches('^[a-z0-9-]+$')
+        && data.chapterTitle is string && data.chapterTitle.size() > 0 && data.chapterTitle.size() <= 150
+        && data.actionType in ['chapter_completed', 'quiz_passed', 'code_saved']
+        && data.note is string && data.note.size() <= 300
+        && data.codeSnippet is string && data.codeSnippet.size() <= 8000
+        && data.createdAt is timestamp;
+    }
+
+    match /module_progress/{progressId} {
+      allow get: if isAuthenticated()
+        && ((resource == null && isOwnProgressDocId(progressId))
+          || (resource != null && resource.data.ownerId == request.auth.uid));
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && progressId == request.auth.uid + '_' + request.resource.data.moduleId
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidModuleProgress(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidModuleProgress(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'moduleId', 'createdAt']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /learning_history/{entryId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidLearningHistoryEntry(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

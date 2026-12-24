@@ -1118,6 +1118,72 @@
       .sidebar.open { transform: translateX(0); }
       .content-wrap { padding: 20px 16px 48px; }
     }
+    .account-box {
+      margin-top: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+    }
+    .account-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .account-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .account-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .account-info { min-width: 0; flex: 1; }
+    .account-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .account-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .auth-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .auth-banner.show { display: flex; }
+    .save-feedback {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+      margin-left: 4px;
+    }
   </style>
 </head>
 <body>
@@ -1144,6 +1210,24 @@
             <div class="progress-fill" id="progressFill"></div>
           </div>
         </div>
+        <div class="account-box" id="accountBox">
+          <div id="accountSignedOut">
+            <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">
+              Masuk dengan akun Google agar progres &amp; riwayat belajar tersimpan permanen.
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSignInSidebar" style="width:100%;">Masuk dengan Google</button>
+          </div>
+          <div id="accountSignedIn" style="display:none;">
+            <div class="account-row">
+              <div class="account-avatar" id="sidebarAvatar">U</div>
+              <div class="account-info">
+                <div class="account-name" id="sidebarUserName">Pengguna</div>
+                <div class="account-sub" id="sidebarUserEmail">Tersinkronisasi</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnSignOutSidebar" style="padding:4px 8px; font-size:11.5px;">Keluar</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <nav class="nav-list" id="navList"></nav>
@@ -1163,6 +1247,11 @@
       </header>
 
       <div class="content-wrap">
+        <div class="auth-banner" id="authBanner" role="alert">
+          <span id="authBannerText"></span>
+          <a class="btn btn-primary btn-sm" id="authOpenBrowserLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Buka di Browser untuk Masuk</a>
+        </div>
+
         <header class="chapter-header">
           <div class="chapter-kicker" id="chapterKicker">Bab 1 dari 6</div>
           <h1 id="chapterTitle">Memuat...</h1>
@@ -1184,6 +1273,7 @@
               <button type="button" class="btn btn-sm" id="btnPlay" title="Putar animasi baris demi baris">▷ Animasi</button>
               <button type="button" class="btn btn-sm" id="btnPrevStep" title="Mundur 1 langkah" disabled>←</button>
               <button type="button" class="btn btn-sm" id="btnNextStep" title="Maju 1 langkah">Langkah →</button>
+              <button type="button" class="btn btn-sm" id="btnSaveCode" title="Simpan kode ke riwayat akun">Simpan Kode</button>
               <button type="button" class="btn btn-sm" id="btnResetCode" title="Kembalikan kode awal">Reset</button>
             </div>
           </div>
@@ -1344,9 +1434,18 @@
     </div>
   </div>
 
-  <script>
-  (function () {
-    "use strict";
+  <script type="module">
+    import {
+      subscribeAuth,
+      signInWithGoogle,
+      signOutUser,
+      subscribeModuleProgress,
+      saveModuleProgress,
+      recordLearningHistory,
+      getStandaloneUrl
+    } from "../../assets/firebase-client.js";
+
+    const MODULE_ID = "dasar-logika";
 
     /* =========================================================================
        1. PSEUDOCODE INTERPRETER (Tokenizer, Recursive-Descent Parser, Tracer)
@@ -2909,27 +3008,21 @@ console.log(total / daftar.length);`
     ];
 
     /* =========================================================================
-       3. STATE & STORAGE (Safe fallback when localStorage is unavailable)
+       3. STATE & CLOUD SYNC
        ========================================================================= */
 
-    const storageKey = "modul_dasar_coding_state_v1";
-    const memoryFallback = {};
-    function loadState() {
-      try {
-        const raw = window.localStorage.getItem(storageKey);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return memoryFallback.state || { currentIdx: 0, completed: {}, theme: "light" };
-    }
-    function saveState(st) {
-      memoryFallback.state = st;
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(st));
-      } catch (_) {}
-    }
+    let currentUser = null;
+    let unsubProgress = null;
+    let hasLoadedInitialCloudProgress = false;
+    const quizLoggedKeys = new Set();
 
-    const appState = loadState();
-    let currentChapterIdx = Math.min(Math.max(appState.currentIdx || 0, 0), CHAPTERS.length - 1);
+    const appState = {
+      currentIdx: 0,
+      completed: {},
+      theme: "light"
+    };
+
+    let currentChapterIdx = 0;
     let currentLangTab = "pseudo";
     let currentInspectorTab = "output";
     let execTrace = [];
@@ -2947,6 +3040,16 @@ console.log(total / daftar.length);`
       navList: document.getElementById("navList"),
       progressLabel: document.getElementById("progressLabel"),
       progressFill: document.getElementById("progressFill"),
+      accountSignedOut: document.getElementById("accountSignedOut"),
+      accountSignedIn: document.getElementById("accountSignedIn"),
+      btnSignInSidebar: document.getElementById("btnSignInSidebar"),
+      btnSignOutSidebar: document.getElementById("btnSignOutSidebar"),
+      sidebarAvatar: document.getElementById("sidebarAvatar"),
+      sidebarUserName: document.getElementById("sidebarUserName"),
+      sidebarUserEmail: document.getElementById("sidebarUserEmail"),
+      authBanner: document.getElementById("authBanner"),
+      authBannerText: document.getElementById("authBannerText"),
+      authOpenBrowserLink: document.getElementById("authOpenBrowserLink"),
       mobileTitle: document.getElementById("mobileTitle"),
       chapterKicker: document.getElementById("chapterKicker"),
       chapterTitle: document.getElementById("chapterTitle"),
@@ -2974,6 +3077,7 @@ console.log(total / daftar.length);`
       btnPlay: document.getElementById("btnPlay"),
       btnPrevStep: document.getElementById("btnPrevStep"),
       btnNextStep: document.getElementById("btnNextStep"),
+      btnSaveCode: document.getElementById("btnSaveCode"),
       btnResetCode: document.getElementById("btnResetCode"),
       btnToggleHint: document.getElementById("btnToggleHint"),
       btnLoadSolution: document.getElementById("btnLoadSolution"),
@@ -2992,11 +3096,43 @@ console.log(total / daftar.length);`
        5. RENDERING FUNCTIONS
        ========================================================================= */
 
+    function showAuthBanner(message, showExternalLink = false, externalUrl = "") {
+      el.authBannerText.textContent = message;
+      if (showExternalLink) {
+        el.authOpenBrowserLink.href = externalUrl || getStandaloneUrl();
+        el.authOpenBrowserLink.style.display = "inline-flex";
+      } else {
+        el.authOpenBrowserLink.style.display = "none";
+      }
+      el.authBanner.classList.add("show");
+    }
+
+    function hideAuthBanner() {
+      el.authBanner.classList.remove("show");
+    }
+
+    function renderAccountBox() {
+      if (!currentUser) {
+        el.accountSignedOut.style.display = "block";
+        el.accountSignedIn.style.display = "none";
+        return;
+      }
+      el.accountSignedOut.style.display = "none";
+      el.accountSignedIn.style.display = "block";
+      const name = currentUser.displayName || "Pembelajar";
+      el.sidebarUserName.textContent = name;
+      el.sidebarUserEmail.textContent = currentUser.email || "Tersimpan di akun";
+      if (currentUser.photoURL) {
+        el.sidebarAvatar.innerHTML = `<img src="${escapeHtml(currentUser.photoURL)}" alt="${escapeHtml(name)}" referrerpolicy="no-referrer" />`;
+      } else {
+        el.sidebarAvatar.textContent = name.charAt(0).toUpperCase();
+      }
+    }
+
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
       el.btnTheme.textContent = theme === "dark" ? "Terang" : "Gelap";
       appState.theme = theme;
-      saveState(appState);
     }
 
     function updateProgressUI() {
@@ -3260,6 +3396,41 @@ console.log(total / daftar.length);`
       el.langCodePreview.textContent = ch.bridge[currentLangTab] || "";
     }
 
+    function getCompletedChapterIds() {
+      return CHAPTERS.filter((c) => appState.completed[c.id]).map((c) => c.id);
+    }
+
+    function handleAuthResultError(res) {
+      if (!res || res.redirected) return;
+      if (res.error) {
+        if (res.needsExternalBrowser) {
+          showAuthBanner(
+            "Jendela masuk Google terblokir oleh pratinjau/popup browser. Buka halaman ini di tab browser penuh untuk masuk.",
+            true,
+            res.standaloneUrl
+          );
+        } else {
+          showAuthBanner("Gagal masuk: " + res.error);
+        }
+      }
+    }
+
+    async function persistProgressToCloud({ promptSignIn = false } = {}) {
+      if (!currentUser && !promptSignIn) return { saved: false };
+      const ch = CHAPTERS[currentChapterIdx];
+      try {
+        const res = await saveModuleProgress(MODULE_ID, {
+          lastChapterId: ch.id,
+          completedChapters: getCompletedChapterIds()
+        });
+        if (!res.saved) handleAuthResultError(res);
+        return res;
+      } catch (err) {
+        showAuthBanner("Gagal menyimpan progres ke akun: " + (err.message || err));
+        return { saved: false };
+      }
+    }
+
     function renderQuiz(ch) {
       el.quizContainer.innerHTML = "";
       ch.quiz.forEach((item, qIdx) => {
@@ -3278,12 +3449,25 @@ console.log(total / daftar.length);`
           btn.type = "button";
           btn.className = "quiz-opt";
           btn.textContent = optText;
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             optsWrap.querySelectorAll(".quiz-opt").forEach((b) => b.classList.remove("correct", "wrong"));
             if (oIdx === item.answer) {
               btn.classList.add("correct");
               fb.className = "quiz-feedback show ok";
               fb.textContent = item.explain;
+              const quizKey = `${ch.id}_q${qIdx}`;
+              if (currentUser && !quizLoggedKeys.has(quizKey)) {
+                quizLoggedKeys.add(quizKey);
+                try {
+                  await recordLearningHistory({
+                    moduleId: MODULE_ID,
+                    chapterId: ch.id,
+                    chapterTitle: `Bab ${ch.num}: ${ch.shortTitle}`,
+                    actionType: "quiz_passed",
+                    note: `Menjawab benar soal pemahaman #${qIdx + 1}`
+                  });
+                } catch (_) {}
+              }
             } else {
               btn.classList.add("wrong");
               fb.className = "quiz-feedback show no";
@@ -3296,11 +3480,10 @@ console.log(total / daftar.length);`
       });
     }
 
-    function loadChapter(idx) {
+    function loadChapter(idx, { syncCloud = true } = {}) {
       stopAnimation();
       currentChapterIdx = idx;
       appState.currentIdx = idx;
-      saveState(appState);
 
       const ch = CHAPTERS[idx];
       el.mobileTitle.textContent = `Bab ${ch.num}: ${ch.shortTitle}`;
@@ -3337,6 +3520,12 @@ console.log(total / daftar.length);`
       el.btnToggleComplete.textContent = isDone ? "✓ Bab Selesai (Batalkan)" : "Tandai Bab Selesai";
 
       renderSidebar();
+      if (window.location.hash !== `#${ch.id}`) {
+        try { window.history.replaceState(null, "", `#${ch.id}`); } catch (_) {}
+      }
+      if (syncCloud && currentUser) {
+        persistProgressToCloud({ promptSignIn: false });
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -3387,6 +3576,38 @@ console.log(total / daftar.length);`
       clearExecution();
     });
 
+    el.btnSaveCode.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const code = el.codeEditor.value.trim();
+      if (!code) return;
+      const origLabel = el.btnSaveCode.textContent;
+      el.btnSaveCode.disabled = true;
+      el.btnSaveCode.textContent = "Menyimpan...";
+      try {
+        const res = await recordLearningHistory({
+          moduleId: MODULE_ID,
+          chapterId: ch.id,
+          chapterTitle: `Bab ${ch.num}: ${ch.shortTitle}`,
+          actionType: "code_saved",
+          note: `Menyimpan latihan pseudocode di Bab ${ch.num}`,
+          codeSnippet: code
+        });
+        if (res.saved) {
+          el.btnSaveCode.textContent = "✓ Tersimpan";
+          await persistProgressToCloud({ promptSignIn: false });
+          setTimeout(() => { el.btnSaveCode.textContent = origLabel; }, 1800);
+        } else {
+          handleAuthResultError(res);
+          el.btnSaveCode.textContent = origLabel;
+        }
+      } catch (err) {
+        showAuthBanner("Gagal menyimpan kode: " + (err.message || err));
+        el.btnSaveCode.textContent = origLabel;
+      } finally {
+        el.btnSaveCode.disabled = false;
+      }
+    });
+
     document.querySelectorAll(".inspector-tab").forEach((btn) => {
       btn.addEventListener("click", () => setInspectorTab(btn.getAttribute("data-tab")));
     });
@@ -3414,25 +3635,66 @@ console.log(total / daftar.length);`
       if (currentChapterIdx > 0) loadChapter(currentChapterIdx - 1);
     });
 
-    el.btnNextChapter.addEventListener("click", () => {
+    el.btnNextChapter.addEventListener("click", async () => {
       const ch = CHAPTERS[currentChapterIdx];
-      appState.completed[ch.id] = true;
-      saveState(appState);
-      if (currentChapterIdx < CHAPTERS.length - 1) {
-        loadChapter(currentChapterIdx + 1);
-      } else {
-        loadChapter(0);
+      const nextIdx = currentChapterIdx < CHAPTERS.length - 1 ? currentChapterIdx + 1 : 0;
+      if (currentUser) {
+        const wasDone = Boolean(appState.completed[ch.id]);
+        appState.completed[ch.id] = true;
+        if (!wasDone) {
+          try {
+            await recordLearningHistory({
+              moduleId: MODULE_ID,
+              chapterId: ch.id,
+              chapterTitle: `Bab ${ch.num}: ${ch.shortTitle}`,
+              actionType: "chapter_completed",
+              note: `Menyelesaikan Bab ${ch.num}: ${ch.shortTitle}`
+            });
+          } catch (_) {}
+        }
       }
+      loadChapter(nextIdx);
     });
 
-    el.btnToggleComplete.addEventListener("click", () => {
+    el.btnToggleComplete.addEventListener("click", async () => {
       const ch = CHAPTERS[currentChapterIdx];
-      appState.completed[ch.id] = !appState.completed[ch.id];
-      saveState(appState);
+      const targetCompleted = !appState.completed[ch.id];
+      const prevCompleted = Boolean(appState.completed[ch.id]);
+
+      appState.completed[ch.id] = targetCompleted;
+      const res = await persistProgressToCloud({ promptSignIn: true });
+      if (!res.saved) {
+        appState.completed[ch.id] = prevCompleted;
+        return;
+      }
+
+      if (targetCompleted) {
+        try {
+          await recordLearningHistory({
+            moduleId: MODULE_ID,
+            chapterId: ch.id,
+            chapterTitle: `Bab ${ch.num}: ${ch.shortTitle}`,
+            actionType: "chapter_completed",
+            note: `Menandai selesai Bab ${ch.num}: ${ch.shortTitle}`
+          });
+        } catch (_) {}
+      }
+
       el.btnToggleComplete.textContent = appState.completed[ch.id]
         ? "✓ Bab Selesai (Batalkan)"
         : "Tandai Bab Selesai";
       renderSidebar();
+    });
+
+    // Auth buttons in sidebar
+    el.btnSignInSidebar.addEventListener("click", async () => {
+      hideAuthBanner();
+      const res = await signInWithGoogle();
+      handleAuthResultError(res);
+    });
+
+    el.btnSignOutSidebar.addEventListener("click", async () => {
+      await signOutUser();
     });
 
     // Modal
@@ -3463,7 +3725,7 @@ console.log(total / daftar.length);`
     el.btnMenu.addEventListener("click", openMobileDrawer);
     el.drawerBackdrop.addEventListener("click", closeMobileDrawer);
 
-    // Init (support deep-link hash #bab1..#bab6 from homepage roadmap)
+    // Hash routing & Auth subscription
     function resolveChapterFromHash() {
       const hash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
       if (!hash) return null;
@@ -3478,10 +3740,53 @@ console.log(total / daftar.length);`
       }
     });
 
-    applyTheme(appState.theme || "light");
+    subscribeAuth((user) => {
+      if (unsubProgress) { unsubProgress(); unsubProgress = null; }
+      currentUser = user;
+      renderAccountBox();
+
+      if (!user) {
+        hasLoadedInitialCloudProgress = false;
+        appState.completed = {};
+        const ch = CHAPTERS[currentChapterIdx];
+        el.btnToggleComplete.textContent = "Tandai Bab Selesai";
+        renderSidebar();
+        return;
+      }
+
+      hideAuthBanner();
+      unsubProgress = subscribeModuleProgress(
+        user.uid,
+        MODULE_ID,
+        (docData) => {
+          const nextCompleted = {};
+          if (docData && Array.isArray(docData.completedChapters)) {
+            docData.completedChapters.forEach((cid) => { nextCompleted[cid] = true; });
+          }
+          appState.completed = nextCompleted;
+
+          if (!hasLoadedInitialCloudProgress && docData && docData.lastChapterId && resolveChapterFromHash() === null) {
+            const savedIdx = CHAPTERS.findIndex((c) => c.id === docData.lastChapterId);
+            if (savedIdx >= 0 && savedIdx !== currentChapterIdx) {
+              hasLoadedInitialCloudProgress = true;
+              loadChapter(savedIdx, { syncCloud: false });
+              return;
+            }
+          }
+          hasLoadedInitialCloudProgress = true;
+
+          const ch = CHAPTERS[currentChapterIdx];
+          const isDone = Boolean(appState.completed[ch.id]);
+          el.btnToggleComplete.textContent = isDone ? "✓ Bab Selesai (Batalkan)" : "Tandai Bab Selesai";
+          renderSidebar();
+        },
+        (err) => showAuthBanner("Gagal menyinkronkan progres: " + err.message)
+      );
+    });
+
+    applyTheme("light");
     const initialFromHash = resolveChapterFromHash();
-    loadChapter(initialFromHash !== null ? initialFromHash : currentChapterIdx);
-  })();
+    loadChapter(initialFromHash !== null ? initialFromHash : 0, { syncCloud: false });
   </script>
 </body>
 </html>
