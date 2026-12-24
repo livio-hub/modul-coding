@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modul Coding — Portal Belajar Pemrograman Mandiri</title>
-  <meta name="description" content="Kumpulan modul pembelajaran coding interaktif dari nol: mulai dari algoritma & logika pemrograman netral bahasa hingga topik lanjutan." />
+  <title>Modul Coding — Jalur Belajar Pemrograman dari Nol</title>
+  <meta name="description" content="Jalur belajar coding bertahap untuk pemula mandiri: mulai dari algoritma & logika dasar hingga membangun proyek nyata langsung di browser." />
   <style>
     :root {
       --bg: #f6f5f1;
@@ -20,8 +20,10 @@
       --accent-ink: #ffffff;
       --success: #15803d;
       --success-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
       --shadow-sm: 0 1px 2px rgba(20, 24, 30, 0.05);
-      --shadow-md: 0 8px 24px rgba(20, 24, 30, 0.07);
+      --shadow-md: 0 10px 26px rgba(20, 24, 30, 0.07);
       --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
@@ -43,8 +45,10 @@
       --accent-ink: #0a1414;
       --success: #4ade80;
       --success-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -62,22 +66,23 @@
 
     a { color: inherit; }
 
+    /* Top Navigation */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
     .topbar-inner {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
-      padding: 14px 24px;
+      padding: 13px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
     .brand {
@@ -105,6 +110,7 @@
       font-weight: 800;
       font-size: 15.5px;
       letter-spacing: -0.015em;
+      line-height: 1.2;
     }
 
     .brand-sub {
@@ -112,12 +118,34 @@
       color: var(--text-muted);
     }
 
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
+      padding: 9px 15px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--surface);
@@ -127,6 +155,7 @@
       cursor: pointer;
       text-decoration: none;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
     }
 
     .btn:hover { background: var(--surface-subtle); }
@@ -148,16 +177,28 @@
       font-size: 12.5px;
     }
 
+    /* Page Container */
     .wrap {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
-      padding: 40px 24px 72px;
+      padding: 36px 24px 72px;
     }
 
-    .hero {
-      padding-bottom: 28px;
+    /* Hero + Continue Learning Split */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: stretch;
+      padding-bottom: 34px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 28px;
+      margin-bottom: 34px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .hero-kicker {
@@ -169,117 +210,430 @@
       margin-bottom: 8px;
     }
 
-    .hero h1 {
-      margin: 0 0 10px;
-      font-size: clamp(26px, 4vw, 36px);
-      line-height: 1.18;
+    .hero-copy h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3.6vw, 36px);
+      line-height: 1.16;
       letter-spacing: -0.025em;
       font-weight: 800;
-      max-width: 22ch;
     }
 
-    .hero p {
-      margin: 0;
+    .hero-copy p {
+      margin: 0 0 20px;
       color: var(--text-muted);
-      font-size: 16px;
-      max-width: 64ch;
+      font-size: 15.5px;
+      max-width: 54ch;
     }
 
-    .section-head {
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Continue Learning Panel */
+    .resume-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .resume-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .resume-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .resume-pct {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .resume-progress-track {
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .resume-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .resume-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .resume-current {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .resume-current-kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .resume-current-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .resume-current-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .resume-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .resume-actions .btn-primary {
+      flex: 1;
+    }
+
+    /* Roadmap Section */
+    .roadmap-head {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 22px;
     }
 
-    .section-head h2 {
+    .roadmap-head h2 {
       margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
     }
 
-    .section-head span {
-      font-size: 13px;
+    .roadmap-head p {
+      margin: 0;
+      font-size: 13.5px;
       color: var(--text-muted);
     }
 
-    .module-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 16px;
-      margin-bottom: 36px;
+    /* Vertical Learning Path Timeline */
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-left: 46px;
     }
 
-    .module-card {
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 17px;
+      top: 18px;
+      bottom: 18px;
+      width: 2px;
+      background: var(--border-strong);
+    }
+
+    .phase-divider {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      margin-bottom: -4px;
+    }
+
+    .phase-dot {
+      position: absolute;
+      left: -34px;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+    }
+
+    .phase-dot.future {
+      border-color: var(--border-strong);
+    }
+
+    .phase-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .step-item {
+      position: relative;
+    }
+
+    .step-node {
+      position: absolute;
+      left: -46px;
+      top: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 2;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .step-item.ready .step-node {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .step-item.completed .step-node {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .step-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 20px 22px;
       box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .module-card.ready:hover {
+    .step-item.ready .step-card:hover {
       border-color: var(--accent);
       box-shadow: var(--shadow-md);
     }
 
-    .module-card.planned {
+    .step-item.planned .step-card {
       background: var(--surface-subtle);
       border-style: dashed;
       box-shadow: none;
     }
 
-    .card-top {
+    .step-card-head {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
+      margin-bottom: 10px;
     }
 
-    .mod-num {
-      font-family: var(--font-mono);
-      font-size: 12px;
+    .step-title-block h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
       font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 64ch;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-active {
+      background: var(--accent-soft);
       color: var(--accent);
     }
 
-    .status-badge {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .badge-done {
       background: var(--success-soft);
       color: var(--success);
     }
 
-    .status-badge.soon {
+    .badge-soon {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-muted);
     }
 
-    .module-card h3 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.3;
+    /* Module Progress Bar inside Active Step */
+    .mod-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
     }
 
-    .module-card p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--text-muted);
+    .mod-progress-track {
       flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
     }
 
-    .tag-row {
+    .mod-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .mod-progress-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Chapter Jump Grid */
+    .chapter-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+
+    .chapter-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .chapter-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .chapter-chip.done {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .chapter-chip.last-visited {
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .chip-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .chapter-chip.done .chip-num {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .chapter-chip.last-visited:not(.done) .chip-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .chip-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .step-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -288,25 +642,20 @@
     .tag {
       font-family: var(--font-mono);
       font-size: 11.5px;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 5px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       color: var(--text-muted);
     }
 
-    .progress-inline {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+    .step-item.planned .tag {
+      background: var(--surface);
     }
 
+    /* Footer */
     .footer {
+      margin-top: 42px;
       padding-top: 20px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -325,9 +674,22 @@
 
     .footer a:hover { text-decoration: underline; }
 
-    @media (max-width: 640px) {
+    /* Responsive */
+    @media (max-width: 820px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
       .topbar-inner { padding: 12px 16px; }
-      .wrap { padding: 26px 16px 56px; }
+      .nav-link.hide-sm { display: none; }
+      .wrap { padding: 24px 16px 56px; }
+      .timeline { padding-left: 36px; }
+      .timeline::before { left: 13px; }
+      .step-node { left: -36px; width: 28px; height: 28px; font-size: 11.5px; border-radius: 8px; }
+      .phase-dot { left: -28px; }
+      .step-card { padding: 16px; }
     }
   </style>
 </head>
@@ -338,36 +700,75 @@
         <div class="brand-mark">{ }</div>
         <div>
           <div class="brand-title">Modul Coding</div>
-          <div class="brand-sub">Belajar Pemrograman Bertahap</div>
+          <div class="brand-sub">Jalur Belajar Pemrograman Mandiri</div>
         </div>
       </a>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <a class="btn btn-sm" href="https://github.com/livio-hub/modul-coding" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <nav class="nav-actions" aria-label="Navigasi utama">
+        <a class="nav-link hide-sm" href="#jalur-belajar">Jalur Belajar</a>
+        <a class="nav-link" href="https://github.com/livio-hub/modul-coding" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button type="button" class="btn btn-sm" id="btnTheme">Gelap</button>
-      </div>
+      </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero">
-      <div class="hero-kicker">Kurikulum Terbuka &amp; Interaktif</div>
-      <h1>Belajar Dasar Coding Langsung dari Browser</h1>
-      <p>
-        Kumpulan modul belajar mandiri yang dirancang berjenjang dari nol. Setiap modul bisa langsung dipraktikkan tanpa perlu instalasi apa pun di komputer.
-      </p>
+    <!-- Hero + Panel Lanjut Belajar -->
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <div class="hero-kicker">Kurikulum Bertahap · Tanpa Instalasi</div>
+        <h1>Belajar Coding dari Nol, Satu Langkah Setiap Kali</h1>
+        <p>
+          Ikuti jalur belajar terstruktur yang dimulai dari cara berpikir algoritmik netral bahasa hingga membangun proyek nyata — semua bisa dipraktikkan langsung di browser.
+        </p>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+
+      <!-- Panel Lanjut Belajar -->
+      <aside class="resume-card" aria-label="Panel Lanjut Belajar">
+        <div>
+          <div class="resume-top">
+            <span class="resume-label" id="resumeLabel">Lanjut Belajar</span>
+            <span class="resume-pct" id="resumePct">0%</span>
+          </div>
+          <div style="margin-top:10px;">
+            <div class="resume-progress-track">
+              <div class="resume-progress-fill" id="resumeFill"></div>
+            </div>
+            <div class="resume-meta">
+              <span id="resumeCountText">0 dari 6 bab selesai</span>
+              <span id="resumeStatusText">Baru mulai</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="resume-current">
+          <div class="resume-current-kicker" id="resumeCurrentKicker">Terakhir dibuka · Modul 01</div>
+          <div class="resume-current-title" id="resumeCurrentTitle">Bab 1: Apa Itu Algoritma?</div>
+          <div class="resume-current-sub" id="resumeCurrentSub">Urutan langkah logis &amp; pola Input–Proses–Output</div>
+        </div>
+
+        <div class="resume-actions">
+          <a class="btn btn-primary" id="resumePrimaryBtn" href="modul/dasar-logika/index.html#bab1">Mulai Belajar →</a>
+          <button type="button" class="btn btn-sm" id="btnResetProgress" title="Reset progres belajar tersimpan" style="display:none;">Ulangi</button>
+        </div>
+      </aside>
     </section>
 
-    <section>
-      <div class="section-head">
-        <h2>Daftar Modul</h2>
-        <span id="moduleCountLabel">1 modul aktif</span>
+    <!-- Jalur Belajar Bertahap -->
+    <section id="jalur-belajar">
+      <div class="roadmap-head">
+        <div>
+          <h2>Jalur Belajar Bertahap</h2>
+          <p>Selesaikan modul secara berurutan dari atas ke bawah. Progresmu tersimpan otomatis di browser ini.</p>
+        </div>
       </div>
-      <div class="module-grid" id="moduleGrid"></div>
+
+      <div class="timeline" id="roadmapTimeline"></div>
     </section>
 
     <footer class="footer">
-      <span>Dihosting gratis di GitHub Pages · Struktur siap dikembangkan untuk modul-modul berikutnya.</span>
-      <a href="https://github.com/livio-hub/modul-coding" target="_blank" rel="noopener noreferrer">Lihat Repository →</a>
+      <span>Modul Coding · Terbuka &amp; terus dikembangkan bertahap di GitHub Pages.</span>
+      <a href="https://github.com/livio-hub/modul-coding" target="_blank" rel="noopener noreferrer">Kontribusi atau tambah modul di GitHub →</a>
     </footer>
   </main>
 
@@ -375,48 +776,81 @@
   (function () {
     "use strict";
 
-    // Tambahkan modul baru di daftar ini setelah membuat folder modul/<slug>/index.html
-    const MODULES = [
+    const THEME_STORAGE_KEY = "modul_dasar_coding_state_v1";
+
+    // Pendaftaran Jalur Belajar — tambahkan modul baru ke daftar ini saat folder modul/<slug>/index.html dibuat
+    const LEARNING_PATH = [
       {
-        num: "MODUL 01",
+        phase: "Fase 1 · Fondasi Berpikir Komputasional",
+        id: "dasar-logika",
+        stepNum: "01",
         title: "Algoritma & Logika Dasar",
-        description: "Fondasi berpikir komputasional netral bahasa: urutan instruksi, variabel, percabangan, perulangan, fungsi, dan proyek mini lengkap dengan Lab Pseudocode Bahasa Indonesia.",
+        description: "Membangun pola pikir pemrograman yang berlaku di semua bahasa: urutan langkah, variabel, percabangan, perulangan, fungsi, dan proyek mini dengan Lab Pseudocode Bahasa Indonesia.",
         href: "modul/dasar-logika/index.html",
         status: "ready",
-        tags: ["Pemula Total", "6 Bab", "Lab Interaktif"],
+        estimate: "~60 menit",
+        tags: ["Pemula Total", "Netral Bahasa", "Lab Interaktif"],
         storageKey: "modul_dasar_coding_state_v1",
-        totalChapters: 6
+        chapters: [
+          { id: "bab1", num: 1, title: "Apa Itu Algoritma?", desc: "Urutan langkah logis & pola Input–Proses–Output" },
+          { id: "bab2", num: 2, title: "Variabel & Tipe Data", desc: "Menyimpan angka, teks, logika, dan daftar di memori" },
+          { id: "bab3", num: 3, title: "Percabangan (Logika)", desc: "Mengambil keputusan dengan JIKA, SELAIN JIKA, SELAINNYA" },
+          { id: "bab4", num: 4, title: "Perulangan (Looping)", desc: "Otomatisasi tugas berulang dengan ULANGI, UNTUK, SELAMA" },
+          { id: "bab5", num: 5, title: "Fungsi & Dekomposisi", desc: "Memecah masalah besar menjadi blok yang bisa dipakai ulang" },
+          { id: "bab6", num: 6, title: "Proyek Mini & Langkah Lanjut", desc: "Menggabungkan semua konsep & peta ke Python / JS" }
+        ]
       },
       {
-        num: "MODUL 02",
+        phase: "Fase 2 · Membangun Antarmuka Web",
+        id: "html-css-dasar",
+        stepNum: "02",
         title: "HTML & CSS Dasar",
-        description: "Rencana pengembangan berikutnya: menyusun struktur halaman web modern dan menata tampilan responsif dengan live preview.",
+        description: "Merancang struktur halaman web semantik dan menata tampilan responsif (Flexbox, Grid, tipografi) lengkap dengan live preview interaktif.",
         href: null,
         status: "planned",
-        tags: ["Segera Hadir", "Web Dasar"]
+        estimate: "Rencana",
+        tags: ["Segera Hadir", "Struktur Web", "Desain Responsif"],
+        chapters: []
       },
       {
-        num: "MODUL 03",
-        title: "JavaScript / Python Praktis",
-        description: "Rencana pengembangan berikutnya: menerjemahkan logika algoritma ke bahasa pemrograman nyata lewat proyek interaktif.",
+        phase: "Fase 3 · Bahasa Pemrograman Nyata",
+        id: "javascript-praktis",
+        stepNum: "03",
+        title: "JavaScript Praktis untuk Web",
+        description: "Menerjemahkan logika algoritma ke JavaScript nyata: manipulasi DOM, event interaktif, hingga membangun aplikasi mini di browser.",
         href: null,
         status: "planned",
-        tags: ["Segera Hadir", "Bahasa Nyata"]
+        estimate: "Rencana",
+        tags: ["Segera Hadir", "JavaScript", "Proyek Web"],
+        chapters: []
+      },
+      {
+        phase: null,
+        id: "python-otomasi",
+        stepNum: "04",
+        title: "Python & Otomatisasi Dasar",
+        description: "Mengolah data, teks, dan daftar menggunakan Python dengan sintaks yang bersih dan dekat dengan pseudocode di Modul 01.",
+        href: null,
+        status: "planned",
+        estimate: "Rencana",
+        tags: ["Segera Hadir", "Python", "Olah Data"],
+        chapters: []
       }
     ];
 
-    function readProgress(key, total) {
-      if (!key || !total) return null;
+    function readModuleState(storageKey) {
+      if (!storageKey) return { currentIdx: 0, completed: {} };
       try {
-        const raw = window.localStorage.getItem(key);
-        if (!raw) return `0 / ${total} bab selesai`;
+        const raw = window.localStorage.getItem(storageKey);
+        if (!raw) return { currentIdx: 0, completed: {} };
         const parsed = JSON.parse(raw);
-        const done = parsed && parsed.completed
-          ? Object.values(parsed.completed).filter(Boolean).length
-          : 0;
-        return `${done} / ${total} bab selesai`;
+        return {
+          currentIdx: typeof parsed.currentIdx === "number" ? parsed.currentIdx : 0,
+          completed: parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {},
+          hasVisited: true
+        };
       } catch (_) {
-        return `${total} bab tersedia`;
+        return { currentIdx: 0, completed: {}, hasVisited: false };
       }
     }
 
@@ -425,54 +859,191 @@
       const btn = document.getElementById("btnTheme");
       btn.textContent = theme === "dark" ? "Terang" : "Gelap";
       try {
-        const key = "modul_dasar_coding_state_v1";
-        const cur = JSON.parse(window.localStorage.getItem(key) || "{}");
+        const cur = JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY) || "{}");
         cur.theme = theme;
-        window.localStorage.setItem(key, JSON.stringify(cur));
+        window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(cur));
       } catch (_) {}
     }
 
     function initTheme() {
       let saved = "light";
       try {
-        const cur = JSON.parse(window.localStorage.getItem("modul_dasar_coding_state_v1") || "{}");
+        const cur = JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY) || "{}");
         if (cur.theme === "dark" || cur.theme === "light") saved = cur.theme;
       } catch (_) {}
       applyTheme(saved);
     }
 
-    function renderModules() {
-      const grid = document.getElementById("moduleGrid");
-      const readyCount = MODULES.filter((m) => m.status === "ready").length;
-      document.getElementById("moduleCountLabel").textContent = `${readyCount} modul aktif · ${MODULES.length - readyCount} rencana berikutnya`;
+    function renderAll() {
+      const readyModules = LEARNING_PATH.filter((m) => m.status === "ready");
+      let totalChapters = 0;
+      let totalCompleted = 0;
+      let resumeTarget = null;
 
-      grid.innerHTML = MODULES.map((m) => {
-        const isReady = m.status === "ready";
-        const prog = isReady ? readProgress(m.storageKey, m.totalChapters) : null;
-        return `
-          <article class="module-card ${isReady ? "ready" : "planned"}">
-            <div class="card-top">
-              <span class="mod-num">${m.num}</span>
-              <span class="status-badge ${isReady ? "" : "soon"}">${isReady ? "Tersedia" : "Direncanakan"}</span>
+      readyModules.forEach((mod) => {
+        const st = readModuleState(mod.storageKey);
+        const doneCount = mod.chapters.filter((c) => st.completed[c.id]).length;
+        totalChapters += mod.chapters.length;
+        totalCompleted += doneCount;
+
+        if (!resumeTarget) {
+          const safeIdx = Math.min(Math.max(st.currentIdx || 0, 0), mod.chapters.length - 1);
+          const ch = mod.chapters[safeIdx];
+          resumeTarget = { mod, st, ch, doneCount };
+        }
+      });
+
+      // 1. Hero Stats
+      document.getElementById("heroStats").innerHTML = `
+        <div class="stat-item">
+          <span class="stat-val">${readyModules.length} / ${LEARNING_PATH.length}</span>
+          <span class="stat-lbl">Modul Aktif</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-val">${totalChapters} Bab</span>
+          <span class="stat-lbl">Materi &amp; Lab Siap Pakai</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-val">100%</span>
+          <span class="stat-lbl">Gratis di Browser</span>
+        </div>
+      `;
+
+      // 2. Continue Learning Panel
+      const pct = totalChapters > 0 ? Math.round((totalCompleted / totalChapters) * 100) : 0;
+      document.getElementById("resumePct").textContent = `${pct}%`;
+      document.getElementById("resumeFill").style.width = `${pct}%`;
+      document.getElementById("resumeCountText").textContent = `${totalCompleted} dari ${totalChapters} bab selesai`;
+
+      const statusEl = document.getElementById("resumeStatusText");
+      const labelEl = document.getElementById("resumeLabel");
+      const kickerEl = document.getElementById("resumeCurrentKicker");
+      const titleEl = document.getElementById("resumeCurrentTitle");
+      const subEl = document.getElementById("resumeCurrentSub");
+      const btnPrimary = document.getElementById("resumePrimaryBtn");
+      const btnReset = document.getElementById("btnResetProgress");
+
+      if (resumeTarget) {
+        const { mod, st, ch, doneCount } = resumeTarget;
+        const hasActivity = doneCount > 0 || (st.hasVisited && st.currentIdx > 0);
+        const allDone = doneCount === mod.chapters.length && mod.chapters.length > 0;
+
+        if (allDone) {
+          labelEl.textContent = "Modul 01 Tuntas!";
+          statusEl.textContent = "Semua bab selesai";
+          kickerEl.textContent = `Modul ${mod.stepNum} · ${mod.title}`;
+          titleEl.textContent = "Siap meninjau ulang atau bereksperimen bebas";
+          subEl.textContent = "Buka Proyek Mini di Bab 6 atau ulangi bab mana pun di bawah.";
+          btnPrimary.textContent = "Buka Proyek Mini (Bab 6) →";
+          btnPrimary.href = `${mod.href}#bab6`;
+        } else if (hasActivity) {
+          labelEl.textContent = "Lanjut Belajar";
+          statusEl.textContent = "Sedang dipelajari";
+          kickerEl.textContent = `Terakhir dibuka · Modul ${mod.stepNum}`;
+          titleEl.textContent = `Bab ${ch.num}: ${ch.title}`;
+          subEl.textContent = ch.desc;
+          btnPrimary.textContent = `Lanjut ke Bab ${ch.num} →`;
+          btnPrimary.href = `${mod.href}#${ch.id}`;
+        } else {
+          labelEl.textContent = "Mulai Perjalananmu";
+          statusEl.textContent = "Belum dimulai";
+          kickerEl.textContent = `Langkah pertama · Modul ${mod.stepNum}`;
+          titleEl.textContent = `Bab ${ch.num}: ${ch.title}`;
+          subEl.textContent = ch.desc;
+          btnPrimary.textContent = "Mulai Bab 1 Sekarang →";
+          btnPrimary.href = `${mod.href}#${ch.id}`;
+        }
+
+        btnReset.style.display = hasActivity ? "inline-flex" : "none";
+      }
+
+      // 3. Roadmap Timeline
+      const timeline = document.getElementById("roadmapTimeline");
+      let html = "";
+
+      LEARNING_PATH.forEach((mod) => {
+        if (mod.phase) {
+          html += `
+            <div class="phase-divider">
+              <span class="phase-dot ${mod.status === "ready" ? "" : "future"}"></span>
+              <span class="phase-label">${mod.phase}</span>
             </div>
-            <h3>${m.title}</h3>
-            <p>${m.description}</p>
-            <div class="tag-row">
-              ${m.tags.map((t) => `<span class="tag">${t}</span>`).join("")}
+          `;
+        }
+
+        const isReady = mod.status === "ready";
+        const st = isReady ? readModuleState(mod.storageKey) : { currentIdx: 0, completed: {} };
+        const doneCount = isReady ? mod.chapters.filter((c) => st.completed[c.id]).length : 0;
+        const modPct = isReady && mod.chapters.length ? Math.round((doneCount / mod.chapters.length) * 100) : 0;
+        const isCompleted = isReady && doneCount === mod.chapters.length && mod.chapters.length > 0;
+        const lastChIdx = Math.min(Math.max(st.currentIdx || 0, 0), Math.max(mod.chapters.length - 1, 0));
+
+        const stateClass = isCompleted ? "ready completed" : (isReady ? "ready" : "planned");
+        const badgeHtml = isCompleted
+          ? `<span class="badge badge-done">✓ Selesai (${doneCount}/${mod.chapters.length})</span>`
+          : isReady
+            ? `<span class="badge badge-active">Tersedia · ${mod.estimate}</span>`
+            : `<span class="badge badge-soon">Rencana Pengembangan</span>`;
+
+        const chapterChipsHtml = isReady
+          ? `<div class="chapter-chips">
+              ${mod.chapters.map((ch, idx) => {
+                const chDone = Boolean(st.completed[ch.id]);
+                const isLast = idx === lastChIdx && (doneCount > 0 || st.currentIdx > 0);
+                return `
+                  <a class="chapter-chip${chDone ? " done" : ""}${isLast ? " last-visited" : ""}" href="${mod.href}#${ch.id}">
+                    <span class="chip-num">${chDone ? "✓" : ch.num}</span>
+                    <span class="chip-label">${ch.title}</span>
+                  </a>
+                `;
+              }).join("")}
+            </div>`
+          : "";
+
+        const progressBarHtml = isReady
+          ? `<div class="mod-progress-row">
+              <div class="mod-progress-track"><div class="mod-progress-fill" style="width:${modPct}%"></div></div>
+              <span class="mod-progress-text">${doneCount}/${mod.chapters.length} bab (${modPct}%)</span>
+            </div>`
+          : "";
+
+        const ctaHref = isReady && mod.chapters[lastChIdx]
+          ? `${mod.href}#${mod.chapters[lastChIdx].id}`
+          : mod.href;
+        const ctaText = isCompleted
+          ? "Buka Lagi →"
+          : (doneCount > 0 || st.currentIdx > 0)
+            ? `Lanjut Bab ${lastChIdx + 1} →`
+            : "Mulai Modul →";
+
+        html += `
+          <article class="step-item ${stateClass}">
+            <div class="step-node">${isCompleted ? "✓" : mod.stepNum}</div>
+            <div class="step-card">
+              <div class="step-card-head">
+                <div class="step-title-block">
+                  <h3>${mod.title}</h3>
+                  <p class="step-desc">${mod.description}</p>
+                </div>
+                ${badgeHtml}
+              </div>
+              ${progressBarHtml}
+              ${chapterChipsHtml}
+              <div class="step-footer">
+                <div class="meta-tags">
+                  ${mod.tags.map((t) => `<span class="tag">${t}</span>`).join("")}
+                </div>
+                ${isReady
+                  ? `<a class="btn btn-primary btn-sm" href="${ctaHref}">${ctaText}</a>`
+                  : `<span style="font-size:12.5px; color:var(--text-muted);">Folder tujuan: <code style="font-family:var(--font-mono);">modul/${mod.id}/</code></span>`
+                }
+              </div>
             </div>
-            ${isReady ? `
-              <div class="progress-inline">
-                <span>${prog}</span>
-                <a class="btn btn-primary btn-sm" href="${m.href}">Mulai Belajar →</a>
-              </div>
-            ` : `
-              <div class="progress-inline">
-                <span>Siap ditambahkan ke folder <code>modul/</code></span>
-              </div>
-            `}
           </article>
         `;
-      }).join("");
+      });
+
+      timeline.innerHTML = html;
     }
 
     document.getElementById("btnTheme").addEventListener("click", () => {
@@ -480,8 +1051,17 @@
       applyTheme(next);
     });
 
+    document.getElementById("btnResetProgress").addEventListener("click", () => {
+      try {
+        const cur = JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY) || "{}");
+        const next = { currentIdx: 0, completed: {}, theme: cur.theme || "light" };
+        window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
+      } catch (_) {}
+      renderAll();
+    });
+
     initTheme();
-    renderModules();
+    renderAll();
   })();
   </script>
 </body>

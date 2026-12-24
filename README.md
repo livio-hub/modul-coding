@@ -27,5 +27,5 @@ modul-coding/
 ## Cara Menambah Modul Baru
 
 1. Buat folder baru di dalam `modul/`, misalnya `modul/html-css/index.html`.
-2. Tambahkan entri modul baru pada array `MODULES` di file `index.html` bagian root.
+2. Tambahkan entri modul baru pada array `LEARNING_PATH` di file `index.html` bagian root.
 3. Commit dan push ke branch `main` — GitHub Pages akan memperbarui situs secara otomatis.

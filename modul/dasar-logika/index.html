@@ -3463,9 +3463,24 @@ console.log(total / daftar.length);`
     el.btnMenu.addEventListener("click", openMobileDrawer);
     el.drawerBackdrop.addEventListener("click", closeMobileDrawer);
 
-    // Init
+    // Init (support deep-link hash #bab1..#bab6 from homepage roadmap)
+    function resolveChapterFromHash() {
+      const hash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+      if (!hash) return null;
+      const found = CHAPTERS.findIndex((c) => c.id === hash);
+      return found >= 0 ? found : null;
+    }
+
+    window.addEventListener("hashchange", () => {
+      const hIdx = resolveChapterFromHash();
+      if (hIdx !== null && hIdx !== currentChapterIdx) {
+        loadChapter(hIdx);
+      }
+    });
+
     applyTheme(appState.theme || "light");
-    loadChapter(currentChapterIdx);
+    const initialFromHash = resolveChapterFromHash();
+    loadChapter(initialFromHash !== null ? initialFromHash : currentChapterIdx);
   })();
   </script>
 </body>
