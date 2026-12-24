@@ -583,9 +583,9 @@
           <div class="metric-sub">Pernah masuk dengan Google</div>
         </div>
         <div class="metric-card">
-          <div class="metric-label">Rata-rata Progres Modul 01</div>
+          <div class="metric-label">Rata-rata Progres Belajar</div>
           <div class="metric-val" id="metricAvgPct">0%</div>
-          <div class="metric-sub">Dari seluruh pengguna aktif</div>
+          <div class="metric-sub">Gabungan Modul 01 &amp; Modul 02</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">Total Aktivitas Terekam</div>
@@ -612,7 +612,7 @@
               <option value="all">Semua Status</option>
               <option value="active">Aktif (Sudah Login)</option>
               <option value="pending">Terdaftar (Belum Login)</option>
-              <option value="completed">Tuntas Modul 01 (100%)</option>
+              <option value="completed">Tuntas Semua Modul (100%)</option>
             </select>
           </div>
 
@@ -623,8 +623,8 @@
                   <th>Pengguna</th>
                   <th>Grup / Kelas</th>
                   <th>Status</th>
-                  <th>Progres Modul 01</th>
-                  <th>Bab Terakhir</th>
+                  <th>Total Progres</th>
+                  <th>Aktivitas Terakhir</th>
                   <th>Login Terakhir</th>
                   <th>Aksi</th>
                 </tr>
@@ -706,8 +706,7 @@
         <button type="button" class="btn btn-sm" id="btnCloseDetail">Tutup</button>
       </div>
 
-      <h3 style="margin:0 0 8px; font-size:14px;">Status Penyelesaian Modul 01 (Algoritma &amp; Logika Dasar)</h3>
-      <div class="ch-grid" id="detailChapters"></div>
+      <div id="detailModules"></div>
 
       <h3 style="margin:0 0 8px; font-size:14px;">Riwayat Aktivitas &amp; Simpanan Kode</h3>
       <div id="detailHistory"></div>
@@ -730,14 +729,36 @@
       getStandaloneUrl
     } from "../assets/firebase-client.js";
 
-    const MODULE_CHAPTERS = [
-      { id: "bab1", num: 1, title: "Apa Itu Algoritma?" },
-      { id: "bab2", num: 2, title: "Variabel & Tipe Data" },
-      { id: "bab3", num: 3, title: "Percabangan (Logika)" },
-      { id: "bab4", num: 4, title: "Perulangan (Looping)" },
-      { id: "bab5", num: 5, title: "Fungsi & Dekomposisi" },
-      { id: "bab6", num: 6, title: "Proyek Mini & Langkah Lanjut" }
+    const ACTIVE_MODULES = [
+      {
+        id: "dasar-logika",
+        shortLabel: "M1",
+        title: "Modul 01 · Algoritma & Logika Dasar",
+        chapters: [
+          { id: "bab1", num: 1, title: "Apa Itu Algoritma?" },
+          { id: "bab2", num: 2, title: "Variabel & Tipe Data" },
+          { id: "bab3", num: 3, title: "Percabangan (Logika)" },
+          { id: "bab4", num: 4, title: "Perulangan (Looping)" },
+          { id: "bab5", num: 5, title: "Fungsi & Dekomposisi" },
+          { id: "bab6", num: 6, title: "Proyek Mini & Langkah Lanjut" }
+        ]
+      },
+      {
+        id: "html-css-dasar",
+        shortLabel: "M2",
+        title: "Modul 02 · HTML & CSS Dasar",
+        chapters: [
+          { id: "bab1", num: 1, title: "Struktur Dasar HTML" },
+          { id: "bab2", num: 2, title: "HTML Semantik & Form" },
+          { id: "bab3", num: 3, title: "CSS: Warna, Font & Selektor" },
+          { id: "bab4", num: 4, title: "CSS Box Model" },
+          { id: "bab5", num: 5, title: "Flexbox & CSS Grid" },
+          { id: "bab6", num: 6, title: "Responsif & Proyek Mini" }
+        ]
+      }
     ];
+
+    const TOTAL_ACTIVE_CHAPTERS = ACTIVE_MODULES.reduce((acc, m) => acc + m.chapters.length, 0);
 
     let currentUser = null;
     let signedInUsers = [];
@@ -795,9 +816,11 @@
       }
     }
 
-    function chapterLabel(chId) {
-      const found = MODULE_CHAPTERS.find((c) => c.id === chId);
-      return found ? `Bab ${found.num}: ${found.title}` : (chId || "Belum mulai");
+    function formatLastActivity(modId, chId) {
+      const mod = ACTIVE_MODULES.find((m) => m.id === modId);
+      if (!mod) return "Belum mulai";
+      const ch = mod.chapters.find((c) => c.id === chId);
+      return ch ? `${mod.shortLabel} · Bab ${ch.num}: ${ch.title}` : `${mod.shortLabel} · ${chId || "Bab 1"}`;
     }
 
     function getPortalUrl() {
@@ -818,9 +841,9 @@
     function buildMergedLearnerRows() {
       const progressByUid = new Map();
       allProgress.forEach((p) => {
-        if (p.ownerId && p.moduleId === "dasar-logika") {
-          progressByUid.set(p.ownerId, p);
-        }
+        if (!p.ownerId || !p.moduleId) return;
+        if (!progressByUid.has(p.ownerId)) progressByUid.set(p.ownerId, {});
+        progressByUid.get(p.ownerId)[p.moduleId] = p;
       });
 
       const historyByUid = new Map();
@@ -840,27 +863,51 @@
 
       // 1. All signed-in users
       signedInUsers.forEach((u) => {
+        const uid = u.uid || u.id;
         const emailLower = (u.email || "").toLowerCase();
         if (emailLower) seenEmails.add(emailLower);
         const enrolled = enrolledByEmail.get(emailLower) || null;
-        const prog = progressByUid.get(u.uid || u.id) || null;
-        const completed = prog && Array.isArray(prog.completedChapters) ? prog.completedChapters : [];
-        const pct = Math.round((completed.length / MODULE_CHAPTERS.length) * 100);
+        const modMap = progressByUid.get(uid) || {};
+
+        let totalDone = 0;
+        let latestModId = "";
+        let latestChId = "";
+        let latestMs = -1;
+        const perModule = {};
+
+        ACTIVE_MODULES.forEach((m) => {
+          const p = modMap[m.id] || null;
+          const comp = p && Array.isArray(p.completedChapters) ? p.completedChapters : [];
+          perModule[m.id] = comp;
+          totalDone += comp.length;
+          if (p) {
+            const ms = p.updatedAt && typeof p.updatedAt.toMillis === "function" ? p.updatedAt.toMillis() : 0;
+            if (ms >= latestMs) {
+              latestMs = ms;
+              latestModId = m.id;
+              latestChId = p.lastChapterId || "";
+            }
+          }
+        });
+
+        const pct = TOTAL_ACTIVE_CHAPTERS > 0 ? Math.round((totalDone / TOTAL_ACTIVE_CHAPTERS) * 100) : 0;
 
         rows.push({
-          key: u.uid || u.id,
-          uid: u.uid || u.id,
+          key: uid,
+          uid,
           displayName: (enrolled && enrolled.displayName) || u.displayName || "Pembelajar",
           email: u.email || "",
           photoURL: u.photoURL || "",
           groupName: (enrolled && enrolled.groupName) || "Mandiri",
           notes: (enrolled && enrolled.notes) || "",
           isActive: true,
-          completedChapters: completed,
+          perModule,
+          totalDone,
           pct,
-          lastChapterId: prog ? prog.lastChapterId : "",
+          latestModId,
+          latestChId,
           lastLoginAt: u.lastLoginAt || u.createdAt || null,
-          history: historyByUid.get(u.uid || u.id) || []
+          history: historyByUid.get(uid) || []
         });
       });
 
@@ -878,15 +925,16 @@
           groupName: e.groupName || "Umum",
           notes: e.notes || "",
           isActive: false,
-          completedChapters: [],
+          perModule: {},
+          totalDone: 0,
           pct: 0,
-          lastChapterId: "",
+          latestModId: "",
+          latestChId: "",
           lastLoginAt: null,
           history: []
         });
       });
 
-      // Sort: active with highest progress first, then pending alphabetically
       rows.sort((a, b) => {
         if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
         if (b.pct !== a.pct) return b.pct - a.pct;
@@ -904,14 +952,12 @@
         ? Math.round(activeRows.reduce((acc, r) => acc + r.pct, 0) / activeRows.length)
         : 0;
 
-      // Metrics
       $("metricTotal").textContent = String(rows.length);
       $("metricTotalSub").textContent = `${activeRows.length} aktif · ${pendingCount} menunggu login`;
       $("metricActive").textContent = String(activeRows.length);
       $("metricAvgPct").textContent = `${avgPct}%`;
       $("metricHistory").textContent = String(allHistory.length);
 
-      // Filter Progress Table
       const q = ($("searchInput").value || "").trim().toLowerCase();
       const statusVal = $("statusFilter").value;
       const filtered = rows.filter((r) => {
@@ -941,6 +987,11 @@
             ? (r.pct === 100 ? `<span class="badge badge-ok">✓ Selesai 100%</span>` : `<span class="badge badge-info">Aktif</span>`)
             : `<span class="badge badge-wait">Belum Login</span>`;
 
+          const breakdown = ACTIVE_MODULES.map((m) => {
+            const cnt = (r.perModule[m.id] || []).length;
+            return `${m.shortLabel}: ${cnt}/${m.chapters.length}`;
+          }).join(" · ");
+
           return `
             <tr>
               <td>
@@ -957,10 +1008,10 @@
               <td>
                 <div class="prog-wrap">
                   <div class="prog-track"><div class="prog-fill" style="width:${r.pct}%"></div></div>
-                  <div class="prog-meta">${r.completedChapters.length}/${MODULE_CHAPTERS.length} bab (${r.pct}%)</div>
+                  <div class="prog-meta">${r.totalDone}/${TOTAL_ACTIVE_CHAPTERS} bab (${r.pct}%) · ${breakdown}</div>
                 </div>
               </td>
-              <td>${escapeHtml(r.isActive ? chapterLabel(r.lastChapterId) : "—")}</td>
+              <td>${escapeHtml(r.isActive ? formatLastActivity(r.latestModId, r.latestChId) : "—")}</td>
               <td style="font-size:12.5px; color:var(--text-muted);">${escapeHtml(formatTime(r.lastLoginAt))}</td>
               <td>
                 ${r.isActive
@@ -1051,10 +1102,17 @@
       $("detailTitle").textContent = row.displayName;
       $("detailSubtitle").textContent = `${row.email} · Grup: ${row.groupName} · Login terakhir: ${formatTime(row.lastLoginAt)}`;
 
-      const doneSet = new Set(row.completedChapters);
-      $("detailChapters").innerHTML = MODULE_CHAPTERS.map((ch) => {
-        const done = doneSet.has(ch.id);
-        return `<div class="ch-pill${done ? " done" : ""}"><span>${done ? "✓" : ch.num}</span><span>${escapeHtml(ch.title)}</span></div>`;
+      $("detailModules").innerHTML = ACTIVE_MODULES.map((m) => {
+        const doneSet = new Set(row.perModule[m.id] || []);
+        return `
+          <h3 style="margin:0 0 8px; font-size:14px;">${escapeHtml(m.title)} (${doneSet.size}/${m.chapters.length} bab)</h3>
+          <div class="ch-grid">
+            ${m.chapters.map((ch) => {
+              const done = doneSet.has(ch.id);
+              return `<div class="ch-pill${done ? " done" : ""}"><span>${done ? "✓" : ch.num}</span><span>${escapeHtml(ch.title)}</span></div>`;
+            }).join("")}
+          </div>
+        `;
       }).join("");
 
       if (!row.history || row.history.length === 0) {

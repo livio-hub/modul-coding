@@ -1,31 +1,41 @@
 # Modul Coding
 
-Kumpulan modul pembelajaran coding interaktif berbasis web untuk pemula yang ingin belajar secara mandiri langsung dari browser.
+Kumpulan modul pembelajaran coding interaktif berbasis web untuk pemula mandiri, dilengkapi login akun Google, sinkronisasi progres & riwayat belajar cloud, serta Panel Admin.
 
-**Akses Online (GitHub Pages):** https://livio-hub.github.io/modul-coding/
+- **Akses Live (Custom Domain):** https://modul-coding-spu.cloud.run
+- **Panel Admin:** https://modul-coding-spu.cloud.run/admin/
+- **URL Alternatif (GitHub Pages):** https://livio-hub.github.io/modul-coding/
 
 ## Struktur Folder
 
-Struktur ini dirancang agar repository mudah berkembang setiap kali ada modul baru:
-
 ```text
 modul-coding/
-├── index.html                      # Halaman beranda katalog semua modul
+├── index.html                        # Halaman beranda Jalur Belajar + Panel Lanjut Belajar & Riwayat
+├── admin/
+│   └── index.html                    # Panel Admin (pantau progres pengguna & tambahkan peserta)
 ├── modul/
-│   └── dasar-logika/
-│       └── index.html              # Modul 01: Algoritma & Logika Dasar (Netral Bahasa)
-└── README.md
+│   ├── dasar-logika/
+│   │   └── index.html                # Modul 01: Algoritma & Logika Dasar (Lab Pseudocode Bahasa Indonesia)
+│   └── html-css-dasar/
+│       └── index.html                # Modul 02: HTML & CSS Dasar (Live Studio Desktop & HP)
+├── src/firebase-client.js            # Sumber modul klien autentikasi & sinkronisasi data
+├── assets/firebase-client.js         # Hasil bundle ES module siap pakai
+├── server.js                         # Server Node.js/Express untuk Cloud Run
+├── firestore.rules                   # Aturan keamanan Firestore
+└── firebase-blueprint.json           # Skema model data aplikasi
 ```
 
 ## Modul yang Tersedia
 
 1. **Modul 01 — Algoritma & Logika Dasar** (`modul/dasar-logika/`)
-   - 6 bab terstruktur: *Apa Itu Algoritma?*, *Variabel & Tipe Data*, *Percabangan*, *Perulangan*, *Fungsi & Dekomposisi*, dan *Proyek Mini*.
-   - **Lab Pseudocode Bahasa Indonesia** yang bisa dijalankan langsung, dianimasikan, atau ditelusuri langkah demi langkah (maju & mundur).
-   - Visualisasi **Memori Variabel**, **Jejak Logika**, **Padanan Python/JavaScript**, **Tantangan Mandiri**, dan **Cek Pemahaman**.
+   - 6 bab: *Apa Itu Algoritma?*, *Variabel & Tipe Data*, *Percabangan*, *Perulangan*, *Fungsi & Dekomposisi*, dan *Proyek Mini*.
+   - **Lab Pseudocode Bahasa Indonesia** dengan mode Jalankan, Animasi, Langkah Maju/Mundur, Memori Variabel, dan Jejak Logika.
+2. **Modul 02 — HTML & CSS Dasar** (`modul/html-css-dasar/`)
+   - 6 bab: *Struktur Dasar HTML*, *HTML Semantik & Form*, *CSS: Warna, Font & Selektor*, *CSS Box Model*, *Flexbox & CSS Grid*, dan *Responsif & Proyek Mini*.
+   - **Live Studio HTML & CSS** dengan pratinjau langsung mode **Desktop** dan **HP (375px)**, tantangan praktik, dan simpan kode ke akun.
 
 ## Cara Menambah Modul Baru
 
-1. Buat folder baru di dalam `modul/`, misalnya `modul/html-css/index.html`.
-2. Tambahkan entri modul baru pada array `LEARNING_PATH` di file `index.html` bagian root.
-3. Commit dan push ke branch `main` — GitHub Pages akan memperbarui situs secara otomatis.
+1. Buat folder baru di dalam `modul/`, misalnya `modul/javascript-praktis/index.html`.
+2. Tambahkan entri modul baru pada array `LEARNING_PATH` di `index.html` dan `ACTIVE_MODULES` di `admin/index.html`.
+3. Commit, push ke `main`, dan deploy ulang ke Cloud Run.

@@ -1027,12 +1027,19 @@
         id: "html-css-dasar",
         stepNum: "02",
         title: "HTML & CSS Dasar",
-        description: "Merancang struktur halaman web semantik dan menata tampilan responsif (Flexbox, Grid, tipografi) lengkap dengan live preview interaktif.",
-        href: null,
-        status: "planned",
-        estimate: "Rencana",
-        tags: ["Segera Hadir", "Struktur Web", "Desain Responsif"],
-        chapters: []
+        description: "Merancang struktur halaman web semantik dan menata tampilan responsif (Box Model, Flexbox, Grid, @media) lengkap dengan Live Studio Desktop & HP.",
+        href: "modul/html-css-dasar/index.html",
+        status: "ready",
+        estimate: "~75 menit",
+        tags: ["Struktur Web", "Live Preview", "Desain Responsif"],
+        chapters: [
+          { id: "bab1", num: 1, title: "Struktur Dasar HTML", desc: "Mengenal tag, judul, paragraf, daftar, dan tautan" },
+          { id: "bab2", num: 2, title: "HTML Semantik & Form", desc: "Struktur halaman bermakna (<header>, <main>) dan formulir" },
+          { id: "bab3", num: 3, title: "CSS: Warna, Font & Selektor", desc: "Selektor tag, class (.), ID (#), tipografi, dan :hover" },
+          { id: "bab4", num: 4, title: "CSS Box Model", desc: "Memahami Content, Padding, Border, dan Margin" },
+          { id: "bab5", num: 5, title: "Flexbox & CSS Grid", desc: "Menyusun navbar sejajar & galeri kartu otomatis" },
+          { id: "bab6", num: 6, title: "Responsif & Proyek Mini", desc: "Media query (@media) & membuat halaman portofolio sendiri" }
+        ]
       },
       {
         phase: "Fase 3 · Bahasa Pemrograman Nyata",
@@ -1160,7 +1167,10 @@
       const readyModules = LEARNING_PATH.filter((m) => m.status === "ready");
       let totalChapters = 0;
       let totalCompleted = 0;
-      let resumeTarget = null;
+      let latestUpdatedMod = null;
+      let latestUpdatedMs = -1;
+      let firstIncompleteMod = null;
+      let anyRecord = false;
 
       readyModules.forEach((mod) => {
         const modProg = progressByModule[mod.id] || null;
@@ -1169,12 +1179,38 @@
         totalChapters += mod.chapters.length;
         totalCompleted += doneCount;
 
-        if (!resumeTarget) {
-          const lastId = modProg && modProg.lastChapterId ? modProg.lastChapterId : mod.chapters[0].id;
-          const chIdx = Math.max(0, mod.chapters.findIndex((c) => c.id === lastId));
-          resumeTarget = { mod, ch: mod.chapters[chIdx], chIdx, doneCount, hasRecord: Boolean(modProg) };
+        if (modProg) {
+          anyRecord = true;
+          const ms = modProg.updatedAt && typeof modProg.updatedAt.toMillis === "function"
+            ? modProg.updatedAt.toMillis()
+            : 0;
+          if (ms >= latestUpdatedMs) {
+            latestUpdatedMs = ms;
+            latestUpdatedMod = { mod, modProg, doneCount };
+          }
+        }
+        if (!firstIncompleteMod && doneCount < mod.chapters.length) {
+          firstIncompleteMod = { mod, modProg, doneCount };
         }
       });
+
+      let chosen = null;
+      if (latestUpdatedMod && latestUpdatedMod.doneCount < latestUpdatedMod.mod.chapters.length) {
+        chosen = latestUpdatedMod;
+      } else if (firstIncompleteMod) {
+        chosen = firstIncompleteMod;
+      } else if (readyModules.length > 0) {
+        const lastMod = readyModules[readyModules.length - 1];
+        chosen = { mod: lastMod, modProg: progressByModule[lastMod.id] || null, doneCount: lastMod.chapters.length };
+      }
+
+      let resumeTarget = null;
+      if (chosen) {
+        const { mod, modProg, doneCount } = chosen;
+        const lastId = modProg && modProg.lastChapterId ? modProg.lastChapterId : mod.chapters[0].id;
+        const chIdx = Math.max(0, mod.chapters.findIndex((c) => c.id === lastId));
+        resumeTarget = { mod, ch: mod.chapters[chIdx], chIdx, doneCount, hasRecord: Boolean(modProg) };
+      }
 
       // 1. Hero stats
       $("heroStats").innerHTML = `
@@ -1208,8 +1244,8 @@
       const btnReset = $("btnResetProgress");
 
       if (resumeTarget) {
-        const { mod, ch, doneCount, hasRecord } = resumeTarget;
-        const allDone = doneCount === mod.chapters.length && mod.chapters.length > 0;
+        const { mod, ch, hasRecord } = resumeTarget;
+        const allModulesDone = totalChapters > 0 && totalCompleted === totalChapters;
 
         if (!currentUser) {
           labelEl.textContent = "Mulai Belajar";
@@ -1217,27 +1253,37 @@
           kickerEl.textContent = `Langkah pertama · Modul ${mod.stepNum}`;
           titleEl.textContent = `Bab ${ch.num}: ${ch.title}`;
           subEl.textContent = "Masuk dengan Google agar progres & riwayat belajar tersimpan permanen.";
-          btnPrimary.textContent = "Mulai Bab 1 →";
+          btnPrimary.textContent = "Mulai Modul 01 →";
           btnPrimary.href = `${mod.href}#${ch.id}`;
           btnSignInResume.style.display = "inline-flex";
           btnReset.style.display = "none";
-        } else if (allDone) {
-          labelEl.textContent = "Modul 01 Tuntas!";
+        } else if (allModulesDone) {
+          labelEl.textContent = "Semua Modul Tuntas!";
           statusEl.textContent = "Tersimpan di akun";
           kickerEl.textContent = `Modul ${mod.stepNum} · ${mod.title}`;
-          titleEl.textContent = "Semua bab telah kamu selesaikan";
+          titleEl.textContent = "Seluruh bab aktif telah kamu selesaikan";
           subEl.textContent = "Buka kembali Proyek Mini atau ulangi latihan kapan saja.";
-          btnPrimary.textContent = "Buka Proyek Mini (Bab 6) →";
+          btnPrimary.textContent = "Buka Proyek Mini →";
           btnPrimary.href = `${mod.href}#bab6`;
           btnSignInResume.style.display = "none";
           btnReset.style.display = "inline-flex";
         } else if (hasRecord) {
           labelEl.textContent = "Lanjut Belajar";
           statusEl.textContent = "Tersinkronisasi di akun";
-          kickerEl.textContent = `Terakhir dibuka · Modul ${mod.stepNum}`;
+          kickerEl.textContent = `Terakhir dibuka · Modul ${mod.stepNum} (${mod.title})`;
           titleEl.textContent = `Bab ${ch.num}: ${ch.title}`;
           subEl.textContent = ch.desc;
-          btnPrimary.textContent = `Lanjut ke Bab ${ch.num} →`;
+          btnPrimary.textContent = `Lanjut Modul ${mod.stepNum} · Bab ${ch.num} →`;
+          btnPrimary.href = `${mod.href}#${ch.id}`;
+          btnSignInResume.style.display = "none";
+          btnReset.style.display = "inline-flex";
+        } else if (anyRecord) {
+          labelEl.textContent = "Lanjut ke Modul Berikutnya";
+          statusEl.textContent = "Tersinkronisasi di akun";
+          kickerEl.textContent = `Siap dimulai · Modul ${mod.stepNum} (${mod.title})`;
+          titleEl.textContent = `Bab ${ch.num}: ${ch.title}`;
+          subEl.textContent = ch.desc;
+          btnPrimary.textContent = `Mulai Modul ${mod.stepNum} →`;
           btnPrimary.href = `${mod.href}#${ch.id}`;
           btnSignInResume.style.display = "none";
           btnReset.style.display = "inline-flex";
@@ -1481,7 +1527,8 @@
     $("btnResetProgress").addEventListener("click", async () => {
       if (!currentUser) return;
       try {
-        await resetModuleProgress("dasar-logika");
+        const modIds = Object.keys(progressByModule);
+        await Promise.all(modIds.map((id) => resetModuleProgress(id)));
       } catch (err) {
         showAuthBanner("Gagal mereset progres: " + (err.message || err));
       }
