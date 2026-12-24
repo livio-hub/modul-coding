@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul Dasar Coding — Algoritma &amp; Logika Pemrograman</title>
+  <meta name="description" content="Modul pembelajaran mandiri dasar coding berbasis algoritma dan logika pemrograman netral bahasa, lengkap dengan editor pseudocode interaktif dan visualisasi eksekusi." />
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-subtle: #efede7;
+      --surface-code: #171b21;
+      --surface-code-gutter: #12161b;
+      --border: #e2dfd7;
+      --border-strong: #cbc6ba;
+      --text: #1c2026;
+      --text-muted: #5a6270;
+      --text-code: #e6edf3;
+      --text-code-muted: #7d8590;
+      --accent: #0f766e;
+      --accent-hover: #0d625b;
+      --accent-soft: #e6f4f1;
+      --accent-ink: #ffffff;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+      --line-active: rgba(45, 212, 191, 0.22);
+      --line-active-border: #2dd4bf;
+      --shadow-sm: 0 1px 2px rgba(20, 24, 30, 0.05);
+      --shadow-md: 0 6px 20px rgba(20, 24, 30, 0.07);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sidebar-w: 280px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111418;
+      --surface: #181c22;
+      --surface-subtle: #20262f;
+      --surface-code: #0e1116;
+      --surface-code-gutter: #0a0d11;
+      --border: #2a313c;
+      --border-strong: #3b4454;
+      --text: #e8ecf2;
+      --text-muted: #98a3b3;
+      --text-code: #e6edf3;
+      --text-code-muted: #6e7781;
+      --accent: #2dd4bf;
+      --accent-hover: #14b8a6;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-ink: #0a1414;
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --info: #60a5fa;
+      --info-soft: rgba(96, 165, 250, 0.14);
+      --line-active: rgba(45, 212, 191, 0.22);
+      --line-active-border: #2dd4bf;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-box {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .nav-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-subtle);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .nav-item.active .nav-num {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .nav-item.done .nav-num {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .nav-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .nav-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .nav-item.active .nav-title {
+      color: var(--accent);
+    }
+
+    .nav-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Mobile Topbar */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 28;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content-wrap {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    .chapter-header {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chapter-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .chapter-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    .chapter-lead {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15.5px;
+      max-width: 72ch;
+    }
+
+    /* Cards & Sections */
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card h3 {
+      margin: 14px 0 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .card p:last-child { margin-bottom: 0; }
+
+    .callout {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 14px;
+      margin: 14px 0 4px;
+      font-size: 14px;
+    }
+
+    .callout.warn {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .concept-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .concept-tile-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .concept-tile-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--accent);
+    }
+
+    /* Visual Flow Diagram */
+    .flow-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .flow-node {
+      flex: 1;
+      min-width: 140px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .flow-node strong {
+      display: block;
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .flow-node span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .flow-arrow {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    /* Interactive Coding Studio */
+    .studio {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .studio-header {
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .studio-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .preset-select {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+      min-height: 360px;
+    }
+
+    /* Code Editor Column */
+    .editor-pane {
+      background: var(--surface-code);
+      color: var(--text-code);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      position: relative;
+      min-width: 0;
+    }
+
+    .editor-area {
+      position: relative;
+      display: flex;
+      flex: 1;
+      min-height: 290px;
+      max-height: 410px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.65;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .editor-gutter {
+      background: var(--surface-code-gutter);
+      color: var(--text-code-muted);
+      padding: 14px 10px;
+      text-align: right;
+      user-select: none;
+      min-width: 42px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .gutter-line {
+      height: 22.275px;
+      line-height: 22.275px;
+      font-size: 12px;
+      padding-right: 4px;
+    }
+
+    .gutter-line.active-line {
+      color: var(--line-active-border);
+      font-weight: 700;
+    }
+
+    .editor-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .active-line-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22.275px;
+      background: var(--line-active);
+      border-left: 3px solid var(--line-active-border);
+      pointer-events: none;
+      display: none;
+      transition: top 0.12s ease;
+    }
+
+    .code-textarea {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 290px;
+      background: transparent;
+      color: var(--text-code);
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 22.275px;
+      white-space: pre;
+      overflow-x: auto;
+      overflow-y: hidden;
+      tab-size: 2;
+      z-index: 2;
+    }
+
+    .editor-footer {
+      padding: 8px 14px;
+      background: var(--surface-code-gutter);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-code-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Inspector Column */
+    .inspector-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .inspector-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 0 8px;
+      gap: 4px;
+    }
+
+    .inspector-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inspector-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .inspector-body {
+      padding: 14px 16px;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 360px;
+    }
+
+    .step-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .step-banner.error {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .step-banner.done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .output-console {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .output-line {
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .output-line:last-child { border-bottom: none; }
+
+    .output-prompt {
+      color: var(--accent);
+      user-select: none;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 18px 8px;
+      text-align: center;
+    }
+
+    /* Variable Memory Cards */
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .var-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .var-card.changed {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .var-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .var-name {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .var-type {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .var-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      word-break: break-word;
+    }
+
+    /* Trace Log */
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trace-item {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+
+    .trace-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .trace-ln {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Challenge Box */
+    .challenge-box {
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+    }
+
+    .challenge-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .challenge-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+    }
+
+    .challenge-text {
+      font-size: 13.5px;
+      margin: 0;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      display: none;
+    }
+
+    .hint-box.open { display: block; }
+
+    /* Language Comparison */
+    .lang-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 12px 0 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-btn {
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .code-preview {
+      margin: 0;
+      background: var(--surface-code);
+      color: var(--text-code);
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    /* Mini Quiz */
+    .quiz-q {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-q:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .quiz-prompt {
+      font-weight: 600;
+      font-size: 14.5px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13.5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .quiz-opt:hover { background: var(--surface-subtle); }
+
+    .quiz-opt.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--text);
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 13px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-soft); color: var(--success); }
+    .quiz-feedback.no { background: var(--danger-soft); color: var(--danger); }
+
+    /* Chapter Footer Navigation */
+    .chapter-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      font-weight: 700;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    td code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    /* Modal (Cheat Sheet) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 20, 0.55);
+      z-index: 50;
+      padding: 20px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 760px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      padding: 22px 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 18px; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .editor-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .content-wrap { padding: 20px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Daftar Bab Modul">
+      <div class="sidebar-header">
+        <a href="../../index.html" style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-muted); text-decoration:none; margin-bottom:10px;">← Kembali ke Semua Modul</a>
+        <div class="brand">
+          <div class="brand-mark">{ }</div>
+          <div>
+            <div class="brand-title">Dasar Coding</div>
+            <div class="brand-sub">Algoritma &amp; Logika Mandiri</div>
+          </div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span>Progres Belajar</span>
+            <span id="progressLabel">0 / 6 Bab</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-sm" id="btnCheatsheet" style="flex:1;">Panduan Sintaks</button>
+        <button type="button" class="btn btn-sm" id="btnTheme" title="Ganti tema terang/gelap">Gelap</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <header class="mobile-topbar">
+        <button type="button" class="btn btn-sm" id="btnMenu">Menu Bab</button>
+        <strong style="font-size:14px;" id="mobileTitle">Dasar Coding</strong>
+        <button type="button" class="btn btn-sm" id="btnCheatsheetMobile">Sintaks</button>
+      </header>
+
+      <div class="content-wrap">
+        <header class="chapter-header">
+          <div class="chapter-kicker" id="chapterKicker">Bab 1 dari 6</div>
+          <h1 id="chapterTitle">Memuat...</h1>
+          <p class="chapter-lead" id="chapterLead"></p>
+        </header>
+
+        <!-- Reading Material -->
+        <section class="section-grid" id="chapterMaterial"></section>
+
+        <!-- Interactive Pseudocode Studio -->
+        <section class="studio" aria-label="Editor Pseudocode Interaktif">
+          <div class="studio-header">
+            <div class="studio-title-group">
+              <span class="studio-title">Lab Pseudocode Interaktif</span>
+              <select class="preset-select" id="presetSelect" aria-label="Pilih contoh kode"></select>
+            </div>
+            <div class="studio-controls">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRun">▶ Jalankan</button>
+              <button type="button" class="btn btn-sm" id="btnPlay" title="Putar animasi baris demi baris">▷ Animasi</button>
+              <button type="button" class="btn btn-sm" id="btnPrevStep" title="Mundur 1 langkah" disabled>←</button>
+              <button type="button" class="btn btn-sm" id="btnNextStep" title="Maju 1 langkah">Langkah →</button>
+              <button type="button" class="btn btn-sm" id="btnResetCode" title="Kembalikan kode awal">Reset</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div class="editor-pane">
+              <div class="editor-area" id="editorArea">
+                <div class="editor-gutter" id="editorGutter" aria-hidden="true"></div>
+                <div class="editor-input-wrap">
+                  <div class="active-line-bar" id="activeLineBar"></div>
+                  <textarea
+                    id="codeEditor"
+                    class="code-textarea"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    aria-label="Editor kode pseudocode"
+                  ></textarea>
+                </div>
+              </div>
+              <div class="editor-footer">
+                <span>Pintasan: <strong>Ctrl+Enter</strong> untuk menjalankan</span>
+                <span id="stepCounterLabel">Siap dijalankan</span>
+              </div>
+            </div>
+
+            <div class="inspector-pane">
+              <div class="inspector-tabs" role="tablist">
+                <button type="button" class="inspector-tab active" data-tab="output" role="tab">
+                  Output <span class="tab-badge" id="badgeOutput">0</span>
+                </button>
+                <button type="button" class="inspector-tab" data-tab="memory" role="tab">
+                  Memori Variabel <span class="tab-badge" id="badgeVars">0</span>
+                </button>
+                <button type="button" class="inspector-tab" data-tab="trace" role="tab">
+                  Jejak Logika <span class="tab-badge" id="badgeTrace">0</span>
+                </button>
+              </div>
+              <div class="inspector-body">
+                <div class="step-banner" id="stepBanner" style="display:none;"></div>
+                <div id="panelOutput"></div>
+                <div id="panelMemory" style="display:none;"></div>
+                <div id="panelTrace" style="display:none;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="challenge-box" id="challengeBox">
+            <div class="challenge-header">
+              <span class="challenge-label">Tantangan Mandiri</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnToggleHint">Lihat Petunjuk</button>
+                <button type="button" class="btn btn-sm" id="btnLoadSolution">Isi Contoh Jawaban</button>
+              </div>
+            </div>
+            <p class="challenge-text" id="challengeText"></p>
+            <div class="hint-box" id="hintBox"></div>
+          </div>
+        </section>
+
+        <!-- Bridge to Real Languages -->
+        <section class="card" id="langBridgeCard" style="margin-bottom:24px;">
+          <h2>Padanan di Bahasa Pemrograman Nyata</h2>
+          <p style="color:var(--text-muted); font-size:14px;">
+            Logika yang baru kamu pelajari berlaku di semua bahasa pemrograman. Lihat bagaimana ide yang sama ditulis di Python dan JavaScript:
+          </p>
+          <div class="lang-tabs" id="langTabs">
+            <button type="button" class="lang-btn active" data-lang="pseudo">Pseudocode</button>
+            <button type="button" class="lang-btn" data-lang="python">Python</button>
+            <button type="button" class="lang-btn" data-lang="js">JavaScript</button>
+          </div>
+          <pre class="code-preview" id="langCodePreview"></pre>
+        </section>
+
+        <!-- Mini Quiz -->
+        <section class="card" id="quizCard" style="margin-bottom:24px;">
+          <h2>Cek Pemahaman</h2>
+          <p style="color:var(--text-muted); font-size:14px; margin-bottom:4px;">
+            Jawab pertanyaan singkat ini untuk memastikan konsep bab ini sudah melekat.
+          </p>
+          <div id="quizContainer"></div>
+        </section>
+
+        <!-- Chapter Navigation Footer -->
+        <footer class="chapter-footer">
+          <button type="button" class="btn" id="btnPrevChapter">← Bab Sebelumnya</button>
+          <button type="button" class="btn" id="btnToggleComplete">Tandai Bab Selesai</button>
+          <button type="button" class="btn btn-primary" id="btnNextChapter">Bab Berikutnya →</button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Syntax Cheat Sheet Modal -->
+  <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle">Panduan Ringkas Pseudocode</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseModal">Tutup</button>
+      </div>
+      <p style="margin-top:0; font-size:14px; color:var(--text-muted);">
+        Kamu dapat menulis perintah dengan huruf besar maupun kecil (contoh: <code class="inline">SIMPAN</code> atau <code class="inline">simpan</code>). Gunakan <code class="inline">//</code> untuk membuat catatan/komentar.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Konsep</th>
+              <th>Contoh Penulisan</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Output</strong></td>
+              <td><code>TAMPILKAN "Halo Dunia"</code></td>
+              <td>Menampilkan teks atau hasil hitungan ke layar.</td>
+            </tr>
+            <tr>
+              <td><strong>Variabel</strong></td>
+              <td><code>SIMPAN umur = 20</code><br /><code>umur = umur + 1</code></td>
+              <td>Menyimpan atau memperbarui data (Angka, Teks, <code>BENAR</code>/<code>SALAH</code>, Daftar <code>[1, 2]</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Percabangan</strong></td>
+              <td><code>JIKA nilai >= 75 MAKA<br />&nbsp;&nbsp;TAMPILKAN "Lulus"<br />SELAINNYA<br />&nbsp;&nbsp;TAMPILKAN "Coba lagi"<br />SELESAI</code></td>
+              <td>Memilih langkah berdasarkan kondisi. Bisa ditambah <code>SELAIN JIKA ... MAKA</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Ulangi N Kali</strong></td>
+              <td><code>ULANGI 3 KALI<br />&nbsp;&nbsp;TAMPILKAN "Semangat!"<br />SELESAI</code></td>
+              <td>Menjalankan blok kode sebanyak N kali.</td>
+            </tr>
+            <tr>
+              <td><strong>Ulangi Rentang</strong></td>
+              <td><code>UNTUK i DARI 1 SAMPAI 5<br />&nbsp;&nbsp;TAMPILKAN i<br />SELESAI</code></td>
+              <td>Mengulang dengan variabel penghitung otomatis.</td>
+            </tr>
+            <tr>
+              <td><strong>Ulangi Selama</strong></td>
+              <td><code>SELAMA stok > 0<br />&nbsp;&nbsp;stok = stok - 1<br />SELESAI</code></td>
+              <td>Mengulang selama kondisi masih bernilai <code>BENAR</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Fungsi</strong></td>
+              <td><code>FUNGSI luas(p, l)<br />&nbsp;&nbsp;KEMBALIKAN p * l<br />SELESAI</code></td>
+              <td>Membungkus logika agar bisa dipakai berulang kali.</td>
+            </tr>
+            <tr>
+              <td><strong>Bantuan &amp; Operator</strong></td>
+              <td><code>+ - * / %</code> &nbsp; <code>== != &gt; &lt; &gt;= &lt;=</code><br /><code>DAN</code>, <code>ATAU</code>, <code>BUKAN</code><br /><code>PANJANG(x)</code>, <code>BULATKAN(x)</code>, <code>MAKS(a,b)</code>, <code>MIN(a,b)</code></td>
+              <td>Operator matematika, perbandingan, logika, dan fungsi bawaan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================================
+       1. PSEUDOCODE INTERPRETER (Tokenizer, Recursive-Descent Parser, Tracer)
+       ========================================================================= */
+
+    function stripComment(line) {
+      let inStr = null;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inStr) {
+          if (ch === "\\" && i + 1 < line.length) { i++; continue; }
+          if (ch === inStr) inStr = null;
+        } else {
+          if (ch === '"' || ch === "'") {
+            inStr = ch;
+          } else if (ch === "/" && line[i + 1] === "/") {
+            return line.slice(0, i);
+          }
+        }
+      }
+      return line;
+    }
+
+    function tokenizeExpr(input, lineNo) {
+      const tokens = [];
+      let i = 0;
+      const isAlpha = (c) => /[A-Za-z_]/.test(c);
+      const isAlnum = (c) => /[A-Za-z0-9_]/.test(c);
+      const isDigit = (c) => /[0-9]/.test(c);
+
+      while (i < input.length) {
+        const ch = input[i];
+        if (/\s/.test(ch)) { i++; continue; }
+
+        if (ch === '"' || ch === "'") {
+          const quote = ch;
+          i++;
+          let str = "";
+          let closed = false;
+          while (i < input.length) {
+            if (input[i] === "\\" && i + 1 < input.length) {
+              const next = input[i + 1];
+              str += next === "n" ? "\n" : next === "t" ? "\t" : next;
+              i += 2;
+              continue;
+            }
+            if (input[i] === quote) {
+              closed = true;
+              i++;
+              break;
+            }
+            str += input[i++];
+          }
+          if (!closed) {
+            throw new Error(`Baris ${lineNo}: Tanda kutip teks belum ditutup.`);
+          }
+          tokens.push({ type: "STRING", value: str });
+          continue;
+        }
+
+        if (isDigit(ch)) {
+          let num = "";
+          let hasDot = false;
+          while (i < input.length && (isDigit(input[i]) || (input[i] === "." && !hasDot))) {
+            if (input[i] === ".") hasDot = true;
+            num += input[i++];
+          }
+          tokens.push({ type: "NUMBER", value: parseFloat(num) });
+          continue;
+        }
+
+        const two = input.slice(i, i + 2);
+        if (["==", "!=", "<=", ">=", "&&", "||"].includes(two)) {
+          tokens.push({ type: "OP", value: two });
+          i += 2;
+          continue;
+        }
+
+        if ("+-*/%<>!()[] ,".includes(ch)) {
+          const mapType = {
+            "(": "LPAREN", ")": "RPAREN",
+            "[": "LBRACK", "]": "RBRACK",
+            ",": "COMMA"
+          };
+          tokens.push({ type: mapType[ch] || "OP", value: ch });
+          i++;
+          continue;
+        }
+
+        if (isAlpha(ch)) {
+          let word = "";
+          while (i < input.length && isAlnum(input[i])) word += input[i++];
+          const up = word.toUpperCase();
+          if (up === "BENAR" || up === "TRUE") {
+            tokens.push({ type: "BOOL", value: true });
+          } else if (up === "SALAH" || up === "FALSE") {
+            tokens.push({ type: "BOOL", value: false });
+          } else if (up === "DAN") {
+            tokens.push({ type: "OP", value: "&&" });
+          } else if (up === "ATAU") {
+            tokens.push({ type: "OP", value: "||" });
+          } else if (up === "BUKAN") {
+            tokens.push({ type: "OP", value: "!" });
+          } else {
+            tokens.push({ type: "IDENT", value: word });
+          }
+          continue;
+        }
+
+        throw new Error(`Baris ${lineNo}: Karakter '${ch}' tidak dikenali dalam ekspresi.`);
+      }
+      tokens.push({ type: "EOF", value: null });
+      return tokens;
+    }
+
+    function parseExpression(input, lineNo) {
+      const tokens = tokenizeExpr(input, lineNo);
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const consume = (expectedType) => {
+        const t = tokens[pos];
+        if (expectedType && t.type !== expectedType) {
+          throw new Error(`Baris ${lineNo}: Sintaks ekspresi kurang tepat di sekitar '${t.value ?? "akhir baris"}'.`);
+        }
+        pos++;
+        return t;
+      };
+
+      function parseOr() {
+        let left = parseAnd();
+        while (peek().type === "OP" && peek().value === "||") {
+          const op = consume().value;
+          left = { kind: "Binary", op, left, right: parseAnd() };
+        }
+        return left;
+      }
+
+      function parseAnd() {
+        let left = parseEq();
+        while (peek().type === "OP" && peek().value === "&&") {
+          const op = consume().value;
+          left = { kind: "Binary", op, left, right: parseEq() };
+        }
+        return left;
+      }
+
+      function parseEq() {
+        let left = parseRel();
+        while (peek().type === "OP" && (peek().value === "==" || peek().value === "!=")) {
+          const op = consume().value;
+          left = { kind: "Binary", op, left, right: parseRel() };
+        }
+        return left;
+      }
+
+      function parseRel() {
+        let left = parseAdd();
+        while (peek().type === "OP" && ["<", "<=", ">", ">="].includes(peek().value)) {
+          const op = consume().value;
+          left = { kind: "Binary", op, left, right: parseAdd() };
+        }
+        return left;
+      }
+
+      function parseAdd() {
+        let left = parseMul();
+        while (peek().type === "OP" && (peek().value === "+" || peek().value === "-")) {
+          const op = consume().value;
+          left = { kind: "Binary", op, left, right: parseMul() };
+        }
+        return left;
+      }
+
+      function parseMul() {
+        let left = parseUnary();
+        while (peek().type === "OP" && ["*", "/", "%"].includes(peek().value)) {
+          const op = consume().value;
+          left = { kind: "Binary", op, left, right: parseUnary() };
+        }
+        return left;
+      }
+
+      function parseUnary() {
+        if (peek().type === "OP" && ["-", "+", "!"].includes(peek().value)) {
+          const op = consume().value;
+          return { kind: "Unary", op, arg: parseUnary() };
+        }
+        return parsePostfix();
+      }
+
+      function parsePostfix() {
+        let node = parsePrimary();
+        while (true) {
+          if (peek().type === "LPAREN" && node.kind === "Ident") {
+            consume("LPAREN");
+            const args = [];
+            if (peek().type !== "RPAREN") {
+              args.push(parseOr());
+              while (peek().type === "COMMA") {
+                consume("COMMA");
+                args.push(parseOr());
+              }
+            }
+            consume("RPAREN");
+            node = { kind: "Call", name: node.name, args };
+          } else if (peek().type === "LBRACK") {
+            consume("LBRACK");
+            const index = parseOr();
+            consume("RBRACK");
+            node = { kind: "Index", target: node, index };
+          } else {
+            break;
+          }
+        }
+        return node;
+      }
+
+      function parsePrimary() {
+        const t = peek();
+        if (t.type === "NUMBER" || t.type === "STRING" || t.type === "BOOL") {
+          consume();
+          return { kind: "Literal", value: t.value };
+        }
+        if (t.type === "IDENT") {
+          consume();
+          return { kind: "Ident", name: t.value };
+        }
+        if (t.type === "LPAREN") {
+          consume("LPAREN");
+          const expr = parseOr();
+          consume("RPAREN");
+          return expr;
+        }
+        if (t.type === "LBRACK") {
+          consume("LBRACK");
+          const items = [];
+          if (peek().type !== "RBRACK") {
+            items.push(parseOr());
+            while (peek().type === "COMMA") {
+              consume("COMMA");
+              items.push(parseOr());
+            }
+          }
+          consume("RBRACK");
+          return { kind: "ArrayLit", items };
+        }
+        throw new Error(`Baris ${lineNo}: Ekspresi tidak lengkap di sekitar '${t.value ?? "akhir baris"}'.`);
+      }
+
+      const expr = parseOr();
+      if (peek().type !== "EOF") {
+        throw new Error(`Baris ${lineNo}: Ada bagian berlebih '${peek().value}' yang tidak dipahami.`);
+      }
+      return expr;
+    }
+
+    function parseProgram(source) {
+      const rawLines = source.split("\n");
+      const lines = [];
+      for (let i = 0; i < rawLines.length; i++) {
+        const cleaned = stripComment(rawLines[i]).trim();
+        if (cleaned.length > 0) {
+          lines.push({ lineNo: i + 1, text: cleaned });
+        }
+      }
+
+      let idx = 0;
+
+      function parseBlock(stopWords) {
+        const stmts = [];
+        while (idx < lines.length) {
+          const { lineNo, text } = lines[idx];
+          const upper = text.toUpperCase();
+
+          if (stopWords.some((sw) => upper === sw || upper.startsWith(sw + " "))) {
+            break;
+          }
+
+          if (/^(SELESAI|AKHIR)(\s+(JIKA|ULANGI|UNTUK|SELAMA|FUNGSI))?$/i.test(text)) {
+            throw new Error(`Baris ${lineNo}: Kata '${text}' tidak memiliki pasangan pembuka blok.`);
+          }
+
+          if (/^(SELAIN\s+JIKA|SELAINNYA|LAINNYA)\b/i.test(text)) {
+            throw new Error(`Baris ${lineNo}: '${text}' hanya boleh digunakan di dalam blok JIKA.`);
+          }
+
+          // TAMPILKAN / CETAK / TULIS
+          let m = text.match(/^(TAMPILKAN|CETAK|TULIS)\s+(.+)$/i);
+          if (m) {
+            idx++;
+            stmts.push({ kind: "Print", lineNo, expr: parseExpression(m[2], lineNo), raw: m[2] });
+            continue;
+          }
+
+          // KEMBALIKAN
+          m = text.match(/^KEMBALIKAN(?:\s+(.+))?$/i);
+          if (m) {
+            idx++;
+            stmts.push({
+              kind: "Return",
+              lineNo,
+              expr: m[1] ? parseExpression(m[1], lineNo) : null
+            });
+            continue;
+          }
+
+          // JIKA ... [MAKA]
+          m = text.match(/^JIKA\s+(.+?)(?:\s+MAKA)?$/i);
+          if (m) {
+            idx++;
+            const branches = [];
+            const firstCond = parseExpression(m[1], lineNo);
+            const firstBody = parseBlock(["SELAIN JIKA", "SELAINNYA", "LAINNYA", "SELESAI", "AKHIR"]);
+            branches.push({ cond: firstCond, condRaw: m[1], body: firstBody, lineNo });
+
+            let elseBody = null;
+            while (idx < lines.length) {
+              const cur = lines[idx];
+              const mElseIf = cur.text.match(/^SELAIN\s+JIKA\s+(.+?)(?:\s+MAKA)?$/i);
+              if (mElseIf) {
+                idx++;
+                const bBody = parseBlock(["SELAIN JIKA", "SELAINNYA", "LAINNYA", "SELESAI", "AKHIR"]);
+                branches.push({
+                  cond: parseExpression(mElseIf[1], cur.lineNo),
+                  condRaw: mElseIf[1],
+                  body: bBody,
+                  lineNo: cur.lineNo
+                });
+                continue;
+              }
+              if (/^(SELAINNYA|LAINNYA)$/i.test(cur.text)) {
+                idx++;
+                elseBody = parseBlock(["SELESAI", "AKHIR"]);
+                continue;
+              }
+              break;
+            }
+
+            if (idx >= lines.length || !/^(SELESAI|AKHIR)(\s+JIKA)?$/i.test(lines[idx].text)) {
+              throw new Error(`Baris ${lineNo}: Blok JIKA belum ditutup dengan SELESAI.`);
+            }
+            idx++;
+            stmts.push({ kind: "If", lineNo, branches, elseBody });
+            continue;
+          }
+
+          // ULANGI <expr> [KALI]
+          m = text.match(/^ULANGI\s+(.+?)(?:\s+KALI)?$/i);
+          if (m) {
+            idx++;
+            const countExpr = parseExpression(m[1], lineNo);
+            const body = parseBlock(["SELESAI", "AKHIR"]);
+            if (idx >= lines.length || !/^(SELESAI|AKHIR)(\s+ULANGI)?$/i.test(lines[idx].text)) {
+              throw new Error(`Baris ${lineNo}: Blok ULANGI belum ditutup dengan SELESAI.`);
+            }
+            idx++;
+            stmts.push({ kind: "Repeat", lineNo, countExpr, body });
+            continue;
+          }
+
+          // UNTUK <var> DARI <start> SAMPAI <end> [LANGKAH <step>]
+          m = text.match(/^UNTUK\s+([A-Za-z_][A-Za-z0-9_]*)\s+DARI\s+(.+?)\s+SAMPAI\s+(.+?)(?:\s+LANGKAH\s+(.+))?$/i);
+          if (m) {
+            idx++;
+            const varName = m[1];
+            const startExpr = parseExpression(m[2], lineNo);
+            const endExpr = parseExpression(m[3], lineNo);
+            const stepExpr = m[4] ? parseExpression(m[4], lineNo) : null;
+            const body = parseBlock(["SELESAI", "AKHIR"]);
+            if (idx >= lines.length || !/^(SELESAI|AKHIR)(\s+UNTUK)?$/i.test(lines[idx].text)) {
+              throw new Error(`Baris ${lineNo}: Blok UNTUK belum ditutup dengan SELESAI.`);
+            }
+            idx++;
+            stmts.push({ kind: "For", lineNo, varName, startExpr, endExpr, stepExpr, body });
+            continue;
+          }
+
+          // SELAMA <cond> [LAKUKAN]
+          m = text.match(/^SELAMA\s+(.+?)(?:\s+LAKUKAN)?$/i);
+          if (m) {
+            idx++;
+            const condExpr = parseExpression(m[1], lineNo);
+            const body = parseBlock(["SELESAI", "AKHIR"]);
+            if (idx >= lines.length || !/^(SELESAI|AKHIR)(\s+SELAMA)?$/i.test(lines[idx].text)) {
+              throw new Error(`Baris ${lineNo}: Blok SELAMA belum ditutup dengan SELESAI.`);
+            }
+            idx++;
+            stmts.push({ kind: "While", lineNo, condExpr, condRaw: m[1], body });
+            continue;
+          }
+
+          // FUNGSI nama(p1, p2)
+          m = text.match(/^FUNGSI\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)$/i);
+          if (m) {
+            idx++;
+            const name = m[1];
+            const params = m[2].trim()
+              ? m[2].split(",").map((p) => {
+                  const clean = p.trim();
+                  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(clean)) {
+                    throw new Error(`Baris ${lineNo}: Nama parameter '${clean}' tidak valid.`);
+                  }
+                  return clean;
+                })
+              : [];
+            const body = parseBlock(["SELESAI", "AKHIR"]);
+            if (idx >= lines.length || !/^(SELESAI|AKHIR)(\s+FUNGSI)?$/i.test(lines[idx].text)) {
+              throw new Error(`Baris ${lineNo}: Blok FUNGSI '${name}' belum ditutup dengan SELESAI.`);
+            }
+            idx++;
+            stmts.push({ kind: "FuncDecl", lineNo, name, params, body });
+            continue;
+          }
+
+          // SIMPAN / BUAT / ATUR x = expr
+          m = text.match(/^(?:SIMPAN|BUAT|ATUR|VARIABEL)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/i);
+          if (m) {
+            idx++;
+            stmts.push({
+              kind: "Assign",
+              lineNo,
+              name: m[1],
+              expr: parseExpression(m[2], lineNo),
+              isDecl: true
+            });
+            continue;
+          }
+
+          // Indexed assign: daftar[i] = expr
+          m = text.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*\[(.+?)\]\s*=\s*(.+)$/);
+          if (m) {
+            idx++;
+            stmts.push({
+              kind: "IndexAssign",
+              lineNo,
+              name: m[1],
+              indexExpr: parseExpression(m[2], lineNo),
+              expr: parseExpression(m[3], lineNo)
+            });
+            continue;
+          }
+
+          // Direct assign: x = expr (avoid ==)
+          m = text.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*(.+)$/);
+          if (m) {
+            idx++;
+            stmts.push({
+              kind: "Assign",
+              lineNo,
+              name: m[1],
+              expr: parseExpression(m[2], lineNo),
+              isDecl: false
+            });
+            continue;
+          }
+
+          // Standalone function call (e.g. sapa("Budi") or TAMBAH(daftar, 5))
+          if (/^[A-Za-z_][A-Za-z0-9_]*\s*\(.*\)$/.test(text)) {
+            idx++;
+            stmts.push({ kind: "ExprStmt", lineNo, expr: parseExpression(text, lineNo), raw: text });
+            continue;
+          }
+
+          throw new Error(`Baris ${lineNo}: Perintah '${text}' tidak dikenali. Cek Panduan Sintaks untuk format yang benar.`);
+        }
+        return stmts;
+      }
+
+      return parseBlock([]);
+    }
+
+    function valueTypeLabel(v) {
+      if (typeof v === "number") return "Angka";
+      if (typeof v === "string") return "Teks";
+      if (typeof v === "boolean") return "Logika";
+      if (Array.isArray(v)) return "Daftar";
+      return "Kosong";
+    }
+
+    function formatValue(v) {
+      if (typeof v === "boolean") return v ? "BENAR" : "SALAH";
+      if (Array.isArray(v)) return "[" + v.map((x) => (typeof x === "string" ? `"${x}"` : formatValue(x))).join(", ") + "]";
+      if (v === null || v === undefined) return "(kosong)";
+      return String(v);
+    }
+
+    function formatDisplayValue(v) {
+      if (typeof v === "string") return `"${v}"`;
+      return formatValue(v);
+    }
+
+    function cloneVal(v) {
+      if (Array.isArray(v)) return v.map(cloneVal);
+      return v;
+    }
+
+    function executePseudocode(source) {
+      const MAX_STEPS = 500;
+      const ast = parseProgram(source);
+      const trace = [];
+      const outputs = [];
+      const funcs = Object.create(null);
+      const scopes = [Object.create(null)];
+      let stepCount = 0;
+
+      function currentVarsSnapshot() {
+        const merged = {};
+        for (const sc of scopes) {
+          for (const k of Object.keys(sc)) {
+            merged[k] = { value: cloneVal(sc[k]), type: valueTypeLabel(sc[k]) };
+          }
+        }
+        return merged;
+      }
+
+      function recordStep(lineNo, action, changedVar = null) {
+        stepCount++;
+        if (stepCount > MAX_STEPS) {
+          throw new Error(
+            `Eksekusi dihentikan otomatis setelah ${MAX_STEPS} langkah (kemungkinan terjadi Infinite Loop / perulangan tak terbatas). Pastikan kondisi berhentinya bisa tercapai.`
+          );
+        }
+        trace.push({
+          step: stepCount,
+          lineNo,
+          action,
+          changedVar,
+          vars: currentVarsSnapshot(),
+          outputs: outputs.slice()
+        });
+      }
+
+      function lookupVar(name, lineNo) {
+        for (let i = scopes.length - 1; i >= 0; i--) {
+          if (Object.prototype.hasOwnProperty.call(scopes[i], name)) {
+            return scopes[i][name];
+          }
+        }
+        throw new Error(`Baris ${lineNo}: Variabel '${name}' belum dibuat. Gunakan SIMPAN ${name} = ... terlebih dahulu.`);
+      }
+
+      function assignVar(name, val, isDecl) {
+        if (!isDecl) {
+          for (let i = scopes.length - 1; i >= 0; i--) {
+            if (Object.prototype.hasOwnProperty.call(scopes[i], name)) {
+              scopes[i][name] = val;
+              return;
+            }
+          }
+        }
+        scopes[scopes.length - 1][name] = val;
+      }
+
+      class ReturnSignal {
+        constructor(value) { this.value = value; }
+      }
+
+      function evalExpr(node, lineNo) {
+        switch (node.kind) {
+          case "Literal":
+            return node.value;
+          case "Ident":
+            return lookupVar(node.name, lineNo);
+          case "ArrayLit":
+            return node.items.map((it) => evalExpr(it, lineNo));
+          case "Index": {
+            const target = evalExpr(node.target, lineNo);
+            const idxVal = evalExpr(node.index, lineNo);
+            if (!Array.isArray(target) && typeof target !== "string") {
+              throw new Error(`Baris ${lineNo}: Indeks [..] hanya bisa dipakai pada Daftar atau Teks.`);
+            }
+            if (typeof idxVal !== "number" || idxVal < 0 || idxVal >= target.length) {
+              throw new Error(`Baris ${lineNo}: Indeks ${idxVal} di luar batas (panjang data: ${target.length}).`);
+            }
+            return target[idxVal];
+          }
+          case "Unary": {
+            const v = evalExpr(node.arg, lineNo);
+            if (node.op === "-") return -Number(v);
+            if (node.op === "+") return +Number(v);
+            if (node.op === "!") return !v;
+            break;
+          }
+          case "Binary": {
+            if (node.op === "&&") return Boolean(evalExpr(node.left, lineNo)) && Boolean(evalExpr(node.right, lineNo));
+            if (node.op === "||") return Boolean(evalExpr(node.left, lineNo)) || Boolean(evalExpr(node.right, lineNo));
+            const l = evalExpr(node.left, lineNo);
+            const r = evalExpr(node.right, lineNo);
+            switch (node.op) {
+              case "+":
+                if (typeof l === "string" || typeof r === "string") {
+                  return formatValue(l) + formatValue(r);
+                }
+                return Number(l) + Number(r);
+              case "-": return Number(l) - Number(r);
+              case "*": return Number(l) * Number(r);
+              case "/":
+                if (Number(r) === 0) throw new Error(`Baris ${lineNo}: Pembagian dengan angka 0 tidak diperbolehkan.`);
+                return Number(l) / Number(r);
+              case "%":
+                if (Number(r) === 0) throw new Error(`Baris ${lineNo}: Sisa bagi dengan angka 0 tidak diperbolehkan.`);
+                return Number(l) % Number(r);
+              case "==": return l === r;
+              case "!=": return l !== r;
+              case "<": return l < r;
+              case "<=": return l <= r;
+              case ">": return l > r;
+              case ">=": return l >= r;
+            }
+            break;
+          }
+          case "Call": {
+            const up = node.name.toUpperCase();
+            const args = node.args.map((a) => evalExpr(a, lineNo));
+            if (up === "PANJANG") {
+              if (args.length !== 1 || (!Array.isArray(args[0]) && typeof args[0] !== "string")) {
+                throw new Error(`Baris ${lineNo}: PANJANG(...) membutuhkan 1 Daftar atau Teks.`);
+              }
+              return args[0].length;
+            }
+            if (up === "BULATKAN") {
+              return Math.round(Number(args[0]));
+            }
+            if (up === "MAKS") {
+              return Math.max(...args.map(Number));
+            }
+            if (up === "MIN") {
+              return Math.min(...args.map(Number));
+            }
+            if (up === "TAMBAH") {
+              if (args.length !== 2 || !Array.isArray(args[0])) {
+                throw new Error(`Baris ${lineNo}: TAMBAH(daftar, nilai) membutuhkan Daftar sebagai argumen pertama.`);
+              }
+              args[0].push(args[1]);
+              return args[0].length;
+            }
+
+            const fn = funcs[node.name];
+            if (!fn) {
+              throw new Error(`Baris ${lineNo}: Fungsi '${node.name}' belum didefinisikan.`);
+            }
+            if (args.length !== fn.params.length) {
+              throw new Error(`Baris ${lineNo}: Fungsi '${node.name}' membutuhkan ${fn.params.length} argumen, tetapi diberikan ${args.length}.`);
+            }
+            const localScope = Object.create(null);
+            fn.params.forEach((p, idx) => { localScope[p] = cloneVal(args[idx]); });
+            scopes.push(localScope);
+            recordStep(fn.lineNo, `Masuk fungsi ${fn.name}(${args.map(formatDisplayValue).join(", ")})`);
+            let retVal = null;
+            try {
+              execBlock(fn.body);
+            } catch (sig) {
+              if (sig instanceof ReturnSignal) {
+                retVal = sig.value;
+              } else {
+                scopes.pop();
+                throw sig;
+              }
+            }
+            scopes.pop();
+            return retVal;
+          }
+        }
+        throw new Error(`Baris ${lineNo}: Gagal mengevaluasi ekspresi.`);
+      }
+
+      function execBlock(stmts) {
+        for (const st of stmts) {
+          switch (st.kind) {
+            case "FuncDecl":
+              funcs[st.name] = st;
+              recordStep(st.lineNo, `Daftarkan fungsi ${st.name}(${st.params.join(", ")})`);
+              break;
+
+            case "Assign": {
+              const val = evalExpr(st.expr, st.lineNo);
+              assignVar(st.name, val, st.isDecl);
+              recordStep(st.lineNo, `Simpan ${st.name} = ${formatDisplayValue(val)} (${valueTypeLabel(val)})`, st.name);
+              break;
+            }
+
+            case "IndexAssign": {
+              const arr = lookupVar(st.name, st.lineNo);
+              if (!Array.isArray(arr)) {
+                throw new Error(`Baris ${st.lineNo}: Variabel '${st.name}' bukan Daftar.`);
+              }
+              const iVal = evalExpr(st.indexExpr, st.lineNo);
+              const val = evalExpr(st.expr, st.lineNo);
+              arr[iVal] = val;
+              recordStep(st.lineNo, `Ubah ${st.name}[${iVal}] = ${formatDisplayValue(val)}`, st.name);
+              break;
+            }
+
+            case "Print": {
+              const val = evalExpr(st.expr, st.lineNo);
+              const text = formatValue(val);
+              outputs.push(text);
+              recordStep(st.lineNo, `Tampilkan: ${text}`);
+              break;
+            }
+
+            case "ExprStmt": {
+              evalExpr(st.expr, st.lineNo);
+              recordStep(st.lineNo, `Jalankan: ${st.raw}`);
+              break;
+            }
+
+            case "Return": {
+              const val = st.expr ? evalExpr(st.expr, st.lineNo) : null;
+              recordStep(st.lineNo, `Kembalikan nilai: ${formatDisplayValue(val)}`);
+              throw new ReturnSignal(val);
+            }
+
+            case "If": {
+              let matched = false;
+              for (const br of st.branches) {
+                const cond = Boolean(evalExpr(br.cond, br.lineNo));
+                recordStep(br.lineNo, `Cek kondisi (${br.condRaw}) → ${cond ? "BENAR" : "SALAH"}`);
+                if (cond) {
+                  matched = true;
+                  execBlock(br.body);
+                  break;
+                }
+              }
+              if (!matched && st.elseBody) {
+                recordStep(st.lineNo, `Semua kondisi sebelumnya SALAH → jalankan cabang SELAINNYA`);
+                execBlock(st.elseBody);
+              }
+              break;
+            }
+
+            case "Repeat": {
+              const count = Math.floor(Number(evalExpr(st.countExpr, st.lineNo)));
+              if (isNaN(count) || count < 0) {
+                throw new Error(`Baris ${st.lineNo}: Jumlah pengulangan harus berupa angka 0 atau lebih.`);
+              }
+              for (let c = 1; c <= count; c++) {
+                recordStep(st.lineNo, `Ulangi putaran ke-${c} dari ${count}`);
+                execBlock(st.body);
+              }
+              break;
+            }
+
+            case "For": {
+              const startVal = Number(evalExpr(st.startExpr, st.lineNo));
+              const endVal = Number(evalExpr(st.endExpr, st.lineNo));
+              const stepVal = st.stepExpr
+                ? Number(evalExpr(st.stepExpr, st.lineNo))
+                : (startVal <= endVal ? 1 : -1);
+              if (stepVal === 0) {
+                throw new Error(`Baris ${st.lineNo}: LANGKAH pada perulangan UNTUK tidak boleh 0.`);
+              }
+              for (
+                let v = startVal;
+                stepVal > 0 ? v <= endVal : v >= endVal;
+                v += stepVal
+              ) {
+                assignVar(st.varName, v, false);
+                recordStep(st.lineNo, `Putaran UNTUK ${st.varName} = ${v}`, st.varName);
+                execBlock(st.body);
+              }
+              break;
+            }
+
+            case "While": {
+              while (true) {
+                const cond = Boolean(evalExpr(st.condExpr, st.lineNo));
+                recordStep(st.lineNo, `Cek SELAMA (${st.condRaw}) → ${cond ? "BENAR (lanjut)" : "SALAH (berhenti)"}`);
+                if (!cond) break;
+                execBlock(st.body);
+              }
+              break;
+            }
+          }
+        }
+      }
+
+      execBlock(ast);
+      return { trace, outputs };
+    }
+
+    /* =========================================================================
+       2. CURRICULUM DATA (6 Structured Chapters for Absolute Beginners)
+       ========================================================================= */
+
+    const CHAPTERS = [
+      {
+        id: "bab1",
+        num: 1,
+        shortTitle: "Apa Itu Algoritma?",
+        shortDesc: "Urutan langkah logis & pola Input–Proses–Output",
+        title: "Berpikir Seperti Komputer: Apa Itu Algoritma?",
+        lead: "Sebelum menyentuh bahasa pemrograman apa pun, inti dari coding hanyalah satu: menyusun langkah-langkah yang jelas dan berurutan agar masalah selesai.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Algoritma Ada di Sekitar Kita</h2>
+            <p>
+              <strong>Algoritma</strong> adalah urutan instruksi yang jelas dan terbatas untuk menyelesaikan suatu tugas.
+              Saat kamu memasak mie instan, mengikuti petunjuk Google Maps, atau menarik uang di ATM, kamu sebenarnya sedang menjalankan algoritma.
+            </p>
+            <p>
+              Komputer sangat cepat berhitung, tetapi <strong>tidak bisa menebak maksudmu</strong>. Jika satu langkah terlewat atau urutannya terbalik (misalnya menuang air panas sebelum membuka bungkus mie), hasilnya akan gagal.
+            </p>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">Jelas (Tidak Ambigu) <span class="tag">01</span></div>
+                <div class="concept-tile-body">Setiap instruksi hanya punya satu arti. Komputer tidak paham perintah "secukupnya".</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Berurutan (Sekuensial) <span class="tag">02</span></div>
+                <div class="concept-tile-body">Program dibaca dari atas ke bawah, baris demi baris, sesuai urutan yang kamu tulis.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Memiliki Akhir <span class="tag">03</span></div>
+                <div class="concept-tile-body">Algoritma yang baik harus berakhir dan menghasilkan jawaban, bukan berputar selamanya.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>2. Pola Dasar Semua Program: Input → Proses → Output</h2>
+            <p>
+              Hampir semua aplikasi di dunia—mulai dari kalkulator sampai e-commerce—bekerja dengan tiga tahapan inti yang sama:
+            </p>
+            <div class="flow-diagram">
+              <div class="flow-node">
+                <strong>INPUT (Masukan)</strong>
+                <span>Data awal: harga barang &amp; uang dibayar</span>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node">
+                <strong>PROSES (Pengolahan)</strong>
+                <span>Hitung kembalian = uang - harga</span>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node">
+                <strong>OUTPUT (Keluaran)</strong>
+                <span>Tampilkan hasil kembalian ke layar</span>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Tips Praktik:</strong> Di Lab Pseudocode di bawah, coba klik tombol <strong>▷ Animasi</strong> atau <strong>Langkah →</strong> untuk melihat bagaimana komputer membaca perintah baris demi baris dari atas ke bawah!
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Urutan Instruksi",
+            code: `// Algoritma dibaca dari baris atas ke bawah
+TAMPILKAN "=== Resep Membuat Teh Hangat ==="
+TAMPILKAN "1. Siapkan gelas dan kantong teh"
+TAMPILKAN "2. Tuangkan air panas ke gelas"
+TAMPILKAN "3. Tambahkan 2 sendok gula"
+TAMPILKAN "4. Aduk hingga larut dan siap dinikmati!"`
+          },
+          {
+            label: "Contoh 2: Input → Proses → Output",
+            code: `// Pola Input -> Proses -> Output
+// INPUT
+SIMPAN hargaKopi = 18000
+SIMPAN uangBayar = 50000
+
+// PROSES
+SIMPAN kembalian = uangBayar - hargaKopi
+
+// OUTPUT
+TAMPILKAN "Harga kopi : Rp" + hargaKopi
+TAMPILKAN "Uang bayar : Rp" + uangBayar
+TAMPILKAN "Kembalian  : Rp" + kembalian`
+          }
+        ],
+        challenge: "Ubah kode di editor agar menghitung total pembelian 3 buah buku seharga Rp25000 per buku, lalu tampilkan total harga dan kembaliannya jika dibayar dengan uang Rp100000.",
+        hint: "Buat variabel <code>hargaBuku = 25000</code>, <code>jumlah = 3</code>, <code>total = hargaBuku * jumlah</code>, dan <code>kembalian = 100000 - total</code>. Lalu tampilkan dengan <code>TAMPILKAN</code>.",
+        solution: `// Solusi Tantangan Bab 1
+SIMPAN hargaBuku = 25000
+SIMPAN jumlah = 3
+SIMPAN uangBayar = 100000
+
+SIMPAN total = hargaBuku * jumlah
+SIMPAN kembalian = uangBayar - total
+
+TAMPILKAN "Total belanja: Rp" + total
+TAMPILKAN "Kembalian: Rp" + kembalian`,
+        bridge: {
+          pseudo: `SIMPAN harga = 18000
+SIMPAN bayar = 50000
+SIMPAN kembalian = bayar - harga
+TAMPILKAN "Kembalian: " + kembalian`,
+          python: `harga = 18000
+bayar = 50000
+kembalian = bayar - harga
+print("Kembalian:", kembalian)`,
+          js: `let harga = 18000;
+let bayar = 50000;
+let kembalian = bayar - harga;
+console.log("Kembalian: " + kembalian);`
+        },
+        quiz: [
+          {
+            q: "Mengapa urutan langkah dalam algoritma sangat penting?",
+            options: [
+              "Karena komputer mengeksekusi perintah secara berurutan dan tidak bisa menebak niat manusia",
+              "Agar kode terlihat lebih panjang dan rapi",
+              "Karena komputer selalu membaca kode dari bawah ke atas"
+            ],
+            answer: 0,
+            explain: "Tepat! Komputer menjalankan perintah secara harfiah dan berurutan dari atas ke bawah."
+          },
+          {
+            q: "Pada mesin kasir, langkah 'menghitung total harga setelah diskon' termasuk tahap...",
+            options: ["Input", "Proses", "Output"],
+            answer: 1,
+            explain: "Benar! Mengolah data masukan menjadi hasil baru adalah tahap Proses."
+          }
+        ]
+      },
+
+      {
+        id: "bab2",
+        num: 2,
+        shortTitle: "Variabel & Tipe Data",
+        shortDesc: "Menyimpan angka, teks, logika, dan daftar di memori",
+        title: "Variabel & Tipe Data: Kotak Penyimpanan di Memori",
+        lead: "Agar program bisa mengingat informasi (seperti nama pengguna, skor game, atau harga barang), kita menyimpannya di dalam variabel.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Analogi Kotak Berlabel</h2>
+            <p>
+              Bayangkan memori komputer seperti rak penuh kotak kardus. <strong>Variabel</strong> adalah sebuah kotak yang kamu beri <strong>nama label</strong> (misalnya <code class="inline">skor</code>) dan diisi <strong>nilai</strong> (misalnya <code class="inline">100</code>).
+            </p>
+            <p>
+              Isi kotak boleh berubah kapan saja selama program berjalan. Saat kamu menulis <code class="inline">skor = skor + 10</code>, artinya: <em>ambil nilai lama di kotak skor, tambahkan 10, lalu simpan kembali ke kotak yang sama</em>.
+            </p>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">Teks (String) <span class="tag">"Halo"</span></div>
+                <div class="concept-tile-body">Selalu diapit tanda kutip. Cocok untuk nama, alamat, atau pesan.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Angka (Number) <span class="tag">42 / 3.5</span></div>
+                <div class="concept-tile-body">Tanpa tanda kutip. Bisa dihitung dengan <code class="inline">+ - * / %</code>.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Logika (Boolean) <span class="tag">BENAR</span></div>
+                <div class="concept-tile-body">Hanya punya dua nilai: <code class="inline">BENAR</code> atau <code class="inline">SALAH</code>.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Daftar (List/Array) <span class="tag">[1, 2]</span></div>
+                <div class="concept-tile-body">Menyimpan banyak nilai sekaligus. Urutannya dimulai dari indeks <code class="inline">0</code>.</div>
+              </div>
+            </div>
+            <div class="callout warn">
+              <strong>Hati-hati:</strong> <code class="inline">"10" + "5"</code> menghasilkan teks <code class="inline">"105"</code> (digabung), sedangkan <code class="inline">10 + 5</code> menghasilkan angka <code class="inline">15</code> (dijumlahkan)!
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: 4 Tipe Data & Memori",
+            code: `// Buka tab "Memori Variabel" di sebelah kanan saat menjalankan!
+SIMPAN nama = "Rani"
+SIMPAN umur = 21
+SIMPAN sudahLulus = BENAR
+SIMPAN hobi = ["Membaca", "Desain", "Coding"]
+
+// Mengubah isi variabel umur
+umur = umur + 1
+
+TAMPILKAN "Nama: " + nama
+TAMPILKAN "Umur tahun depan: " + umur
+TAMPILKAN "Hobi pertama: " + hobi[0]
+TAMPILKAN "Jumlah hobi: " + PANJANG(hobi)`
+          },
+          {
+            label: "Contoh 2: Kalkulator Diskon",
+            code: `// Menghitung harga setelah diskon 20%
+SIMPAN hargaAsli = 150000
+SIMPAN persenDiskon = 20
+
+SIMPAN potongan = hargaAsli * persenDiskon / 100
+SIMPAN hargaAkhir = hargaAsli - potongan
+
+TAMPILKAN "Harga awal : Rp" + hargaAsli
+TAMPILKAN "Potongan   : Rp" + potongan
+TAMPILKAN "Total bayar: Rp" + hargaAkhir`
+          }
+        ],
+        challenge: "Buat konverter suhu dari Celcius ke Fahrenheit. Simpan <code>celcius = 30</code>, lalu hitung dengan rumus <code>fahrenheit = (celcius * 9 / 5) + 32</code> dan tampilkan hasilnya.",
+        hint: "Tulis <code>SIMPAN celcius = 30</code>, lalu <code>SIMPAN fahrenheit = (celcius * 9 / 5) + 32</code>, kemudian tampilkan keduanya dengan <code>TAMPILKAN</code>.",
+        solution: `// Solusi Tantangan Bab 2: Konversi Suhu
+SIMPAN celcius = 30
+SIMPAN fahrenheit = (celcius * 9 / 5) + 32
+
+TAMPILKAN celcius + " derajat Celcius = " + fahrenheit + " derajat Fahrenheit"`,
+        bridge: {
+          pseudo: `SIMPAN nama = "Rani"
+SIMPAN skor = 80
+skor = skor + 15
+SIMPAN lulus = BENAR
+TAMPILKAN nama + " mendapat skor " + skor`,
+          python: `nama = "Rani"
+skor = 80
+skor = skor + 15
+lulus = True
+print(f"{nama} mendapat skor {skor}")`,
+          js: `let nama = "Rani";
+let skor = 80;
+skor = skor + 15;
+let lulus = true;
+console.log(nama + " mendapat skor " + skor);`
+        },
+        quiz: [
+          {
+            q: "Apa hasil dari operasi: \"20\" + \"26\" (keduanya memakai tanda kutip)?",
+            options: ["46", "\"2026\"", "Terjadi error"],
+            answer: 1,
+            explain: "Benar! Karena diapit tanda kutip, keduanya adalah Teks (String), sehingga tanda + menggabungkannya menjadi \"2026\"."
+          },
+          {
+            q: "Jika SIMPAN buah = [\"Apel\", \"Mangga\", \"Jeruk\"], maka buah[1] bernilai...",
+            options: ["\"Apel\"", "\"Mangga\"", "\"Jeruk\""],
+            answer: 1,
+            explain: "Tepat! Indeks Daftar dimulai dari 0 (Apel = 0, Mangga = 1, Jeruk = 2)."
+          }
+        ]
+      },
+
+      {
+        id: "bab3",
+        num: 3,
+        shortTitle: "Percabangan (Logika)",
+        shortDesc: "Mengambil keputusan dengan JIKA, SELAIN JIKA, SELAINNYA",
+        title: "Percabangan: Membuat Program Mampu Mengambil Keputusan",
+        lead: "Program menjadi 'cerdas' ketika ia bisa memilih jalur yang berbeda tergantung kondisi data yang masuk.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Struktur Keputusan JIKA – SELAINNYA</h2>
+            <p>
+              Dalam hidup sehari-hari, kita terus mengambil keputusan: <em>"JIKA hujan, bawa payung; SELAINNYA, pakai kacamata hitam."</em> Di pemrograman, konsep ini disebut <strong>Percabangan (Conditional)</strong>.
+            </p>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">Operator Perbandingan</div>
+                <div class="concept-tile-body">
+                  <code class="inline">==</code> sama dengan &nbsp; <code class="inline">!=</code> tidak sama<br/>
+                  <code class="inline">&gt;</code> lebih besar &nbsp; <code class="inline">&lt;</code> lebih kecil<br/>
+                  <code class="inline">&gt;=</code> min. sama &nbsp; <code class="inline">&lt;=</code> maks. sama
+                </div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Operator Logika</div>
+                <div class="concept-tile-body">
+                  <code class="inline">DAN</code> → benar jika <strong>semua</strong> syarat benar.<br/>
+                  <code class="inline">ATAU</code> → benar jika <strong>minimal satu</strong> syarat benar.<br/>
+                  <code class="inline">BUKAN</code> → membalikkan BENAR/SALAH.
+                </div>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Penting:</strong> Pada rangkaian <code class="inline">JIKA ... SELAIN JIKA ... SELAINNYA</code>, komputer hanya menjalankan <strong>satu cabang pertama yang bernilai BENAR</strong>, lalu langsung melompat ke setelah <code class="inline">SELESAI</code>.
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Penentu Nilai Ujian",
+            code: `// Coba ubah angka nilai (misal 92, 78, atau 55) lalu jalankan!
+SIMPAN nilai = 82
+
+JIKA nilai >= 85 MAKA
+  TAMPILKAN "Grade A — Luar biasa!"
+SELAIN JIKA nilai >= 70 MAKA
+  TAMPILKAN "Grade B — Bagus, lulus!"
+SELAIN JIKA nilai >= 55 MAKA
+  TAMPILKAN "Grade C — Cukup, tingkatkan lagi."
+SELAINNYA
+  TAMPILKAN "Belum lulus, ayo coba lagi!"
+SELESAI`
+          },
+          {
+            label: "Contoh 2: Syarat Gratis Ongkir (DAN / ATAU)",
+            code: `SIMPAN totalBelanja = 85000
+SIMPAN adalahMember = BENAR
+
+// Gratis ongkir jika belanja >= 100000 ATAU (member DAN belanja >= 50000)
+JIKA totalBelanja >= 100000 ATAU (adalahMember DAN totalBelanja >= 50000) MAKA
+  TAMPILKAN "Selamat! Kamu dapat GRATIS ONGKIR."
+SELAINNYA
+  TAMPILKAN "Ongkir Rp12000 berlaku untuk pesanan ini."
+SELESAI`
+          }
+        ],
+        challenge: "Buat pengecek bilangan Genap atau Ganjil! Simpan <code>angka = 17</code>. Petunjuk: bilangan genap selalu memiliki sisa bagi 0 jika dibagi 2 (<code>angka % 2 == 0</code>).",
+        hint: "Gunakan <code>JIKA angka % 2 == 0 MAKA</code> untuk menampilkan Genap, dan <code>SELAINNYA</code> untuk menampilkan Ganjil.",
+        solution: `// Solusi Tantangan Bab 3: Cek Genap atau Ganjil
+SIMPAN angka = 17
+
+JIKA angka % 2 == 0 MAKA
+  TAMPILKAN angka + " adalah bilangan GENAP"
+SELAINNYA
+  TAMPILKAN angka + " adalah bilangan GANJIL"
+SELESAI`,
+        bridge: {
+          pseudo: `SIMPAN nilai = 82
+JIKA nilai >= 75 MAKA
+  TAMPILKAN "Lulus"
+SELAINNYA
+  TAMPILKAN "Coba lagi"
+SELESAI`,
+          python: `nilai = 82
+if nilai >= 75:
+    print("Lulus")
+else:
+    print("Coba lagi")`,
+          js: `let nilai = 82;
+if (nilai >= 75) {
+  console.log("Lulus");
+} else {
+  console.log("Coba lagi");
+}`
+        },
+        quiz: [
+          {
+            q: "Jika SIMPAN umur = 16 DAN SIMPAN punyaKTP = SALAH, apakah kondisi (umur >= 17 ATAU punyaKTP) bernilai BENAR?",
+            options: [
+              "BENAR",
+              "SALAH"
+            ],
+            answer: 1,
+            explain: "Tepat! Kedua sisi bernilai SALAH (16 tidak >= 17, dan punyaKTP adalah SALAH), maka hasil ATAU tetap SALAH."
+          },
+          {
+            q: "Apa beda tanda '=' tunggal dengan '==' ganda dalam pemrograman?",
+            options: [
+              "'=' untuk menyimpan nilai ke variabel, '==' untuk membandingkan apakah dua nilai sama",
+              "Keduanya sama saja dan bisa ditukar",
+              "'==' digunakan khusus untuk teks"
+            ],
+            answer: 0,
+            explain: "Benar! Ini salah satu aturan paling penting di coding: '=' artinya simpan, '==' artinya bandingkan."
+          }
+        ]
+      },
+
+      {
+        id: "bab4",
+        num: 4,
+        shortTitle: "Perulangan (Looping)",
+        shortDesc: "Otomatisasi tugas berulang dengan ULANGI, UNTUK, SELAMA",
+        title: "Perulangan: Menyuruh Komputer Melakukan Tugas Berulang",
+        lead: "Jika kamu harus mencetak 100 baris laporan, kamu tidak perlu mengetik 100 perintah. Gunakan perulangan (loop) agar cukup menulis polanya sekali saja.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Tiga Pola Perulangan Utama</h2>
+            <p>
+              Hampir setiap bahasa pemrograman memiliki bentuk perulangan yang sepadan dengan tiga pola berikut:
+            </p>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">ULANGI N KALI</div>
+                <div class="concept-tile-body">Paling sederhana. Cocok saat kamu tahu persis berapa kali aksi harus diulang (misal 5 kali).</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">UNTUK i DARI a SAMPAI b</div>
+                <div class="concept-tile-body">Menyediakan variabel penghitung (<code class="inline">i</code>) yang otomatis bertambah di setiap putaran.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">SELAMA kondisi</div>
+                <div class="concept-tile-body">Terus mengulang selama syarat masih <code class="inline">BENAR</code>. Cocok saat jumlah putarannya belum pasti.</div>
+              </div>
+            </div>
+            <div class="callout warn">
+              <strong>Waspada Infinite Loop:</strong> Pada perulangan <code class="inline">SELAMA</code>, selalu pastikan ada variabel di dalam blok yang berubah sehingga suatu saat kondisinya menjadi <code class="inline">SALAH</code> dan loop berhenti!
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Hitung Jumlah 1 sampai 5",
+            code: `// Menjumlahkan angka 1 + 2 + 3 + 4 + 5 secara otomatis
+SIMPAN total = 0
+
+UNTUK angka DARI 1 SAMPAI 5
+  total = total + angka
+  TAMPILKAN "Tambah " + angka + " -> total sementara: " + total
+SELESAI
+
+TAMPILKAN "Hasil akhir = " + total`
+          },
+          {
+            label: "Contoh 2: Hitung Mundur Roket (SELAMA)",
+            code: `SIMPAN detik = 5
+
+SELAMA detik > 0
+  TAMPILKAN "Hitung mundur: " + detik
+  detik = detik - 1
+SELESAI
+
+TAMPILKAN "Meluncur!"`
+          },
+          {
+            label: "Contoh 3: Membaca Daftar Belanja",
+            code: `SIMPAN daftar = ["Beras", "Telur", "Susu", "Roti"]
+SIMPAN batas = PANJANG(daftar) - 1
+
+UNTUK i DARI 0 SAMPAI batas
+  TAMPILKAN (i + 1) + ". " + daftar[i]
+SELESAI`
+          }
+        ],
+        challenge: "Cetak tabel perkalian 7 dari 1 sampai 10 (misalnya: <code>7 x 1 = 7</code> sampai <code>7 x 10 = 70</code>) menggunakan perulangan <code>UNTUK</code>.",
+        hint: "Gunakan <code>UNTUK i DARI 1 SAMPAI 10</code>, lalu di dalamnya <code>TAMPILKAN \"7 x \" + i + \" = \" + (7 * i)</code>.",
+        solution: `// Solusi Tantangan Bab 4: Tabel Perkalian 7
+UNTUK i DARI 1 SAMPAI 10
+  TAMPILKAN "7 x " + i + " = " + (7 * i)
+SELESAI`,
+        bridge: {
+          pseudo: `UNTUK i DARI 1 SAMPAI 5
+  TAMPILKAN "Putaran ke-" + i
+SELESAI`,
+          python: `for i in range(1, 6):
+    print("Putaran ke-", i)`,
+          js: `for (let i = 1; i <= 5; i++) {
+  console.log("Putaran ke-" + i);
+}`
+        },
+        quiz: [
+          {
+            q: "Berapa kali kata 'Halo' tercetak oleh: UNTUK i DARI 2 SAMPAI 5?",
+            options: ["3 kali", "4 kali (untuk i = 2, 3, 4, 5)", "5 kali"],
+            answer: 1,
+            explain: "Benar! i akan bernilai 2, 3, 4, dan 5 — jadi total 4 kali putaran."
+          },
+          {
+            q: "Apa yang terjadi jika kita lupa mengurangi variabel 'nyawa' di dalam blok SELAMA nyawa > 0?",
+            options: [
+              "Program berhenti setelah 1 kali jalan",
+              "Terjadi Infinite Loop (perulangan tak terbatas)",
+              "Variabel nyawa otomatis menjadi 0"
+            ],
+            answer: 1,
+            explain: "Tepat! Karena syarat nyawa > 0 selalu BENAR, program akan mengulang terus tanpa henti."
+          }
+        ]
+      },
+
+      {
+        id: "bab5",
+        num: 5,
+        shortTitle: "Fungsi & Dekomposisi",
+        shortDesc: "Memecah masalah besar menjadi blok yang bisa dipakai ulang",
+        title: "Fungsi: Membungkus Logika Agar Bisa Dipakai Berkali-kali",
+        lead: "Saat program makin besar, menulis semua kode di satu tumpukan akan membingungkan. Fungsi membantu memecah masalah menjadi bagian-bagian kecil yang rapi.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Analogi Mesin Pembuat Jus</h2>
+            <p>
+              Bayangkan <strong>Fungsi</strong> seperti mesin blender. Kamu cukup memasukkan bahan (<strong>Parameter / Input</strong>), mesin menjalankan prosesnya di dalam, lalu mengeluarkan jus (<strong>Nilai Kembalian / <code class="inline">KEMBALIKAN</code></strong>).
+            </p>
+            <p>
+              Keuntungannya: kamu cukup menulis rumus sekali saja, lalu memanggil fungsi itu berkali-kali dengan data yang berbeda. Jika suatu saat rumusnya perlu diperbaiki, kamu cukup mengubahnya di satu tempat!
+            </p>
+            <div class="flow-diagram">
+              <div class="flow-node">
+                <strong>Parameter (Bahan)</strong>
+                <span>hitungLuas(6, 4)</span>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node">
+                <strong>Isi Fungsi</strong>
+                <span>hasil = 6 * 4</span>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-node">
+                <strong>KEMBALIKAN</strong>
+                <span>24 dikirim ke pemanggil</span>
+              </div>
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Fungsi Hitung Luas",
+            code: `// Mendefinisikan fungsi sekali saja
+FUNGSI hitungLuas(panjang, lebar)
+  SIMPAN luas = panjang * lebar
+  KEMBALIKAN luas
+SELESAI
+
+// Memanggil fungsi berkali-kali dengan ukuran berbeda
+SIMPAN ruangTamu = hitungLuas(5, 4)
+SIMPAN kamarTidur = hitungLuas(4, 3)
+SIMPAN totalLuas = ruangTamu + kamarTidur
+
+TAMPILKAN "Luas ruang tamu : " + ruangTamu + " m2"
+TAMPILKAN "Luas kamar tidur: " + kamarTidur + " m2"
+TAMPILKAN "Total luas      : " + totalLuas + " m2"`
+          },
+          {
+            label: "Contoh 2: Fungsi + Percabangan",
+            code: `FUNGSI tentukanStatus(nilai)
+  JIKA nilai >= 75 MAKA
+    KEMBALIKAN "LULUS"
+  SELAINNYA
+    KEMBALIKAN "REMEDIAL"
+  SELESAI
+SELESAI
+
+TAMPILKAN "Andi (88): " + tentukanStatus(88)
+TAMPILKAN "Budi (62): " + tentukanStatus(62)
+TAMPILKAN "Citra (75): " + tentukanStatus(75)`
+          }
+        ],
+        challenge: "Buat fungsi bernama <code>hargaSetelahPajak(harga)</code> yang menambahkan pajak 11% (<code>harga + harga * 11 / 100</code>) dan mengembalikan hasilnya. Lalu panggil fungsi tersebut untuk harga <code>50000</code> dan <code>120000</code>.",
+        hint: "Tulis <code>FUNGSI hargaSetelahPajak(harga)</code>, di dalamnya <code>KEMBALIKAN harga + (harga * 11 / 100)</code>, lalu tutup dengan <code>SELESAI</code>.",
+        solution: `// Solusi Tantangan Bab 5
+FUNGSI hargaSetelahPajak(harga)
+  SIMPAN total = harga + (harga * 11 / 100)
+  KEMBALIKAN total
+SELESAI
+
+TAMPILKAN "Barang A: Rp" + hargaSetelahPajak(50000)
+TAMPILKAN "Barang B: Rp" + hargaSetelahPajak(120000)`,
+        bridge: {
+          pseudo: `FUNGSI hitungLuas(p, l)
+  KEMBALIKAN p * l
+SELESAI
+TAMPILKAN hitungLuas(6, 4)`,
+          python: `def hitung_luas(p, l):
+    return p * l
+
+print(hitung_luas(6, 4))`,
+          js: `function hitungLuas(p, l) {
+  return p * l;
+}
+console.log(hitungLuas(6, 4));`
+        },
+        quiz: [
+          {
+            q: "Apa guna perintah KEMBALIKAN (return) di dalam sebuah fungsi?",
+            options: [
+              "Mengirimkan hasil perhitungan fungsi ke bagian kode yang memanggilnya",
+              "Menghapus semua variabel di memori",
+              "Mengulang fungsi dari awal"
+            ],
+            answer: 0,
+            explain: "Tepat! KEMBALIKAN mengembalikan nilai hasil proses fungsi agar bisa disimpan ke variabel atau langsung ditampilkan."
+          }
+        ]
+      },
+
+      {
+        id: "bab6",
+        num: 6,
+        shortTitle: "Proyek Mini & Langkah Lanjut",
+        shortDesc: "Menggabungkan semua konsep & peta ke Python / JavaScript",
+        title: "Proyek Mini: Menggabungkan Semua Konsep Logika",
+        lead: "Selamat! Kamu sudah menguasai 4 pilar utama coding: Variabel, Percabangan, Perulangan, dan Fungsi. Sekarang saatnya menggabungkan semuanya dalam satu program utuh.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Cara Programmer Memecahkan Masalah Nyata</h2>
+            <p>
+              Ketika menghadapi proyek nyata—misalnya membuat <strong>Program Analisis Nilai Kelas</strong> atau <strong>Mesin Kasir</strong>—jangan langsung menulis kode. Ikuti 3 langkah dekomposisi:
+            </p>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">1. Pahami Data <span class="tag">Variabel</span></div>
+                <div class="concept-tile-body">Apa input-nya? Misalnya daftar harga barang atau daftar nilai siswa.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">2. Pecah Aturan <span class="tag">Fungsi &amp; JIKA</span></div>
+                <div class="concept-tile-body">Aturan apa yang berlaku? Diskon, grade nilai, atau batas kelulusan.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">3. Proses Semua Data <span class="tag">Perulangan</span></div>
+                <div class="concept-tile-body">Ulangi pengecekan untuk seluruh item dalam daftar dan rangkum hasilnya.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>2. Peta Cepat Menuju Bahasa Pemrograman Nyata</h2>
+            <p>
+              Setelah memahami logika di modul ini, belajar bahasa pemrograman apa pun tinggal menghafal sedikit perbedaan penulisan (sintaks):
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Konsep</th>
+                    <th>Pseudocode (Modul Ini)</th>
+                    <th>Python</th>
+                    <th>JavaScript</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Simpan variabel</td>
+                    <td><code>SIMPAN x = 10</code></td>
+                    <td><code>x = 10</code></td>
+                    <td><code>let x = 10;</code></td>
+                  </tr>
+                  <tr>
+                    <td>Tampilkan output</td>
+                    <td><code>TAMPILKAN x</code></td>
+                    <td><code>print(x)</code></td>
+                    <td><code>console.log(x);</code></td>
+                  </tr>
+                  <tr>
+                    <td>Percabangan</td>
+                    <td><code>JIKA x &gt; 5 MAKA ... SELESAI</code></td>
+                    <td><code>if x &gt; 5: ...</code></td>
+                    <td><code>if (x &gt; 5) { ... }</code></td>
+                  </tr>
+                  <tr>
+                    <td>Perulangan</td>
+                    <td><code>UNTUK i DARI 1 SAMPAI 5</code></td>
+                    <td><code>for i in range(1, 6):</code></td>
+                    <td><code>for (let i=1; i&lt;=5; i++)</code></td>
+                  </tr>
+                  <tr>
+                    <td>Fungsi</td>
+                    <td><code>FUNGSI f(a) ... SELESAI</code></td>
+                    <td><code>def f(a): ...</code></td>
+                    <td><code>function f(a) { ... }</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Proyek 1: Analisis Nilai Kelas",
+            code: `// Menggabungkan Daftar + Fungsi + Perulangan + Percabangan
+SIMPAN daftarNilai = [88, 64, 92, 75, 58, 81]
+SIMPAN total = 0
+SIMPAN jumlahLulus = 0
+SIMPAN nilaiTertinggi = daftarNilai[0]
+
+FUNGSI cekGrade(n)
+  JIKA n >= 85 MAKA
+    KEMBALIKAN "A"
+  SELAIN JIKA n >= 75 MAKA
+    KEMBALIKAN "B"
+  SELAINNYA
+    KEMBALIKAN "C (Remedial)"
+  SELESAI
+SELESAI
+
+SIMPAN akhir = PANJANG(daftarNilai) - 1
+UNTUK i DARI 0 SAMPAI akhir
+  SIMPAN skor = daftarNilai[i]
+  total = total + skor
+  JIKA skor >= 75 MAKA
+    jumlahLulus = jumlahLulus + 1
+  SELESAI
+  JIKA skor > nilaiTertinggi MAKA
+    nilaiTertinggi = skor
+  SELESAI
+  TAMPILKAN "Siswa #" + (i + 1) + ": " + skor + " -> Grade " + cekGrade(skor)
+SELESAI
+
+SIMPAN rataRata = BULATKAN(total / PANJANG(daftarNilai))
+TAMPILKAN "---------------------------"
+TAMPILKAN "Rata-rata kelas : " + rataRata
+TAMPILKAN "Nilai tertinggi : " + nilaiTertinggi
+TAMPILKAN "Jumlah lulus    : " + jumlahLulus + " dari " + PANJANG(daftarNilai)`
+          },
+          {
+            label: "Proyek 2: Kasir Belanja + Diskon",
+            code: `SIMPAN hargaBarang = [35000, 42000, 28000, 15000]
+SIMPAN subtotal = 0
+
+UNTUK i DARI 0 SAMPAI PANJANG(hargaBarang) - 1
+  subtotal = subtotal + hargaBarang[i]
+SELESAI
+
+FUNGSI hitungDiskon(total)
+  JIKA total >= 100000 MAKA
+    KEMBALIKAN total * 15 / 100
+  SELAIN JIKA total >= 50000 MAKA
+    KEMBALIKAN total * 5 / 100
+  SELAINNYA
+    KEMBALIKAN 0
+  SELESAI
+SELESAI
+
+SIMPAN diskon = hitungDiskon(subtotal)
+SIMPAN bayar = subtotal - diskon
+
+TAMPILKAN "Subtotal : Rp" + subtotal
+TAMPILKAN "Diskon   : Rp" + diskon
+TAMPILKAN "Bayar    : Rp" + bayar`
+          },
+          {
+            label: "Proyek 3: Deret Fibonacci",
+            code: `// Deret Fibonacci: setiap angka = jumlah 2 angka sebelumnya
+SIMPAN a = 0
+SIMPAN b = 1
+
+TAMPILKAN "8 angka pertama Deret Fibonacci:"
+ULANGI 8 KALI
+  TAMPILKAN a
+  SIMPAN berikutnya = a + b
+  a = b
+  b = berikutnya
+SELESAI`
+          }
+        ],
+        challenge: "Eksperimen bebas! Modifikasi Proyek 1 (Analisis Nilai Kelas) agar juga melacak dan menampilkan <strong>nilai terendah</strong> di kelas.",
+        hint: "Buat <code>SIMPAN nilaiTerendah = daftarNilai[0]</code> sebelum perulangan, lalu di dalam loop tambahkan <code>JIKA skor &lt; nilaiTerendah MAKA nilaiTerendah = skor SELESAI</code>.",
+        solution: `// Solusi Tantangan Bab 6: Melacak Nilai Tertinggi & Terendah
+SIMPAN daftarNilai = [88, 64, 92, 75, 58, 81]
+SIMPAN nilaiTertinggi = daftarNilai[0]
+SIMPAN nilaiTerendah = daftarNilai[0]
+
+UNTUK i DARI 0 SAMPAI PANJANG(daftarNilai) - 1
+  SIMPAN skor = daftarNilai[i]
+  JIKA skor > nilaiTertinggi MAKA
+    nilaiTertinggi = skor
+  SELESAI
+  JIKA skor < nilaiTerendah MAKA
+    nilaiTerendah = skor
+  SELESAI
+SELESAI
+
+TAMPILKAN "Nilai tertinggi: " + nilaiTertinggi
+TAMPILKAN "Nilai terendah : " + nilaiTerendah`,
+        bridge: {
+          pseudo: `SIMPAN daftar = [80, 90, 70]
+SIMPAN total = 0
+UNTUK i DARI 0 SAMPAI PANJANG(daftar) - 1
+  total = total + daftar[i]
+SELESAI
+TAMPILKAN total / PANJANG(daftar)`,
+          python: `daftar = [80, 90, 70]
+total = 0
+for nilai in daftar:
+    total += nilai
+print(total / len(daftar))`,
+          js: `const daftar = [80, 90, 70];
+let total = 0;
+for (let i = 0; i < daftar.length; i++) {
+  total += daftar[i];
+}
+console.log(total / daftar.length);`
+        },
+        quiz: [
+          {
+            q: "Jika kamu ingin melanjutkan belajar bahasa nyata untuk otomatisasi, data, atau backend yang sintaksnya paling dekat dengan pseudocode, bahasa apa yang paling ramah pemula?",
+            options: [
+              "Python atau JavaScript — keduanya populer, ramah pemula, dan memakai konsep logika yang sama persis",
+              "Harus langsung belajar bahasa mesin (Assembly)",
+              "Setiap bahasa punya logika yang sama sekali berbeda sehingga harus ulang dari nol"
+            ],
+            answer: 0,
+            explain: "Benar! Setelah paham algoritma & logika di modul ini, kamu sudah memiliki 80% fondasi untuk belajar Python, JavaScript, atau bahasa lainnya."
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. STATE & STORAGE (Safe fallback when localStorage is unavailable)
+       ========================================================================= */
+
+    const storageKey = "modul_dasar_coding_state_v1";
+    const memoryFallback = {};
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(storageKey);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return memoryFallback.state || { currentIdx: 0, completed: {}, theme: "light" };
+    }
+    function saveState(st) {
+      memoryFallback.state = st;
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(st));
+      } catch (_) {}
+    }
+
+    const appState = loadState();
+    let currentChapterIdx = Math.min(Math.max(appState.currentIdx || 0, 0), CHAPTERS.length - 1);
+    let currentLangTab = "pseudo";
+    let currentInspectorTab = "output";
+    let execTrace = [];
+    let execStepIdx = -1;
+    let execError = null;
+    let playTimer = null;
+
+    /* =========================================================================
+       4. DOM REFERENCES
+       ========================================================================= */
+
+    const el = {
+      sidebar: document.getElementById("sidebar"),
+      drawerBackdrop: document.getElementById("drawerBackdrop"),
+      navList: document.getElementById("navList"),
+      progressLabel: document.getElementById("progressLabel"),
+      progressFill: document.getElementById("progressFill"),
+      mobileTitle: document.getElementById("mobileTitle"),
+      chapterKicker: document.getElementById("chapterKicker"),
+      chapterTitle: document.getElementById("chapterTitle"),
+      chapterLead: document.getElementById("chapterLead"),
+      chapterMaterial: document.getElementById("chapterMaterial"),
+      presetSelect: document.getElementById("presetSelect"),
+      editorArea: document.getElementById("editorArea"),
+      codeEditor: document.getElementById("codeEditor"),
+      editorGutter: document.getElementById("editorGutter"),
+      activeLineBar: document.getElementById("activeLineBar"),
+      stepCounterLabel: document.getElementById("stepCounterLabel"),
+      stepBanner: document.getElementById("stepBanner"),
+      panelOutput: document.getElementById("panelOutput"),
+      panelMemory: document.getElementById("panelMemory"),
+      panelTrace: document.getElementById("panelTrace"),
+      badgeOutput: document.getElementById("badgeOutput"),
+      badgeVars: document.getElementById("badgeVars"),
+      badgeTrace: document.getElementById("badgeTrace"),
+      challengeText: document.getElementById("challengeText"),
+      hintBox: document.getElementById("hintBox"),
+      langTabs: document.getElementById("langTabs"),
+      langCodePreview: document.getElementById("langCodePreview"),
+      quizContainer: document.getElementById("quizContainer"),
+      btnRun: document.getElementById("btnRun"),
+      btnPlay: document.getElementById("btnPlay"),
+      btnPrevStep: document.getElementById("btnPrevStep"),
+      btnNextStep: document.getElementById("btnNextStep"),
+      btnResetCode: document.getElementById("btnResetCode"),
+      btnToggleHint: document.getElementById("btnToggleHint"),
+      btnLoadSolution: document.getElementById("btnLoadSolution"),
+      btnPrevChapter: document.getElementById("btnPrevChapter"),
+      btnNextChapter: document.getElementById("btnNextChapter"),
+      btnToggleComplete: document.getElementById("btnToggleComplete"),
+      btnCheatsheet: document.getElementById("btnCheatsheet"),
+      btnCheatsheetMobile: document.getElementById("btnCheatsheetMobile"),
+      btnCloseModal: document.getElementById("btnCloseModal"),
+      cheatsheetModal: document.getElementById("cheatsheetModal"),
+      btnTheme: document.getElementById("btnTheme"),
+      btnMenu: document.getElementById("btnMenu")
+    };
+
+    /* =========================================================================
+       5. RENDERING FUNCTIONS
+       ========================================================================= */
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      el.btnTheme.textContent = theme === "dark" ? "Terang" : "Gelap";
+      appState.theme = theme;
+      saveState(appState);
+    }
+
+    function updateProgressUI() {
+      const doneCount = CHAPTERS.filter((c) => appState.completed[c.id]).length;
+      const pct = Math.round((doneCount / CHAPTERS.length) * 100);
+      el.progressLabel.textContent = `${doneCount} / ${CHAPTERS.length} Bab`;
+      el.progressFill.style.width = pct + "%";
+    }
+
+    function renderSidebar() {
+      el.navList.innerHTML = "";
+      CHAPTERS.forEach((ch, idx) => {
+        const isDone = Boolean(appState.completed[ch.id]);
+        const isActive = idx === currentChapterIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-item" + (isActive ? " active" : "") + (isDone ? " done" : "");
+        btn.innerHTML = `
+          <span class="nav-num">${isDone ? "✓" : ch.num}</span>
+          <span class="nav-text">
+            <div class="nav-title">${ch.shortTitle}</div>
+            <div class="nav-desc">${ch.shortDesc}</div>
+          </span>
+        `;
+        btn.addEventListener("click", () => {
+          loadChapter(idx);
+          closeMobileDrawer();
+        });
+        el.navList.appendChild(btn);
+      });
+      updateProgressUI();
+    }
+
+    function updateGutter(activeLineNo = null) {
+      const lineHeight = 22.275;
+      const padTop = 14;
+      const count = Math.max(el.codeEditor.value.split("\n").length, 12);
+      let html = "";
+      for (let i = 1; i <= count; i++) {
+        html += `<div class="gutter-line${activeLineNo === i ? " active-line" : ""}">${i}</div>`;
+      }
+      el.editorGutter.innerHTML = html;
+      el.codeEditor.style.height = (count * lineHeight + padTop * 2) + "px";
+
+      if (activeLineNo !== null) {
+        const topPx = padTop + (activeLineNo - 1) * lineHeight;
+        el.activeLineBar.style.display = "block";
+        el.activeLineBar.style.top = topPx + "px";
+        const viewTop = el.editorArea.scrollTop;
+        const viewBottom = viewTop + el.editorArea.clientHeight;
+        if (topPx < viewTop + 20 || topPx + lineHeight > viewBottom - 20) {
+          el.editorArea.scrollTop = Math.max(0, topPx - el.editorArea.clientHeight / 2);
+        }
+      } else {
+        el.activeLineBar.style.display = "none";
+      }
+    }
+
+    function stopAnimation() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        el.btnPlay.textContent = "▷ Animasi";
+      }
+    }
+
+    function clearExecution() {
+      stopAnimation();
+      execTrace = [];
+      execStepIdx = -1;
+      execError = null;
+      updateGutter(null);
+      el.stepCounterLabel.textContent = "Siap dijalankan";
+      el.btnPrevStep.disabled = true;
+      el.stepBanner.style.display = "none";
+      el.badgeOutput.textContent = "0";
+      el.badgeVars.textContent = "0";
+      el.badgeTrace.textContent = "0";
+      el.panelOutput.innerHTML = `<div class="empty-state">Klik <strong>▶ Jalankan</strong> atau <strong>Langkah →</strong> untuk melihat hasil eksekusi kode.</div>`;
+      el.panelMemory.innerHTML = `<div class="empty-state">Belum ada variabel di memori. Jalankan kode untuk melihat kotak variabel.</div>`;
+      el.panelTrace.innerHTML = `<div class="empty-state">Jejak langkah eksekusi komputer akan muncul di sini.</div>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderStepState() {
+      if (execError) {
+        updateGutter(null);
+        el.stepBanner.style.display = "flex";
+        el.stepBanner.className = "step-banner error";
+        el.stepBanner.innerHTML = `<span><strong>Terjadi Kesalahan:</strong> ${escapeHtml(execError)}</span>`;
+        el.stepCounterLabel.textContent = "Error sintaks / logika";
+        el.btnPrevStep.disabled = true;
+        return;
+      }
+
+      if (execTrace.length === 0) {
+        el.stepBanner.style.display = "flex";
+        el.stepBanner.className = "step-banner done";
+        el.stepBanner.textContent = "Program kosong atau hanya berisi komentar.";
+        el.stepCounterLabel.textContent = "0 langkah";
+        return;
+      }
+
+      const cur = execTrace[execStepIdx];
+      const isLast = execStepIdx === execTrace.length - 1;
+      updateGutter(cur.lineNo);
+
+      el.stepCounterLabel.textContent = `Langkah ${execStepIdx + 1} / ${execTrace.length} (Baris ${cur.lineNo})`;
+      el.btnPrevStep.disabled = execStepIdx <= 0;
+
+      el.stepBanner.style.display = "flex";
+      el.stepBanner.className = "step-banner" + (isLast ? " done" : "");
+      el.stepBanner.innerHTML = `
+        <span><strong>Baris ${cur.lineNo}:</strong> ${escapeHtml(cur.action)}</span>
+        <span style="font-family:var(--font-mono); font-size:11.5px; flex-shrink:0;">${execStepIdx + 1}/${execTrace.length}</span>
+      `;
+
+      // Output panel
+      el.badgeOutput.textContent = String(cur.outputs.length);
+      if (cur.outputs.length === 0) {
+        el.panelOutput.innerHTML = `<div class="empty-state">Belum ada output yang ditampilkan sampai langkah ini.</div>`;
+      } else {
+        el.panelOutput.innerHTML = `<div class="output-console">${cur.outputs
+          .map((line) => `<div class="output-line"><span class="output-prompt">&gt;</span><span>${escapeHtml(line)}</span></div>`)
+          .join("")}</div>`;
+      }
+
+      // Memory panel
+      const varNames = Object.keys(cur.vars);
+      el.badgeVars.textContent = String(varNames.length);
+      if (varNames.length === 0) {
+        el.panelMemory.innerHTML = `<div class="empty-state">Belum ada variabel yang tersimpan di langkah ini.</div>`;
+      } else {
+        el.panelMemory.innerHTML = `<div class="var-grid">${varNames
+          .map((k) => {
+            const item = cur.vars[k];
+            const changed = cur.changedVar === k ? " changed" : "";
+            return `
+              <div class="var-card${changed}">
+                <div class="var-header">
+                  <span class="var-name">${escapeHtml(k)}</span>
+                  <span class="var-type">${escapeHtml(item.type)}</span>
+                </div>
+                <div class="var-val">${escapeHtml(formatDisplayValue(item.value))}</div>
+              </div>
+            `;
+          })
+          .join("")}</div>`;
+      }
+
+      // Trace panel
+      el.badgeTrace.textContent = String(execStepIdx + 1);
+      el.panelTrace.innerHTML = `<div class="trace-list">${execTrace
+        .slice(0, execStepIdx + 1)
+        .map((t, i) => `
+          <div class="trace-item${i === execStepIdx ? " current" : ""}" data-step-idx="${i}">
+            <span class="trace-ln">B${t.lineNo}</span>
+            <span>${escapeHtml(t.action)}</span>
+          </div>
+        `)
+        .join("")}</div>`;
+
+      el.panelTrace.querySelectorAll(".trace-item").forEach((node) => {
+        node.addEventListener("click", () => {
+          stopAnimation();
+          execStepIdx = Number(node.getAttribute("data-step-idx"));
+          renderStepState();
+        });
+      });
+    }
+
+    function compileIfNeeded() {
+      execError = null;
+      try {
+        const res = executePseudocode(el.codeEditor.value);
+        execTrace = res.trace;
+        return true;
+      } catch (err) {
+        execTrace = [];
+        execStepIdx = -1;
+        execError = err.message || String(err);
+        renderStepState();
+        return false;
+      }
+    }
+
+    function runAll() {
+      stopAnimation();
+      if (!compileIfNeeded()) return;
+      execStepIdx = Math.max(execTrace.length - 1, 0);
+      renderStepState();
+    }
+
+    function stepForward() {
+      if (execTrace.length === 0 || execStepIdx === -1) {
+        if (!compileIfNeeded()) return;
+        if (execTrace.length === 0) { renderStepState(); return; }
+        execStepIdx = 0;
+        renderStepState();
+        return;
+      }
+      if (execStepIdx < execTrace.length - 1) {
+        execStepIdx++;
+        renderStepState();
+      } else {
+        stopAnimation();
+      }
+    }
+
+    function stepBackward() {
+      stopAnimation();
+      if (execStepIdx > 0) {
+        execStepIdx--;
+        renderStepState();
+      }
+    }
+
+    function togglePlay() {
+      if (playTimer) {
+        stopAnimation();
+        return;
+      }
+      if (!compileIfNeeded()) return;
+      if (execTrace.length === 0) { renderStepState(); return; }
+      if (execStepIdx < 0 || execStepIdx >= execTrace.length - 1) {
+        execStepIdx = 0;
+        renderStepState();
+      }
+      el.btnPlay.textContent = "❚❚ Jeda";
+      playTimer = setInterval(() => {
+        if (execStepIdx < execTrace.length - 1) {
+          execStepIdx++;
+          renderStepState();
+        } else {
+          stopAnimation();
+        }
+      }, 650);
+    }
+
+    function setInspectorTab(tab) {
+      currentInspectorTab = tab;
+      document.querySelectorAll(".inspector-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+      });
+      el.panelOutput.style.display = tab === "output" ? "block" : "none";
+      el.panelMemory.style.display = tab === "memory" ? "block" : "none";
+      el.panelTrace.style.display = tab === "trace" ? "block" : "none";
+    }
+
+    function renderLangBridge(ch) {
+      el.langTabs.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang") === currentLangTab);
+      });
+      el.langCodePreview.textContent = ch.bridge[currentLangTab] || "";
+    }
+
+    function renderQuiz(ch) {
+      el.quizContainer.innerHTML = "";
+      ch.quiz.forEach((item, qIdx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "quiz-q";
+        wrap.innerHTML = `
+          <div class="quiz-prompt">${qIdx + 1}. ${escapeHtml(item.q)}</div>
+          <div class="quiz-options"></div>
+          <div class="quiz-feedback"></div>
+        `;
+        const optsWrap = wrap.querySelector(".quiz-options");
+        const fb = wrap.querySelector(".quiz-feedback");
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt";
+          btn.textContent = optText;
+          btn.addEventListener("click", () => {
+            optsWrap.querySelectorAll(".quiz-opt").forEach((b) => b.classList.remove("correct", "wrong"));
+            if (oIdx === item.answer) {
+              btn.classList.add("correct");
+              fb.className = "quiz-feedback show ok";
+              fb.textContent = item.explain;
+            } else {
+              btn.classList.add("wrong");
+              fb.className = "quiz-feedback show no";
+              fb.textContent = "Belum tepat — coba baca kembali materi di atas lalu pilih jawaban lain.";
+            }
+          });
+          optsWrap.appendChild(btn);
+        });
+        el.quizContainer.appendChild(wrap);
+      });
+    }
+
+    function loadChapter(idx) {
+      stopAnimation();
+      currentChapterIdx = idx;
+      appState.currentIdx = idx;
+      saveState(appState);
+
+      const ch = CHAPTERS[idx];
+      el.mobileTitle.textContent = `Bab ${ch.num}: ${ch.shortTitle}`;
+      el.chapterKicker.textContent = `Bab ${ch.num} dari ${CHAPTERS.length}`;
+      el.chapterTitle.textContent = ch.title;
+      el.chapterLead.textContent = ch.lead;
+      el.chapterMaterial.innerHTML = ch.materialHtml;
+
+      // Populate presets
+      el.presetSelect.innerHTML = "";
+      ch.presets.forEach((p, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = p.label;
+        el.presetSelect.appendChild(opt);
+      });
+      el.codeEditor.value = ch.presets[0].code;
+      clearExecution();
+
+      // Challenge
+      el.challengeText.innerHTML = ch.challenge;
+      el.hintBox.innerHTML = `<strong>Petunjuk:</strong> ${ch.hint}`;
+      el.hintBox.classList.remove("open");
+      el.btnToggleHint.textContent = "Lihat Petunjuk";
+
+      // Bridge & Quiz
+      renderLangBridge(ch);
+      renderQuiz(ch);
+
+      // Footer buttons
+      el.btnPrevChapter.disabled = idx === 0;
+      el.btnNextChapter.textContent = idx === CHAPTERS.length - 1 ? "Selesai & Ulangi Bab 1" : "Bab Berikutnya →";
+      const isDone = Boolean(appState.completed[ch.id]);
+      el.btnToggleComplete.textContent = isDone ? "✓ Bab Selesai (Batalkan)" : "Tandai Bab Selesai";
+
+      renderSidebar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================================
+       6. EVENT LISTENERS
+       ========================================================================= */
+
+    el.presetSelect.addEventListener("change", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const p = ch.presets[Number(el.presetSelect.value)];
+      if (p) {
+        el.codeEditor.value = p.code;
+        clearExecution();
+      }
+    });
+
+    el.codeEditor.addEventListener("input", () => {
+      stopAnimation();
+      execTrace = [];
+      execStepIdx = -1;
+      updateGutter(null);
+      el.stepCounterLabel.textContent = "Kode diubah — klik Jalankan";
+    });
+
+    el.codeEditor.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runAll();
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const start = el.codeEditor.selectionStart;
+        const end = el.codeEditor.selectionEnd;
+        const val = el.codeEditor.value;
+        el.codeEditor.value = val.slice(0, start) + "  " + val.slice(end);
+        el.codeEditor.selectionStart = el.codeEditor.selectionEnd = start + 2;
+        updateGutter(null);
+      }
+    });
+
+    el.btnRun.addEventListener("click", runAll);
+    el.btnPlay.addEventListener("click", togglePlay);
+    el.btnNextStep.addEventListener("click", () => { stopAnimation(); stepForward(); });
+    el.btnPrevStep.addEventListener("click", stepBackward);
+    el.btnResetCode.addEventListener("click", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const p = ch.presets[Number(el.presetSelect.value)] || ch.presets[0];
+      el.codeEditor.value = p.code;
+      clearExecution();
+    });
+
+    document.querySelectorAll(".inspector-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setInspectorTab(btn.getAttribute("data-tab")));
+    });
+
+    el.btnToggleHint.addEventListener("click", () => {
+      const open = el.hintBox.classList.toggle("open");
+      el.btnToggleHint.textContent = open ? "Sembunyikan Petunjuk" : "Lihat Petunjuk";
+    });
+
+    el.btnLoadSolution.addEventListener("click", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      el.codeEditor.value = ch.solution;
+      clearExecution();
+      runAll();
+    });
+
+    el.langTabs.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentLangTab = btn.getAttribute("data-lang");
+        renderLangBridge(CHAPTERS[currentChapterIdx]);
+      });
+    });
+
+    el.btnPrevChapter.addEventListener("click", () => {
+      if (currentChapterIdx > 0) loadChapter(currentChapterIdx - 1);
+    });
+
+    el.btnNextChapter.addEventListener("click", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      appState.completed[ch.id] = true;
+      saveState(appState);
+      if (currentChapterIdx < CHAPTERS.length - 1) {
+        loadChapter(currentChapterIdx + 1);
+      } else {
+        loadChapter(0);
+      }
+    });
+
+    el.btnToggleComplete.addEventListener("click", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      appState.completed[ch.id] = !appState.completed[ch.id];
+      saveState(appState);
+      el.btnToggleComplete.textContent = appState.completed[ch.id]
+        ? "✓ Bab Selesai (Batalkan)"
+        : "Tandai Bab Selesai";
+      renderSidebar();
+    });
+
+    // Modal
+    function openModal() { el.cheatsheetModal.classList.add("open"); }
+    function closeModal() { el.cheatsheetModal.classList.remove("open"); }
+    el.btnCheatsheet.addEventListener("click", openModal);
+    el.btnCheatsheetMobile.addEventListener("click", openModal);
+    el.btnCloseModal.addEventListener("click", closeModal);
+    el.cheatsheetModal.addEventListener("click", (e) => {
+      if (e.target === el.cheatsheetModal) closeModal();
+    });
+
+    // Theme
+    el.btnTheme.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    // Mobile drawer
+    function openMobileDrawer() {
+      el.sidebar.classList.add("open");
+      el.drawerBackdrop.classList.add("open");
+    }
+    function closeMobileDrawer() {
+      el.sidebar.classList.remove("open");
+      el.drawerBackdrop.classList.remove("open");
+    }
+    el.btnMenu.addEventListener("click", openMobileDrawer);
+    el.drawerBackdrop.addEventListener("click", closeMobileDrawer);
+
+    // Init
+    applyTheme(appState.theme || "light");
+    loadChapter(currentChapterIdx);
+  })();
+  </script>
+</body>
+</html>
