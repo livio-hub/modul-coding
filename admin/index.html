@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — Modul Coding</title>
+  <meta name="description" content="Menu admin untuk memantau progres belajar pengguna dan mengelola daftar peserta Modul Coding." />
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-subtle: #efede7;
+      --border: #e2dfd7;
+      --border-strong: #cbc6ba;
+      --text: #1c2026;
+      --text-muted: #5a6270;
+      --accent: #0f766e;
+      --accent-hover: #0d625b;
+      --accent-soft: #e6f4f1;
+      --accent-ink: #ffffff;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(20, 24, 30, 0.05);
+      --shadow-md: 0 10px 26px rgba(20, 24, 30, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111418;
+      --surface: #181c22;
+      --surface-subtle: #20262f;
+      --border: #2a313c;
+      --border-strong: #3b4454;
+      --text: #e8ecf2;
+      --text-muted: #98a3b3;
+      --accent: #2dd4bf;
+      --accent-hover: #14b8a6;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-ink: #0a1414;
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 800; font-size: 15px; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: transparent;
+    }
+
+    .btn-danger:hover:not(:disabled) { background: var(--danger-soft); }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .alert-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      font-size: 13.5px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .alert-banner.show { display: flex; }
+    .alert-banner.ok { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .alert-banner.err { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+    /* Gate Card (Signed out or Non-admin) */
+    .gate-card {
+      max-width: 520px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gate-card h1 { margin: 0 0 8px; font-size: 21px; }
+    .gate-card p { margin: 0 0 20px; color: var(--text-muted); font-size: 14px; }
+
+    /* Page Header */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .page-head h1 {
+      margin: 0 0 4px;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .page-head p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* Summary Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .metric-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card h2 { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+    .card-sub { margin: 0 0 16px; font-size: 13px; color: var(--text-muted); }
+
+    /* Filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input, .select, .textarea {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 190px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar.pending { background: var(--surface-subtle); color: var(--text-muted); border: 1px solid var(--border-strong); }
+
+    .user-name { font-weight: 700; font-size: 13.5px; line-height: 1.25; }
+    .user-email { font-size: 12px; color: var(--text-muted); word-break: break-all; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-wait { background: var(--amber-soft); color: var(--amber); }
+    .badge-info { background: var(--accent-soft); color: var(--accent); }
+
+    .prog-wrap { min-width: 130px; }
+    .prog-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+    .prog-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Detail Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 20, 0.55);
+      z-index: 50;
+      padding: 20px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      padding: 22px 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 18px; }
+
+    .ch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .ch-pill {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ch-pill.done {
+      border-color: var(--success);
+      background: var(--success-soft);
+      font-weight: 600;
+    }
+
+    .hist-item {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .hist-code {
+      margin: 8px 0 0;
+      background: #171b21;
+      color: #e6edf3;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      max-height: 150px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 12px 16px; }
+      .wrap { padding: 20px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand">
+        <div class="brand-mark">{ }</div>
+        <div>
+          <div class="brand-title">Modul Coding · Admin</div>
+          <div class="brand-sub">Pantau Progres &amp; Kelola Pengguna</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-sm" href="../index.html">← Beranda Modul</a>
+        <button type="button" class="btn btn-sm" id="btnTheme">Gelap</button>
+        <button type="button" class="btn btn-sm" id="btnSignOut" style="display:none;">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="alert-banner" id="alertBanner" role="alert">
+      <span id="alertText"></span>
+      <a class="btn btn-primary btn-sm" id="alertExternalLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Buka di Browser untuk Masuk</a>
+    </div>
+
+    <!-- Access Gate -->
+    <section class="gate-card" id="gateSection">
+      <h1 id="gateTitle">Masuk sebagai Admin</h1>
+      <p id="gateDesc">Gunakan akun Google admin untuk melihat progres belajar seluruh pengguna dan menambahkan peserta baru.</p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btnGateSignIn">Masuk dengan Google</button>
+        <a class="btn" href="../index.html">Kembali ke Beranda</a>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="adminApp" style="display:none;">
+      <header class="page-head">
+        <div>
+          <div class="page-kicker">Panel Admin</div>
+          <h1>Progres Belajar &amp; Manajemen Pengguna</h1>
+          <p id="adminIdentityText">Masuk sebagai admin</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnJumpAddUser">+ Tambahkan Pengguna</button>
+      </header>
+
+      <!-- Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Total Pengguna</div>
+          <div class="metric-val" id="metricTotal">0</div>
+          <div class="metric-sub" id="metricTotalSub">Aktif &amp; terdaftar</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Sudah Login Aktif</div>
+          <div class="metric-val" id="metricActive">0</div>
+          <div class="metric-sub">Pernah masuk dengan Google</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Rata-rata Progres Modul 01</div>
+          <div class="metric-val" id="metricAvgPct">0%</div>
+          <div class="metric-sub">Dari seluruh pengguna aktif</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Aktivitas Terekam</div>
+          <div class="metric-val" id="metricHistory">0</div>
+          <div class="metric-sub">Bab selesai, kuis &amp; simpanan kode</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="progress" role="tab">Progres Pengguna</button>
+        <button type="button" class="tab-btn" data-tab="roster" role="tab">Tambahkan &amp; Kelola Pengguna</button>
+      </div>
+
+      <!-- Tab 1: Progres Pengguna -->
+      <section id="tabProgress">
+        <div class="card">
+          <h2>Daftar Progres Pengguna</h2>
+          <p class="card-sub">Data diperbarui secara real-time saat peserta menyelesaikan bab, menjawab kuis, atau menyimpan kode latihan.</p>
+
+          <div class="toolbar">
+            <input type="search" class="input" id="searchInput" placeholder="Cari nama, email, atau kelas/grup..." style="flex:1; min-width:210px;" />
+            <select class="select" id="statusFilter" aria-label="Filter status pengguna">
+              <option value="all">Semua Status</option>
+              <option value="active">Aktif (Sudah Login)</option>
+              <option value="pending">Terdaftar (Belum Login)</option>
+              <option value="completed">Tuntas Modul 01 (100%)</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pengguna</th>
+                  <th>Grup / Kelas</th>
+                  <th>Status</th>
+                  <th>Progres Modul 01</th>
+                  <th>Bab Terakhir</th>
+                  <th>Login Terakhir</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="progressTableBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="progressEmpty" style="display:none;">Belum ada pengguna yang cocok dengan filter saat ini.</div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Tambahkan Pengguna -->
+      <section id="tabRoster" style="display:none;">
+        <div class="card">
+          <h2 id="formTitle">Tambahkan Pengguna Baru</h2>
+          <p class="card-sub">
+            Daftarkan nama dan email Google peserta. Begitu peserta membuka portal dan klik <strong>Masuk dengan Google</strong> dengan email tersebut, statusnya otomatis berubah menjadi <strong>Aktif</strong> dan progresnya langsung terpantau.
+          </p>
+
+          <form id="enrollForm">
+            <input type="hidden" id="editingId" value="" />
+            <div class="form-grid">
+              <div class="field">
+                <label for="inputName">Nama Lengkap *</label>
+                <input type="text" id="inputName" class="input" maxlength="100" required placeholder="Contoh: Siti Rahma" />
+              </div>
+              <div class="field">
+                <label for="inputEmail">Email Akun Google *</label>
+                <input type="email" id="inputEmail" class="input" maxlength="320" required placeholder="contoh@gmail.com" />
+              </div>
+              <div class="field">
+                <label for="inputGroup">Kelas / Grup</label>
+                <input type="text" id="inputGroup" class="input" maxlength="80" placeholder="Contoh: Angkatan 1 / Mandiri" value="Umum" />
+              </div>
+              <div class="field">
+                <label for="inputNotes">Catatan (Opsional)</label>
+                <input type="text" id="inputNotes" class="input" maxlength="300" placeholder="Catatan singkat untuk peserta" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="submit" class="btn btn-primary" id="btnSubmitEnroll">Tambahkan Pengguna</button>
+              <button type="button" class="btn" id="btnCancelEdit" style="display:none;">Batal Edit</button>
+              <button type="button" class="btn" id="btnCopyPortalUrl">Salin Tautan Portal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Daftar Pengguna Terdaftar</h2>
+          <p class="card-sub">Peserta yang sudah kamu tambahkan beserta status aktivasinya.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama &amp; Email</th>
+                  <th>Kelas / Grup</th>
+                  <th>Catatan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rosterTableBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="rosterEmpty" style="display:none;">Belum ada peserta yang ditambahkan lewat form ini.</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="detailTitle">Detail Pengguna</h2>
+          <div id="detailSubtitle" style="font-size:12.5px; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnCloseDetail">Tutup</button>
+      </div>
+
+      <h3 style="margin:0 0 8px; font-size:14px;">Status Penyelesaian Modul 01 (Algoritma &amp; Logika Dasar)</h3>
+      <div class="ch-grid" id="detailChapters"></div>
+
+      <h3 style="margin:0 0 8px; font-size:14px;">Riwayat Aktivitas &amp; Simpanan Kode</h3>
+      <div id="detailHistory"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      subscribeAuth,
+      signInWithGoogle,
+      signOutUser,
+      isAdminUser,
+      subscribeAdminUsers,
+      subscribeAdminEnrolledUsers,
+      subscribeAdminAllProgress,
+      subscribeAdminAllHistory,
+      addEnrolledUser,
+      updateEnrolledUser,
+      deleteEnrolledUser,
+      getStandaloneUrl
+    } from "../assets/firebase-client.js";
+
+    const MODULE_CHAPTERS = [
+      { id: "bab1", num: 1, title: "Apa Itu Algoritma?" },
+      { id: "bab2", num: 2, title: "Variabel & Tipe Data" },
+      { id: "bab3", num: 3, title: "Percabangan (Logika)" },
+      { id: "bab4", num: 4, title: "Perulangan (Looping)" },
+      { id: "bab5", num: 5, title: "Fungsi & Dekomposisi" },
+      { id: "bab6", num: 6, title: "Proyek Mini & Langkah Lanjut" }
+    ];
+
+    let currentUser = null;
+    let signedInUsers = [];
+    let enrolledUsers = [];
+    let allProgress = [];
+    let allHistory = [];
+    let unsubs = [];
+    let currentTheme = "light";
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showAlert(message, type = "warn", externalUrl = "") {
+      const box = $("alertBanner");
+      box.className = "alert-banner show" + (type === "ok" ? " ok" : type === "err" ? " err" : "");
+      $("alertText").textContent = message;
+      const link = $("alertExternalLink");
+      if (externalUrl) {
+        link.href = externalUrl;
+        link.style.display = "inline-flex";
+      } else {
+        link.style.display = "none";
+      }
+    }
+
+    function hideAlert() {
+      $("alertBanner").className = "alert-banner";
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      $("btnTheme").textContent = currentTheme === "dark" ? "Terang" : "Gelap";
+    }
+
+    function formatTime(ts) {
+      if (!ts || typeof ts.toDate !== "function") return "—";
+      try {
+        return new Intl.DateTimeFormat("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(ts.toDate());
+      } catch (_) {
+        return "—";
+      }
+    }
+
+    function chapterLabel(chId) {
+      const found = MODULE_CHAPTERS.find((c) => c.id === chId);
+      return found ? `Bab ${found.num}: ${found.title}` : (chId || "Belum mulai");
+    }
+
+    function getPortalUrl() {
+      const url = new URL("../index.html", window.location.href);
+      return url.toString();
+    }
+
+    async function copyInviteLink(labelText) {
+      const portalUrl = getPortalUrl();
+      try {
+        await navigator.clipboard.writeText(portalUrl);
+        showAlert(`Tautan portal (${portalUrl}) disalin${labelText ? " untuk " + labelText : ""}.`, "ok");
+      } catch (_) {
+        showAlert(`Bagikan tautan ini ke peserta: ${portalUrl}`, "ok");
+      }
+    }
+
+    function buildMergedLearnerRows() {
+      const progressByUid = new Map();
+      allProgress.forEach((p) => {
+        if (p.ownerId && p.moduleId === "dasar-logika") {
+          progressByUid.set(p.ownerId, p);
+        }
+      });
+
+      const historyByUid = new Map();
+      allHistory.forEach((h) => {
+        if (!h.ownerId) return;
+        if (!historyByUid.has(h.ownerId)) historyByUid.set(h.ownerId, []);
+        historyByUid.get(h.ownerId).push(h);
+      });
+
+      const enrolledByEmail = new Map();
+      enrolledUsers.forEach((e) => {
+        if (e.email) enrolledByEmail.set(e.email.toLowerCase(), e);
+      });
+
+      const rows = [];
+      const seenEmails = new Set();
+
+      // 1. All signed-in users
+      signedInUsers.forEach((u) => {
+        const emailLower = (u.email || "").toLowerCase();
+        if (emailLower) seenEmails.add(emailLower);
+        const enrolled = enrolledByEmail.get(emailLower) || null;
+        const prog = progressByUid.get(u.uid || u.id) || null;
+        const completed = prog && Array.isArray(prog.completedChapters) ? prog.completedChapters : [];
+        const pct = Math.round((completed.length / MODULE_CHAPTERS.length) * 100);
+
+        rows.push({
+          key: u.uid || u.id,
+          uid: u.uid || u.id,
+          displayName: (enrolled && enrolled.displayName) || u.displayName || "Pembelajar",
+          email: u.email || "",
+          photoURL: u.photoURL || "",
+          groupName: (enrolled && enrolled.groupName) || "Mandiri",
+          notes: (enrolled && enrolled.notes) || "",
+          isActive: true,
+          completedChapters: completed,
+          pct,
+          lastChapterId: prog ? prog.lastChapterId : "",
+          lastLoginAt: u.lastLoginAt || u.createdAt || null,
+          history: historyByUid.get(u.uid || u.id) || []
+        });
+      });
+
+      // 2. Enrolled users who have not signed in yet
+      enrolledUsers.forEach((e) => {
+        const emailLower = (e.email || "").toLowerCase();
+        if (emailLower && seenEmails.has(emailLower)) return;
+        rows.push({
+          key: "enroll_" + e.id,
+          uid: null,
+          enrollId: e.id,
+          displayName: e.displayName || "Peserta",
+          email: e.email || "",
+          photoURL: "",
+          groupName: e.groupName || "Umum",
+          notes: e.notes || "",
+          isActive: false,
+          completedChapters: [],
+          pct: 0,
+          lastChapterId: "",
+          lastLoginAt: null,
+          history: []
+        });
+      });
+
+      // Sort: active with highest progress first, then pending alphabetically
+      rows.sort((a, b) => {
+        if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+        if (b.pct !== a.pct) return b.pct - a.pct;
+        return a.displayName.localeCompare(b.displayName);
+      });
+
+      return rows;
+    }
+
+    function renderAll() {
+      const rows = buildMergedLearnerRows();
+      const activeRows = rows.filter((r) => r.isActive);
+      const pendingCount = rows.length - activeRows.length;
+      const avgPct = activeRows.length
+        ? Math.round(activeRows.reduce((acc, r) => acc + r.pct, 0) / activeRows.length)
+        : 0;
+
+      // Metrics
+      $("metricTotal").textContent = String(rows.length);
+      $("metricTotalSub").textContent = `${activeRows.length} aktif · ${pendingCount} menunggu login`;
+      $("metricActive").textContent = String(activeRows.length);
+      $("metricAvgPct").textContent = `${avgPct}%`;
+      $("metricHistory").textContent = String(allHistory.length);
+
+      // Filter Progress Table
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const statusVal = $("statusFilter").value;
+      const filtered = rows.filter((r) => {
+        if (statusVal === "active" && !r.isActive) return false;
+        if (statusVal === "pending" && r.isActive) return false;
+        if (statusVal === "completed" && r.pct < 100) return false;
+        if (q) {
+          const hay = `${r.displayName} ${r.email} ${r.groupName} ${r.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = $("progressTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        $("progressEmpty").style.display = "block";
+      } else {
+        $("progressEmpty").style.display = "none";
+        tbody.innerHTML = filtered.map((r) => {
+          const initials = (r.displayName || "P").charAt(0).toUpperCase();
+          const avatarHtml = r.photoURL
+            ? `<div class="avatar"><img src="${escapeHtml(r.photoURL)}" alt="${escapeHtml(initials)}" referrerpolicy="no-referrer" /></div>`
+            : `<div class="avatar${r.isActive ? "" : " pending"}">${escapeHtml(initials)}</div>`;
+
+          const statusBadge = r.isActive
+            ? (r.pct === 100 ? `<span class="badge badge-ok">✓ Selesai 100%</span>` : `<span class="badge badge-info">Aktif</span>`)
+            : `<span class="badge badge-wait">Belum Login</span>`;
+
+          return `
+            <tr>
+              <td>
+                <div class="user-cell">
+                  ${avatarHtml}
+                  <div>
+                    <div class="user-name">${escapeHtml(r.displayName)}</div>
+                    <div class="user-email">${escapeHtml(r.email)}</div>
+                  </div>
+                </div>
+              </td>
+              <td>${escapeHtml(r.groupName)}</td>
+              <td>${statusBadge}</td>
+              <td>
+                <div class="prog-wrap">
+                  <div class="prog-track"><div class="prog-fill" style="width:${r.pct}%"></div></div>
+                  <div class="prog-meta">${r.completedChapters.length}/${MODULE_CHAPTERS.length} bab (${r.pct}%)</div>
+                </div>
+              </td>
+              <td>${escapeHtml(r.isActive ? chapterLabel(r.lastChapterId) : "—")}</td>
+              <td style="font-size:12.5px; color:var(--text-muted);">${escapeHtml(formatTime(r.lastLoginAt))}</td>
+              <td>
+                ${r.isActive
+                  ? `<button type="button" class="btn btn-sm btn-detail" data-key="${escapeHtml(r.key)}">Lihat Detail</button>`
+                  : `<button type="button" class="btn btn-sm btn-copy-invite" data-name="${escapeHtml(r.displayName)}">Salin Link</button>`
+                }
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll(".btn-detail").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = rows.find((r) => r.key === btn.getAttribute("data-key"));
+            if (target) openDetailModal(target);
+          });
+        });
+        tbody.querySelectorAll(".btn-copy-invite").forEach((btn) => {
+          btn.addEventListener("click", () => copyInviteLink(btn.getAttribute("data-name")));
+        });
+      }
+
+      // Render Roster Table
+      const activeEmails = new Set(signedInUsers.map((u) => (u.email || "").toLowerCase()));
+      const rBody = $("rosterTableBody");
+      if (enrolledUsers.length === 0) {
+        rBody.innerHTML = "";
+        $("rosterEmpty").style.display = "block";
+      } else {
+        $("rosterEmpty").style.display = "none";
+        rBody.innerHTML = enrolledUsers.map((e) => {
+          const isJoined = activeEmails.has((e.email || "").toLowerCase());
+          return `
+            <tr>
+              <td>
+                <div class="user-name">${escapeHtml(e.displayName)}</div>
+                <div class="user-email">${escapeHtml(e.email)}</div>
+              </td>
+              <td>${escapeHtml(e.groupName || "Umum")}</td>
+              <td style="font-size:12.5px; color:var(--text-muted);">${escapeHtml(e.notes || "—")}</td>
+              <td>${isJoined ? `<span class="badge badge-ok">Sudah Login</span>` : `<span class="badge badge-wait">Menunggu Login</span>`}</td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-roster-copy" data-name="${escapeHtml(e.displayName)}">Salin Link</button>
+                  <button type="button" class="btn btn-sm btn-roster-edit" data-id="${escapeHtml(e.id)}">Edit</button>
+                  <button type="button" class="btn btn-sm btn-danger btn-roster-del" data-id="${escapeHtml(e.id)}" data-name="${escapeHtml(e.displayName)}">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        rBody.querySelectorAll(".btn-roster-copy").forEach((btn) => {
+          btn.addEventListener("click", () => copyInviteLink(btn.getAttribute("data-name")));
+        });
+        rBody.querySelectorAll(".btn-roster-edit").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = enrolledUsers.find((x) => x.id === btn.getAttribute("data-id"));
+            if (!item) return;
+            $("editingId").value = item.id;
+            $("inputName").value = item.displayName || "";
+            $("inputEmail").value = item.email || "";
+            $("inputGroup").value = item.groupName || "Umum";
+            $("inputNotes").value = item.notes || "";
+            $("formTitle").textContent = "Edit Data Pengguna";
+            $("btnSubmitEnroll").textContent = "Simpan Perubahan";
+            $("btnCancelEdit").style.display = "inline-flex";
+            $("inputName").focus();
+          });
+        });
+        rBody.querySelectorAll(".btn-roster-del").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-id");
+            btn.disabled = true;
+            try {
+              await deleteEnrolledUser(id);
+              showAlert(`Pengguna "${btn.getAttribute("data-name")}" dihapus dari daftar peserta.`, "ok");
+            } catch (err) {
+              showAlert("Gagal menghapus pengguna: " + (err.message || err), "err");
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+    }
+
+    function openDetailModal(row) {
+      $("detailTitle").textContent = row.displayName;
+      $("detailSubtitle").textContent = `${row.email} · Grup: ${row.groupName} · Login terakhir: ${formatTime(row.lastLoginAt)}`;
+
+      const doneSet = new Set(row.completedChapters);
+      $("detailChapters").innerHTML = MODULE_CHAPTERS.map((ch) => {
+        const done = doneSet.has(ch.id);
+        return `<div class="ch-pill${done ? " done" : ""}"><span>${done ? "✓" : ch.num}</span><span>${escapeHtml(ch.title)}</span></div>`;
+      }).join("");
+
+      if (!row.history || row.history.length === 0) {
+        $("detailHistory").innerHTML = `<div class="empty-state" style="padding:16px;">Belum ada catatan aktivitas belajar untuk pengguna ini.</div>`;
+      } else {
+        $("detailHistory").innerHTML = row.history.slice(0, 20).map((h) => `
+          <div class="hist-item">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <strong>${escapeHtml(h.chapterTitle || h.chapterId)}</strong>
+              <span style="color:var(--text-muted); font-size:11.5px;">${escapeHtml(formatTime(h.createdAt))}</span>
+            </div>
+            <div style="color:var(--text-muted); margin-top:2px;">${escapeHtml(h.note || h.actionType)}</div>
+            ${h.codeSnippet ? `<pre class="hist-code">${escapeHtml(h.codeSnippet)}</pre>` : ""}
+          </div>
+        `).join("");
+      }
+
+      $("detailModal").classList.add("open");
+    }
+
+    function setTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+      });
+      $("tabProgress").style.display = tabName === "progress" ? "block" : "none";
+      $("tabRoster").style.display = tabName === "roster" ? "block" : "none";
+    }
+
+    function resetForm() {
+      $("editingId").value = "";
+      $("enrollForm").reset();
+      $("inputGroup").value = "Umum";
+      $("formTitle").textContent = "Tambahkan Pengguna Baru";
+      $("btnSubmitEnroll").textContent = "Tambahkan Pengguna";
+      $("btnCancelEdit").style.display = "none";
+    }
+
+    function clearAdminListeners() {
+      unsubs.forEach((fn) => { try { fn(); } catch (_) {} });
+      unsubs = [];
+    }
+
+    async function handleSignIn() {
+      hideAlert();
+      const res = await signInWithGoogle();
+      if (res.redirected) return;
+      if (res.error) {
+        if (res.needsExternalBrowser) {
+          showAlert(
+            "Jendela masuk Google terblokir oleh pratinjau/popup browser. Buka halaman ini di tab browser penuh untuk masuk.",
+            "warn",
+            res.standaloneUrl || getStandaloneUrl()
+          );
+        } else {
+          showAlert("Gagal masuk: " + res.error, "err");
+        }
+      }
+    }
+
+    subscribeAuth((user) => {
+      clearAdminListeners();
+      currentUser = user;
+      signedInUsers = [];
+      enrolledUsers = [];
+      allProgress = [];
+      allHistory = [];
+
+      if (!user) {
+        $("btnSignOut").style.display = "none";
+        $("adminApp").style.display = "none";
+        $("gateSection").style.display = "block";
+        $("gateTitle").textContent = "Masuk sebagai Admin";
+        $("gateDesc").textContent = "Gunakan akun Google admin untuk memantau progres belajar seluruh pengguna dan menambahkan peserta baru.";
+        $("btnGateSignIn").style.display = "inline-flex";
+        return;
+      }
+
+      $("btnSignOut").style.display = "inline-flex";
+
+      if (!isAdminUser(user)) {
+        $("adminApp").style.display = "none";
+        $("gateSection").style.display = "block";
+        $("gateTitle").textContent = "Akses Khusus Admin";
+        $("gateDesc").textContent = `Akun ${user.email || ""} tidak memiliki izin admin. Silakan masuk dengan akun admin atau kembali ke beranda modul.`;
+        $("btnGateSignIn").style.display = "none";
+        return;
+      }
+
+      hideAlert();
+      $("gateSection").style.display = "none";
+      $("adminApp").style.display = "block";
+      $("adminIdentityText").textContent = `Masuk sebagai ${user.displayName || "Admin"} (${user.email})`;
+
+      unsubs.push(
+        subscribeAdminUsers(
+          (list) => { signedInUsers = list; renderAll(); },
+          (err) => showAlert("Gagal memuat daftar pengguna: " + err.message, "err")
+        ),
+        subscribeAdminEnrolledUsers(
+          (list) => { enrolledUsers = list; renderAll(); },
+          (err) => showAlert("Gagal memuat daftar peserta: " + err.message, "err")
+        ),
+        subscribeAdminAllProgress(
+          (list) => { allProgress = list; renderAll(); },
+          (err) => showAlert("Gagal memuat progres belajar: " + err.message, "err")
+        ),
+        subscribeAdminAllHistory(
+          (list) => { allHistory = list; renderAll(); },
+          (err) => showAlert("Gagal memuat riwayat belajar: " + err.message, "err")
+        )
+      );
+    });
+
+    // Events
+    $("btnTheme").addEventListener("click", () => applyTheme(currentTheme === "dark" ? "light" : "dark"));
+    $("btnGateSignIn").addEventListener("click", handleSignIn);
+    $("btnSignOut").addEventListener("click", () => signOutUser());
+    $("btnJumpAddUser").addEventListener("click", () => { setTab("roster"); $("inputName").focus(); });
+    $("btnCopyPortalUrl").addEventListener("click", () => copyInviteLink(""));
+    $("btnCancelEdit").addEventListener("click", resetForm);
+
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.addEventListener("click", () => setTab(b.getAttribute("data-tab")));
+    });
+
+    $("searchInput").addEventListener("input", renderAll);
+    $("statusFilter").addEventListener("change", renderAll);
+
+    $("enrollForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert();
+      const editId = $("editingId").value.trim();
+      const payload = {
+        displayName: $("inputName").value.trim(),
+        email: $("inputEmail").value.trim().toLowerCase(),
+        groupName: $("inputGroup").value.trim() || "Umum",
+        notes: $("inputNotes").value.trim()
+      };
+
+      if (!editId && enrolledUsers.some((u) => (u.email || "").toLowerCase() === payload.email)) {
+        showAlert(`Email ${payload.email} sudah ada di daftar peserta.`, "warn");
+        return;
+      }
+
+      const submitBtn = $("btnSubmitEnroll");
+      submitBtn.disabled = true;
+      try {
+        if (editId) {
+          await updateEnrolledUser(editId, payload);
+          showAlert(`Data pengguna "${payload.displayName}" berhasil diperbarui.`, "ok");
+        } else {
+          await addEnrolledUser(payload);
+          showAlert(`Pengguna "${payload.displayName}" (${payload.email}) berhasil ditambahkan.`, "ok");
+        }
+        resetForm();
+      } catch (err) {
+        showAlert(err.message || String(err), "err");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    $("btnCloseDetail").addEventListener("click", () => $("detailModal").classList.remove("open"));
+    $("detailModal").addEventListener("click", (e) => {
+      if (e.target === $("detailModal")) $("detailModal").classList.remove("open");
+    });
+
+    applyTheme("light");
+  </script>
+</body>
+</html>

@@ -878,6 +878,7 @@
       <nav class="nav-actions" aria-label="Navigasi utama">
         <a class="nav-link hide-sm" href="#jalur-belajar">Jalur Belajar</a>
         <a class="nav-link hide-sm" href="#riwayat-belajar">Riwayat</a>
+        <a class="nav-link" id="navAdminLink" href="admin/index.html" style="display:none; color:var(--accent);">Menu Admin</a>
         <button type="button" class="btn btn-sm" id="btnTheme">Gelap</button>
 
         <!-- Menu User Login -->
@@ -895,6 +896,7 @@
               <div class="dropdown-sync">● Riwayat tersimpan di akun</div>
             </div>
             <div class="dropdown-actions">
+              <a class="btn btn-primary btn-sm" href="admin/index.html" id="dropdownAdminLink" style="display:none;">Buka Menu Admin</a>
               <a class="btn btn-sm" href="#riwayat-belajar" id="dropdownHistoryLink">Lihat Riwayat Belajar</a>
               <button type="button" class="btn btn-sm" id="btnSignOut">Keluar dari Akun</button>
             </div>
@@ -992,6 +994,7 @@
       subscribeAuth,
       signInWithGoogle,
       signOutUser,
+      isAdminUser,
       subscribeAllModuleProgress,
       subscribeLearningHistory,
       resetModuleProgress,
@@ -1122,6 +1125,12 @@
       const btnSignIn = $("btnSignInTop");
       const btnPill = $("btnUserPill");
       const dropdown = $("userDropdown");
+      const navAdmin = $("navAdminLink");
+      const dropAdmin = $("dropdownAdminLink");
+      const admin = isAdminUser(currentUser);
+
+      navAdmin.style.display = admin ? "inline-flex" : "none";
+      dropAdmin.style.display = admin ? "inline-flex" : "none";
 
       if (!currentUser) {
         btnSignIn.style.display = "inline-flex";

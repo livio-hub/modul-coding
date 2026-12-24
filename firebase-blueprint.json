@@ -1,5 +1,109 @@
 {
   "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Learner account profile synchronized automatically upon Google Sign-In for admin progress tracking.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name from Google Account.",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Learner email address from verified Google Account.",
+          "maxLength": 320
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional avatar URL (empty string if unavailable).",
+          "maxLength": 2048
+        },
+        "role": {
+          "type": "string",
+          "description": "Account role (always 'learner' on self-registration).",
+          "enum": ["learner"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when the profile was first created."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of the user's most recent sign-in."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "role",
+        "createdAt",
+        "lastLoginAt"
+      ]
+    },
+    "EnrolledUser": {
+      "title": "Enrolled User",
+      "description": "Admin-managed learner roster entry for adding and organizing learners by email and group.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Google Account email of the enrolled learner.",
+          "maxLength": 320
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full name of the enrolled learner.",
+          "maxLength": 100
+        },
+        "groupName": {
+          "type": "string",
+          "description": "Optional cohort, class, or group label.",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional admin notes for this learner.",
+          "maxLength": 300
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "Admin UID who added this learner.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when this roster entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp when this roster entry was last updated."
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "groupName",
+        "notes",
+        "addedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "ModuleProgress": {
       "title": "Module Progress",
       "description": "Per-user learning progress for a coding module, tracking completed chapters and last visited chapter.",
@@ -112,13 +216,21 @@
     }
   },
   "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private learner profiles readable by owner and admin only."
+    },
+    "/enrolled_users/{enrollId}": {
+      "schema": "EnrolledUser",
+      "description": "Admin-only learner roster for adding and organizing learners."
+    },
     "/module_progress/{progressId}": {
       "schema": "ModuleProgress",
-      "description": "Private per-user progress documents keyed by {ownerId}_{moduleId}."
+      "description": "Per-user progress documents keyed by {ownerId}_{moduleId}, readable by owner and admin."
     },
     "/learning_history/{entryId}": {
       "schema": "LearningHistoryEntry",
-      "description": "Private per-user learning history timeline and saved code snapshots."
+      "description": "Per-user learning history timeline and saved code snapshots, readable by owner and admin."
     }
   }
 }

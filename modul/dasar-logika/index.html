@@ -1226,6 +1226,7 @@
               </div>
               <button type="button" class="btn btn-sm" id="btnSignOutSidebar" style="padding:4px 8px; font-size:11.5px;">Keluar</button>
             </div>
+            <a href="../../admin/index.html" id="sidebarAdminLink" class="btn btn-sm" style="display:none; width:100%; margin-top:8px;">Buka Menu Admin</a>
           </div>
         </div>
       </div>
@@ -1439,6 +1440,7 @@
       subscribeAuth,
       signInWithGoogle,
       signOutUser,
+      isAdminUser,
       subscribeModuleProgress,
       saveModuleProgress,
       recordLearningHistory,
@@ -3112,13 +3114,16 @@ console.log(total / daftar.length);`
     }
 
     function renderAccountBox() {
+      const adminLink = document.getElementById("sidebarAdminLink");
       if (!currentUser) {
         el.accountSignedOut.style.display = "block";
         el.accountSignedIn.style.display = "none";
+        if (adminLink) adminLink.style.display = "none";
         return;
       }
       el.accountSignedOut.style.display = "none";
       el.accountSignedIn.style.display = "block";
+      if (adminLink) adminLink.style.display = isAdminUser(currentUser) ? "inline-flex" : "none";
       const name = currentUser.displayName || "Pembelajar";
       el.sidebarUserName.textContent = name;
       el.sidebarUserEmail.textContent = currentUser.email || "Tersimpan di akun";

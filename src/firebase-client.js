@@ -26,6 +26,17 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
+export const ADMIN_EMAIL = "liviomayesta10@gmail.com";
+
+export function isAdminUser(user) {
+  return Boolean(
+    user &&
+    user.emailVerified === true &&
+    typeof user.email === "string" &&
+    user.email.toLowerCase() === ADMIN_EMAIL
+  );
+}
+
 export const OperationType = Object.freeze({
   CREATE: "create",
   UPDATE: "update",
@@ -109,9 +120,54 @@ export async function signOutUser() {
   await firebaseSignOut(auth);
 }
 
-export function subscribeAuth(callback) {
-  return onAuthStateChanged(auth, callback);
+export async function syncUserProfile(user) {
+  if (!user || !user.uid || !user.email) return;
+  const path = `users/${user.uid}`;
+  const ref = doc(db, "users", user.uid);
+  const displayName = String(user.displayName || user.email.split("@")[0] || "Pembelajar").slice(0, 100);
+  const photoURL = typeof user.photoURL === "string" && /^https?:\/\//.test(user.photoURL)
+    ? user.photoURL.slice(0, 2048)
+    : "";
+
+  try {
+    const existing = await getDoc(ref);
+    if (existing.exists()) {
+      await updateDoc(ref, {
+        displayName,
+        photoURL,
+        lastLoginAt: serverTimestamp()
+      });
+    } else {
+      await setDoc(ref, {
+        uid: user.uid,
+        displayName,
+        email: String(user.email).slice(0, 320),
+        photoURL,
+        role: "learner",
+        createdAt: serverTimestamp(),
+        lastLoginAt: serverTimestamp()
+      });
+    }
+  } catch (err) {
+    // Log structured error without blocking UI navigation
+    try {
+      handleFirestoreError(err, OperationType.WRITE, path);
+    } catch (_) {}
+  }
 }
+
+export function subscribeAuth(callback) {
+  return onAuthStateChanged(auth, (user) => {
+    if (user) {
+      syncUserProfile(user);
+    }
+    callback(user);
+  });
+}
+
+/* ============================================================================
+   LEARNER SUBSCRIPTIONS & WRITES
+   ============================================================================ */
 
 export function subscribeAllModuleProgress(uid, onData, onError) {
   const path = "module_progress";
@@ -129,11 +185,8 @@ export function subscribeAllModuleProgress(uid, onData, onError) {
       onData(map);
     },
     (err) => {
-      try {
-        handleFirestoreError(err, OperationType.LIST, path);
-      } catch (wrapped) {
-        if (onError) onError(wrapped);
-      }
+      try { handleFirestoreError(err, OperationType.LIST, path); }
+      catch (wrapped) { if (onError) onError(wrapped); }
     }
   );
 }
@@ -148,11 +201,8 @@ export function subscribeModuleProgress(uid, moduleId, onData, onError) {
       onData(snap.exists() ? { id: snap.id, ...snap.data() } : null);
     },
     (err) => {
-      try {
-        handleFirestoreError(err, OperationType.GET, path);
-      } catch (wrapped) {
-        if (onError) onError(wrapped);
-      }
+      try { handleFirestoreError(err, OperationType.GET, path); }
+      catch (wrapped) { if (onError) onError(wrapped); }
     }
   );
 }
@@ -175,11 +225,8 @@ export function subscribeLearningHistory(uid, onData, onError) {
       onData(items);
     },
     (err) => {
-      try {
-        handleFirestoreError(err, OperationType.LIST, path);
-      } catch (wrapped) {
-        if (onError) onError(wrapped);
-      }
+      try { handleFirestoreError(err, OperationType.LIST, path); }
+      catch (wrapped) { if (onError) onError(wrapped); }
     }
   );
 }
@@ -287,6 +334,155 @@ export async function deleteHistoryEntry(entryId) {
   try {
     await deleteDoc(doc(db, "learning_history", entryId));
     return { deleted: true };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+  }
+}
+
+/* ============================================================================
+   ADMIN-ONLY SUBSCRIPTIONS & LEARNER ROSTER MANAGEMENT
+   ============================================================================ */
+
+export function subscribeAdminUsers(onData, onError) {
+  const path = "users";
+  return onSnapshot(
+    collection(db, path),
+    (snap) => {
+      const list = [];
+      snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      onData(list);
+    },
+    (err) => {
+      try { handleFirestoreError(err, OperationType.LIST, path); }
+      catch (wrapped) { if (onError) onError(wrapped); }
+    }
+  );
+}
+
+export function subscribeAdminEnrolledUsers(onData, onError) {
+  const path = "enrolled_users";
+  return onSnapshot(
+    collection(db, path),
+    (snap) => {
+      const list = [];
+      snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      list.sort((a, b) => {
+        const ta = a.createdAt && typeof a.createdAt.toMillis === "function" ? a.createdAt.toMillis() : 0;
+        const tb = b.createdAt && typeof b.createdAt.toMillis === "function" ? b.createdAt.toMillis() : 0;
+        return tb - ta;
+      });
+      onData(list);
+    },
+    (err) => {
+      try { handleFirestoreError(err, OperationType.LIST, path); }
+      catch (wrapped) { if (onError) onError(wrapped); }
+    }
+  );
+}
+
+export function subscribeAdminAllProgress(onData, onError) {
+  const path = "module_progress";
+  return onSnapshot(
+    collection(db, path),
+    (snap) => {
+      const list = [];
+      snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      onData(list);
+    },
+    (err) => {
+      try { handleFirestoreError(err, OperationType.LIST, path); }
+      catch (wrapped) { if (onError) onError(wrapped); }
+    }
+  );
+}
+
+export function subscribeAdminAllHistory(onData, onError) {
+  const path = "learning_history";
+  return onSnapshot(
+    collection(db, path),
+    (snap) => {
+      const list = [];
+      snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+      list.sort((a, b) => {
+        const ta = a.createdAt && typeof a.createdAt.toMillis === "function" ? a.createdAt.toMillis() : 0;
+        const tb = b.createdAt && typeof b.createdAt.toMillis === "function" ? b.createdAt.toMillis() : 0;
+        return tb - ta;
+      });
+      onData(list);
+    },
+    (err) => {
+      try { handleFirestoreError(err, OperationType.LIST, path); }
+      catch (wrapped) { if (onError) onError(wrapped); }
+    }
+  );
+}
+
+export async function addEnrolledUser({ displayName, email, groupName = "Umum", notes = "" }) {
+  if (!auth.currentUser || !isAdminUser(auth.currentUser)) {
+    throw new Error("Hanya admin yang dapat menambahkan pengguna.");
+  }
+  const cleanEmail = String(email || "").trim().toLowerCase().slice(0, 320);
+  const cleanName = String(displayName || "").trim().slice(0, 100);
+  const cleanGroup = String(groupName || "Umum").trim().slice(0, 80) || "Umum";
+  const cleanNotes = String(notes || "").trim().slice(0, 300);
+
+  if (!cleanName) throw new Error("Nama pengguna wajib diisi.");
+  if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$/.test(cleanEmail)) {
+    throw new Error("Format email tidak valid.");
+  }
+
+  const path = "enrolled_users";
+  try {
+    const ref = await addDoc(collection(db, path), {
+      email: cleanEmail,
+      displayName: cleanName,
+      groupName: cleanGroup,
+      notes: cleanNotes,
+      addedBy: auth.currentUser.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    return { id: ref.id };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, path);
+  }
+}
+
+export async function updateEnrolledUser(enrollId, { displayName, email, groupName, notes }) {
+  if (!auth.currentUser || !isAdminUser(auth.currentUser)) {
+    throw new Error("Hanya admin yang dapat mengubah data pengguna.");
+  }
+  const cleanEmail = String(email || "").trim().toLowerCase().slice(0, 320);
+  const cleanName = String(displayName || "").trim().slice(0, 100);
+  const cleanGroup = String(groupName || "Umum").trim().slice(0, 80) || "Umum";
+  const cleanNotes = String(notes || "").trim().slice(0, 300);
+
+  if (!cleanName) throw new Error("Nama pengguna wajib diisi.");
+  if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$/.test(cleanEmail)) {
+    throw new Error("Format email tidak valid.");
+  }
+
+  const path = `enrolled_users/${enrollId}`;
+  try {
+    await updateDoc(doc(db, "enrolled_users", enrollId), {
+      email: cleanEmail,
+      displayName: cleanName,
+      groupName: cleanGroup,
+      notes: cleanNotes,
+      updatedAt: serverTimestamp()
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteEnrolledUser(enrollId) {
+  if (!auth.currentUser || !isAdminUser(auth.currentUser)) {
+    throw new Error("Hanya admin yang dapat menghapus pengguna.");
+  }
+  const path = `enrolled_users/${enrollId}`;
+  try {
+    await deleteDoc(doc(db, "enrolled_users", enrollId));
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, path);
   }

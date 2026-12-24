@@ -1,6 +1,22 @@
 rules_version = '2';
 
 // Assumed Data Model:
+// - Collection users (ID: {userId}) -> fields:
+//     uid: string (required, immutable, == userId, <= 128)
+//     displayName: string (required, 1..100)
+//     email: string (required, immutable, valid email, <= 320, == request.auth.token.email)
+//     photoURL: string (required, '' or valid http(s) URL <= 2048)
+//     role: string (required, immutable, == 'learner')
+//     createdAt: timestamp (required, immutable)
+//     lastLoginAt: timestamp (required)
+// - Collection enrolled_users (ID: auto) -> fields:
+//     email: string (required, valid email, <= 320)
+//     displayName: string (required, 1..100)
+//     groupName: string (required, 1..80)
+//     notes: string (required, <= 300)
+//     addedBy: string (required, immutable, <= 128)
+//     createdAt: timestamp (required, immutable)
+//     updatedAt: timestamp (required)
 // - Collection module_progress (ID: {ownerId}_{moduleId}) -> fields:
 //     ownerId: string (required, immutable, <= 128, == request.auth.uid)
 //     moduleId: string (required, immutable, <= 64, ^[a-z0-9-]+$)
@@ -12,21 +28,19 @@ rules_version = '2';
 //     ownerId: string (required, immutable, <= 128, == request.auth.uid)
 //     moduleId: string (required, immutable, <= 64, ^[a-z0-9-]+$)
 //     chapterId: string (required, immutable, <= 32, ^[a-z0-9-]+$)
-//     chapterTitle: string (required, <= 150)
+//     chapterTitle: string (required, 1..150)
 //     actionType: string (required, in ['chapter_completed', 'quiz_passed', 'code_saved'])
 //     note: string (required, <= 300)
 //     codeSnippet: string (required, <= 8000)
 //     createdAt: timestamp (required, immutable)
 //
 // Access Matrix:
-// - module_progress -> get: owner (including own non-existent deterministic ID); list: owner (ownerId == request.auth.uid);
-//     create: owner (ownerId == request.auth.uid, ID == {uid}_{moduleId}, valid schema);
-//     update: owner (immutable ownerId/moduleId/createdAt, valid schema);
-//     delete: owner (ownerId == request.auth.uid)
-// - learning_history -> get/list: owner (ownerId == request.auth.uid);
-//     create: owner (ownerId == request.auth.uid, valid schema);
-//     update: denied (append-only history);
-//     delete: owner (ownerId == request.auth.uid)
+// - users -> get: owner or admin; list: admin only; create: owner (role == 'learner', verified email match);
+//     update: owner (immutable uid/email/role/createdAt); delete: owner or admin
+// - enrolled_users -> get/list/create/update/delete: admin only (strict schema & immutable addedBy/createdAt)
+// - module_progress -> get: owner (including own non-existent deterministic ID) or admin; list: owner or admin;
+//     create/update: owner only; delete: owner or admin
+// - learning_history -> get/list: owner or admin; create: owner only; update: denied (append-only); delete: owner or admin
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -34,14 +48,59 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'liviomayesta10@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     function areImmutableFieldsUnchanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 320
+        && email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$');
+    }
+
+    function isValidOptionalUrl(url) {
+      return url is string
+        && (url == '' || (url.size() <= 2048 && (url.matches('^https://.*') || url.matches('^http://.*'))));
     }
 
     function isOwnProgressDocId(progressId) {
       return progressId.split('_').size() == 2
         && progressId.split('_')[0] == request.auth.uid
         && progressId.split('_')[1].matches('^[a-z0-9-]+$');
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'photoURL', 'role', 'createdAt', 'lastLoginAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'createdAt', 'lastLoginAt'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 100
+        && isValidEmail(data.email)
+        && isValidOptionalUrl(data.photoURL)
+        && data.role == 'learner'
+        && data.createdAt is timestamp
+        && data.lastLoginAt is timestamp;
+    }
+
+    function isValidEnrolledUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'groupName', 'notes', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'groupName', 'notes', 'addedBy', 'createdAt', 'updatedAt'])
+        && isValidEmail(data.email)
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 100
+        && data.groupName is string && data.groupName.size() > 0 && data.groupName.size() <= 80
+        && data.notes is string && data.notes.size() <= 300
+        && data.addedBy is string && data.addedBy.size() > 0 && data.addedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     function isValidModuleProgress(data) {
@@ -68,11 +127,38 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && request.auth.token.email_verified == true
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'learner'
+        && isValidUser(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidUser(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'email', 'role', 'createdAt']);
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    match /enrolled_users/{enrollId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.addedBy == request.auth.uid
+        && isValidEnrolledUser(request.resource.data);
+      allow update: if isAdmin()
+        && isValidEnrolledUser(request.resource.data)
+        && areImmutableFieldsUnchanged(['addedBy', 'createdAt']);
+    }
+
     match /module_progress/{progressId} {
-      allow get: if isAuthenticated()
+      allow get: if (isAuthenticated()
         && ((resource == null && isOwnProgressDocId(progressId))
-          || (resource != null && resource.data.ownerId == request.auth.uid));
-      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+          || (resource != null && resource.data.ownerId == request.auth.uid)))
+        || isAdmin();
+      allow list: if (isAuthenticated() && resource.data.ownerId == request.auth.uid) || isAdmin();
       allow create: if isAuthenticated()
         && progressId == request.auth.uid + '_' + request.resource.data.moduleId
         && request.resource.data.ownerId == request.auth.uid
@@ -81,16 +167,16 @@ service cloud.firestore {
         && resource.data.ownerId == request.auth.uid
         && isValidModuleProgress(request.resource.data)
         && areImmutableFieldsUnchanged(['ownerId', 'moduleId', 'createdAt']);
-      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow delete: if (isAuthenticated() && resource.data.ownerId == request.auth.uid) || isAdmin();
     }
 
     match /learning_history/{entryId} {
-      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow get, list: if (isAuthenticated() && resource.data.ownerId == request.auth.uid) || isAdmin();
       allow create: if isAuthenticated()
         && request.resource.data.ownerId == request.auth.uid
         && isValidLearningHistoryEntry(request.resource.data);
       allow update: if false;
-      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow delete: if (isAuthenticated() && resource.data.ownerId == request.auth.uid) || isAdmin();
     }
   }
 }
