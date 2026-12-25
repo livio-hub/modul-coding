@@ -1199,6 +1199,8 @@
 
   <script type="module">
     import { runPython } from "./py-engine.js";
+    import { applySyllabusEnrichment, createTieredChallengeController } from "../../assets/syllabus-enhancer.js";
+    import { SYLLABUS_EXTRA_M4 } from "./syllabus-extra.js";
     import {
       subscribeAuth,
       signInWithGoogle,
@@ -1972,6 +1974,8 @@ eka saputra,80,82,85`
       }
     ];
 
+    applySyllabusEnrichment(CHAPTERS, SYLLABUS_EXTRA_M4, "python");
+
     /* =====================================================================
        APP STATE & DOM REFERENCES
        ===================================================================== */
@@ -2364,10 +2368,15 @@ eka saputra,80,82,85`
       el.chapterMaterial.innerHTML = ch.materialHtml;
 
       el.presetSelect.innerHTML = ch.presets.map((p, i) => `<option value="${i}">${escapeHtml(p.name)}</option>`).join("");
-      el.challengeText.textContent = ch.challenge;
-      el.hintBox.textContent = ch.hint;
-      el.hintBox.classList.remove("open");
-      el.btnToggleHint.textContent = "Lihat Petunjuk";
+      if (!window.__m4TieredChallenges) {
+        window.__m4TieredChallenges = createTieredChallengeController({
+          challengeTextEl: el.challengeText,
+          hintBoxEl: el.hintBox,
+          btnToggleHintEl: el.btnToggleHint,
+          allowHtmlPrompt: true
+        });
+      }
+      window.__m4TieredChallenges.syncChapter(ch);
 
       loadPreset(0);
       renderQuiz(ch);

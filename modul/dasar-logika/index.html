@@ -1450,6 +1450,8 @@
       recordLearningHistory,
       getStandaloneUrl
     } from "../../assets/firebase-client.js";
+    import { applySyllabusEnrichment, createTieredChallengeController } from "../../assets/syllabus-enhancer.js";
+    import { SYLLABUS_EXTRA_M1 } from "./syllabus-extra.js";
 
     const MODULE_ID = "dasar-logika";
 
@@ -3013,6 +3015,8 @@ console.log(total / daftar.length);`
       }
     ];
 
+    applySyllabusEnrichment(CHAPTERS, SYLLABUS_EXTRA_M1, "pseudo");
+
     /* =========================================================================
        3. STATE & CLOUD SYNC
        ========================================================================= */
@@ -3520,11 +3524,16 @@ console.log(total / daftar.length);`
       el.codeEditor.value = ch.presets[0].code;
       clearExecution();
 
-      // Challenge
-      el.challengeText.innerHTML = ch.challenge;
-      el.hintBox.innerHTML = `<strong>Petunjuk:</strong> ${ch.hint}`;
-      el.hintBox.classList.remove("open");
-      el.btnToggleHint.textContent = "Lihat Petunjuk";
+      // Challenge (3-level tiered practice)
+      if (!window.__m1TieredChallenges) {
+        window.__m1TieredChallenges = createTieredChallengeController({
+          challengeTextEl: el.challengeText,
+          hintBoxEl: el.hintBox,
+          btnToggleHintEl: el.btnToggleHint,
+          allowHtmlPrompt: true
+        });
+      }
+      window.__m1TieredChallenges.syncChapter(ch);
 
       // Bridge & Quiz
       renderLangBridge(ch);

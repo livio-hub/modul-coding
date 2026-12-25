@@ -1095,6 +1095,8 @@
       recordLearningHistory,
       getStandaloneUrl
     } from "../../assets/firebase-client.js";
+    import { applySyllabusEnrichment, createTieredChallengeController } from "../../assets/syllabus-enhancer.js";
+    import { SYLLABUS_EXTRA_M3 } from "./syllabus-extra.js";
 
     const MODULE_ID = "javascript-praktis";
 
@@ -1829,6 +1831,8 @@ input { flex: 1; padding: 8px 10px; border-radius: 7px; border: 1px solid #cbc6b
       }
     ];
 
+    applySyllabusEnrichment(CHAPTERS, SYLLABUS_EXTRA_M3, "js");
+
     /* =========================================================================
        STATE, SANDBOX RUNNER & CLOUD SYNC
        ========================================================================= */
@@ -2198,10 +2202,15 @@ ${safeJs}
       setEditorLang("js");
       runSandbox();
 
-      el.challengeText.innerHTML = ch.challenge;
-      el.hintBox.innerHTML = `<strong>Petunjuk:</strong> ${ch.hint}`;
-      el.hintBox.classList.remove("open");
-      el.btnToggleHint.textContent = "Lihat Petunjuk";
+      if (!window.__m3TieredChallenges) {
+        window.__m3TieredChallenges = createTieredChallengeController({
+          challengeTextEl: el.challengeText,
+          hintBoxEl: el.hintBox,
+          btnToggleHintEl: el.btnToggleHint,
+          allowHtmlPrompt: true
+        });
+      }
+      window.__m3TieredChallenges.syncChapter(ch);
 
       renderQuiz(ch);
 

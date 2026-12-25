@@ -1043,6 +1043,8 @@
       recordLearningHistory,
       getStandaloneUrl
     } from "../../assets/firebase-client.js";
+    import { applySyllabusEnrichment, createTieredChallengeController } from "../../assets/syllabus-enhancer.js";
+    import { SYLLABUS_EXTRA_M2 } from "./syllabus-extra.js";
 
     const MODULE_ID = "html-css-dasar";
 
@@ -1884,6 +1886,8 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
       }
     ];
 
+    applySyllabusEnrichment(CHAPTERS, SYLLABUS_EXTRA_M2, "htmlcss");
+
     /* =========================================================================
        STATE & CLOUD SYNC
        ========================================================================= */
@@ -2166,10 +2170,15 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
       setEditorLang("html");
       updatePreview();
 
-      el.challengeText.innerHTML = ch.challenge;
-      el.hintBox.innerHTML = `<strong>Petunjuk:</strong> ${ch.hint}`;
-      el.hintBox.classList.remove("open");
-      el.btnToggleHint.textContent = "Lihat Petunjuk";
+      if (!window.__m2TieredChallenges) {
+        window.__m2TieredChallenges = createTieredChallengeController({
+          challengeTextEl: el.challengeText,
+          hintBoxEl: el.hintBox,
+          btnToggleHintEl: el.btnToggleHint,
+          allowHtmlPrompt: true
+        });
+      }
+      window.__m2TieredChallenges.syncChapter(ch);
 
       renderQuiz(ch);
 
