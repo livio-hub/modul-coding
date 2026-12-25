@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel Admin — Modul Coding</title>
   <meta name="description" content="Menu admin untuk memantau progres belajar pengguna dan mengelola daftar peserta Modul Coding." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3E%7B %7D%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f6f5f1;
@@ -799,6 +800,12 @@
       currentTheme = theme === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", currentTheme);
       $("btnTheme").textContent = currentTheme === "dark" ? "Terang" : "Gelap";
+      try { window.localStorage.setItem("modul_coding_ui_theme", currentTheme); } catch (_) {}
+    }
+
+    function readSavedTheme() {
+      try { return window.localStorage.getItem("modul_coding_ui_theme") === "dark" ? "dark" : "light"; }
+      catch (_) { return "light"; }
     }
 
     function formatTime(ts) {
@@ -1280,7 +1287,7 @@
       if (e.target === $("detailModal")) $("detailModal").classList.remove("open");
     });
 
-    applyTheme("light");
+    applyTheme(readSavedTheme());
   </script>
 </body>
 </html>

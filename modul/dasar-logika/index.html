@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modul Dasar Coding — Algoritma &amp; Logika Pemrograman</title>
+  <title>Modul 01: Algoritma &amp; Logika Dasar — Modul Coding</title>
   <meta name="description" content="Modul pembelajaran mandiri dasar coding berbasis algoritma dan logika pemrograman netral bahasa, lengkap dengan editor pseudocode interaktif dan visualisasi eksekusi." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Modul 01: Algoritma &amp; Logika Dasar — Modul Coding" />
+  <meta property="og:description" content="Belajar algoritma & logika pemrograman dari nol langsung di browser dengan Lab Pseudocode Bahasa Indonesia, Memori Variabel, dan Jejak Logika." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3E%7B %7D%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f6f5f1;
@@ -113,7 +117,7 @@
     }
 
     .sidebar-header {
-      padding: 20px 20px 16px;
+      padding: 22px 20px 16px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -3138,6 +3142,12 @@ console.log(total / daftar.length);`
       document.documentElement.setAttribute("data-theme", theme);
       el.btnTheme.textContent = theme === "dark" ? "Terang" : "Gelap";
       appState.theme = theme;
+      try { window.localStorage.setItem("modul_coding_ui_theme", theme); } catch (_) {}
+    }
+
+    function readSavedTheme() {
+      try { return window.localStorage.getItem("modul_coding_ui_theme") === "dark" ? "dark" : "light"; }
+      catch (_) { return "light"; }
     }
 
     function updateProgressUI() {
@@ -3158,8 +3168,8 @@ console.log(total / daftar.length);`
         btn.innerHTML = `
           <span class="nav-num">${isDone ? "✓" : ch.num}</span>
           <span class="nav-text">
-            <div class="nav-title">${ch.shortTitle}</div>
-            <div class="nav-desc">${ch.shortDesc}</div>
+            <div class="nav-title">${escapeHtml(ch.shortTitle)}</div>
+            <div class="nav-desc">${escapeHtml(ch.shortDesc)}</div>
           </span>
         `;
         btn.addEventListener("click", () => {
@@ -3351,6 +3361,8 @@ console.log(total / daftar.length);`
         renderStepState();
       } else {
         stopAnimation();
+        execStepIdx = 0;
+        renderStepState();
       }
     }
 
@@ -3789,7 +3801,7 @@ console.log(total / daftar.length);`
       );
     });
 
-    applyTheme("light");
+    applyTheme(readSavedTheme());
     const initialFromHash = resolveChapterFromHash();
     loadChapter(initialFromHash !== null ? initialFromHash : 0, { syncCloud: false });
   </script>

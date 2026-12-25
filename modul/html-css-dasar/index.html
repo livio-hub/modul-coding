@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Modul 02: HTML &amp; CSS Dasar — Modul Coding</title>
   <meta name="description" content="Modul pembelajaran interaktif HTML & CSS Dasar: struktur semantik, Box Model, Flexbox, CSS Grid, dan desain responsif dengan live preview Desktop & HP." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Modul 02: HTML &amp; CSS Dasar — Modul Coding" />
+  <meta property="og:description" content="Belajar menyusun halaman web semantik dan tata letak responsif dengan Live Studio HTML & CSS (mode Desktop & HP)." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3E%7B %7D%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f6f5f1;
@@ -101,7 +105,7 @@
     }
 
     .sidebar-header {
-      padding: 18px 20px 16px;
+      padding: 22px 20px 16px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -650,7 +654,7 @@
     }
 
     .preview-frame.mobile {
-      width: 375px;
+      width: 340px;
       max-width: 100%;
       box-shadow: var(--shadow-md);
     }
@@ -919,7 +923,7 @@
                 <span><strong>Pratinjau Hasil</strong></span>
                 <div class="viewport-btns">
                   <button type="button" class="vp-btn active" data-vp="desktop">Desktop</button>
-                  <button type="button" class="vp-btn" data-vp="mobile">HP (375px)</button>
+                  <button type="button" class="vp-btn" data-vp="mobile">HP (340px)</button>
                 </div>
               </div>
               <div class="preview-stage">
@@ -1581,7 +1585,7 @@ body { font-family: system-ui, sans-serif; padding: 20px; background: #f6f5f1; c
               </div>
             </div>
             <div class="callout">
-              <strong>Eksperimen:</strong> Coba klik tombol <strong>HP (375px)</strong> dan <strong>Desktop</strong> di kanan atas pratinjau untuk melihat kartu CSS Grid beradaptasi otomatis!
+              <strong>Eksperimen:</strong> Coba klik tombol <strong>HP (340px)</strong> dan <strong>Desktop</strong> di kanan atas pratinjau untuk melihat kartu CSS Grid beradaptasi otomatis!
             </div>
           </div>
         `,
@@ -1639,7 +1643,7 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
 .item p { margin: 0; font-size: 13.5px; color: #5a6270; }`
           }
         ],
-        challenge: "Tambahkan kartu ke-4 berjudul <strong>Python Dasar</strong> di dalam <code>&lt;section class=\"grid-kartu\"&gt;</code> pada tab <strong>index.html</strong>, lalu uji tampilan Desktop vs HP (375px)!",
+        challenge: "Tambahkan kartu ke-4 berjudul <strong>Python Dasar</strong> di dalam <code>&lt;section class=\"grid-kartu\"&gt;</code> pada tab <strong>index.html</strong>, lalu uji tampilan Desktop vs HP (340px)!",
         hint: "Salin salah satu blok <code>&lt;article class=\"item\"&gt;...&lt;/article&gt;</code> di tab <strong>index.html</strong> dan ganti judul &amp; deskripsinya.",
         solutionHtml: `<header class="navbar">
   <strong class="logo">Katalog Kursus</strong>
@@ -1697,10 +1701,10 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
           <div class="card">
             <h2>1. Rahasia Desain Responsif dengan @media</h2>
             <p>
-              Lebih dari separuh pengunjung web membuka situs lewat ponsel. Dengan aturan <code class="inline">@media (max-width: 480px) { ... }</code>, kamu bisa mengubah tata letak 2 kolom menjadi 1 kolom vertikal saat layar menyempit.
+              Lebih dari separuh pengunjung web membuka situs lewat ponsel. Dengan aturan <code class="inline">@media (max-width: 400px) { ... }</code>, kamu bisa mengubah tata letak 2 kolom menjadi 1 kolom vertikal saat layar menyempit.
             </p>
             <div class="callout">
-              <strong>Uji Proyekmu:</strong> Ganti tampilan pratinjau antara <strong>Desktop</strong> dan <strong>HP (375px)</strong> untuk menyaksikan media query bekerja secara langsung! Lalu klik <strong>Simpan Kode</strong> agar portofoliomu tercatat di Riwayat Belajar.
+              <strong>Uji Proyekmu:</strong> Ganti tampilan pratinjau antara <strong>Desktop</strong> dan <strong>HP (340px)</strong> untuk menyaksikan media query bekerja secara langsung! Lalu klik <strong>Simpan Kode</strong> agar portofoliomu tercatat di Riwayat Belajar.
             </div>
           </div>
         `,
@@ -1783,7 +1787,7 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
 .proyek p { margin: 0; font-size: 13.5px; color: #5a6270; }
 
 /* Aturan khusus layar HP */
-@media (max-width: 480px) {
+@media (max-width: 400px) {
   .hero { flex-direction: column; text-align: center; }
   .proyek-grid { grid-template-columns: 1fr; }
 }`
@@ -1818,7 +1822,7 @@ h1 { margin: 0 0 16px; font-size: 20px; text-align: center; }
 .paket p { margin: 0; font-size: 13.5px; color: #5a6270; }
 .btn { margin-top: auto; padding: 9px; border-radius: 8px; border: 1px solid #cbc6ba; background: white; font-weight: 600; cursor: pointer; }
 .btn.utama { background: #0f766e; border-color: #0f766e; color: white; }
-@media (max-width: 480px) {
+@media (max-width: 400px) {
   .paket-grid { grid-template-columns: 1fr; }
 }`
           }
@@ -1861,15 +1865,15 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
 .badge { display: inline-block; font-size: 11px; font-weight: 700; color: #0f766e; background: #e6f4f1; padding: 2px 8px; border-radius: 999px; }
 .proyek h3 { margin: 8px 0 4px; font-size: 16px; }
 .proyek p { margin: 0; font-size: 13.5px; color: #5a6270; }
-@media (max-width: 480px) {
+@media (max-width: 400px) {
   .hero { flex-direction: column; text-align: center; }
   .proyek-grid { grid-template-columns: 1fr; }
 }`,
         quiz: [
           {
-            q: "Apa fungsi aturan CSS @media (max-width: 480px) { ... }?",
+            q: "Apa fungsi aturan CSS @media (max-width: 400px) { ... }?",
             options: [
-              "Menerapkan gaya CSS di dalamnya khusus saat lebar layar 480px atau lebih kecil (ponsel)",
+              "Menerapkan gaya CSS di dalamnya khusus saat lebar layar 400px atau lebih kecil (ponsel)",
               "Memperbesar ukuran gambar otomatis di semua layar",
               "Menyembunyikan halaman web dari browser desktop"
             ],
@@ -2005,6 +2009,12 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
       appState.theme = theme === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", appState.theme);
       el.btnTheme.textContent = appState.theme === "dark" ? "Terang" : "Gelap";
+      try { window.localStorage.setItem("modul_coding_ui_theme", appState.theme); } catch (_) {}
+    }
+
+    function readSavedTheme() {
+      try { return window.localStorage.getItem("modul_coding_ui_theme") === "dark" ? "dark" : "light"; }
+      catch (_) { return "light"; }
     }
 
     function updateProgressUI() {
@@ -2025,8 +2035,8 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
         btn.innerHTML = `
           <span class="nav-num">${isDone ? "✓" : ch.num}</span>
           <span class="nav-text">
-            <div class="nav-title">${ch.shortTitle}</div>
-            <div class="nav-desc">${ch.shortDesc}</div>
+            <div class="nav-title">${escapeHtml(ch.shortTitle)}</div>
+            <div class="nav-desc">${escapeHtml(ch.shortDesc)}</div>
           </span>
         `;
         btn.addEventListener("click", () => { loadChapter(idx); closeMobileDrawer(); });
@@ -2420,7 +2430,7 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f1; color
       );
     });
 
-    applyTheme("light");
+    applyTheme(readSavedTheme());
     const initialFromHash = resolveChapterFromHash();
     loadChapter(initialFromHash !== null ? initialFromHash : 0, { syncCloud: false });
   </script>
