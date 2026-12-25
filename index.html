@@ -7,7 +7,7 @@
   <meta name="description" content="Jalur belajar coding bertahap untuk pemula mandiri: mulai dari algoritma & logika dasar hingga membangun proyek nyata langsung di browser." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Modul Coding — Belajar Pemrograman dari Nol di Browser" />
-  <meta property="og:description" content="Jalur belajar coding interaktif dari nol: Algoritma & Logika Dasar, HTML & CSS Dasar, dan JavaScript Praktis untuk Web langsung di browser." />
+  <meta property="og:description" content="Jalur belajar coding interaktif dari nol: Algoritma & Logika Dasar, HTML & CSS Dasar, JavaScript Praktis, dan Python & Otomatisasi Dasar langsung di browser." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3E%7B %7D%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -1078,12 +1078,19 @@
         id: "python-otomasi",
         stepNum: "04",
         title: "Python & Otomatisasi Dasar",
-        description: "Mengolah data, teks, dan daftar menggunakan Python dengan sintaks yang bersih dan dekat dengan pseudocode di Modul 01.",
-        href: null,
-        status: "planned",
-        estimate: "Rencana",
-        tags: ["Segera Hadir", "Python", "Olah Data"],
-        chapters: []
+        description: "Mengolah data, teks, daftar, dan file CSV/teks otomatis menggunakan Python 3 lengkap dengan Lab Python bawaan, Inspektor Variabel, dan File Output siap unduh.",
+        href: "modul/python-otomasi/index.html",
+        status: "ready",
+        estimate: "~90 menit",
+        tags: ["Python 3", "Olah Data", "Otomatisasi File"],
+        chapters: [
+          { id: "bab1", num: 1, title: "Sintaks Dasar Python & f-String", desc: "Variabel, aturan indentasi, tipe data, f-string & print()" },
+          { id: "bab2", num: 2, title: "Percabangan & Perulangan Python", desc: "if/elif/else, and/or/not, for range() & while" },
+          { id: "bab3", num: 3, title: "List, Dictionary & Fungsi (def)", desc: "Koleksi list/dict, list comprehension, dan fungsi def" },
+          { id: "bab4", num: 4, title: "Pengolahan Teks & Pembersihan Data", desc: ".strip(), .lower(), .title(), .split(), .join() & data kotor" },
+          { id: "bab5", num: 5, title: "Otomatisasi File Teks & CSV (open)", desc: "Membaca CSV & menulis laporan otomatis dengan with open()" },
+          { id: "bab6", num: 6, title: "Proyek Mini Otomatisasi Nyata", desc: "Generator Laporan Nilai Kelas & Rekap Anggaran Otomatis" }
+        ]
       }
     ];
 

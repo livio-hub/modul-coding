@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 04: Python &amp; Otomatisasi Dasar — Modul Coding</title>
+  <meta name="description" content="Modul interaktif Python & Otomatisasi Dasar: variabel, f-string, percabangan, perulangan, list, dictionary, pengolahan teks, baca/tulis CSV, dan proyek otomatisasi langsung di browser." />
+  <meta property="og:title" content="Modul 04: Python & Otomatisasi Dasar — Modul Coding" />
+  <meta property="og:description" content="Pelajari sintaks Python, pembersihan data teks, dan otomatisasi file CSV lengkap dengan Lab Python, inspektor variabel, dan file virtual langsung di browser." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3E%7B %7D%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-subtle: #f0f3f6;
+      --surface-code: #171b21;
+      --surface-code-gutter: #1e242c;
+      --text: #1c2430;
+      --text-muted: #526071;
+      --text-code: #e6edf3;
+      --text-code-muted: #7d8590;
+      --border: #dfe5ec;
+      --border-strong: #c8d2de;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #e6f4f1;
+      --accent-ink: #ffffff;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141a;
+      --surface: #161c24;
+      --surface-subtle: #1e2630;
+      --surface-code: #0d1117;
+      --surface-code-gutter: #141a22;
+      --text: #e6edf3;
+      --text-muted: #9aa7b8;
+      --text-code: #e6edf3;
+      --text-code-muted: #7d8590;
+      --border: #2a3441;
+      --border-strong: #394657;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-ink: #072623;
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --info: #60a5fa;
+      --info-soft: rgba(96, 165, 250, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, input, textarea { font-family: inherit; color: inherit; }
+
+    /* Layout Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 286px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 700; font-size: 15.5px; line-height: 1.25; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .progress-box {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .account-box {
+      margin-top: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+    }
+
+    .account-row { display: flex; align-items: center; gap: 8px; }
+
+    .account-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .account-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .account-info { min-width: 0; flex: 1; }
+    .account-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-sub { font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .nav-list { padding: 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-item:hover { background: var(--surface-subtle); }
+    .nav-item.active { background: var(--accent-soft); }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .nav-item.active .nav-num { background: var(--accent); color: var(--accent-ink); }
+    .nav-item.done .nav-num { background: var(--success-soft); color: var(--success); }
+
+    .nav-text { min-width: 0; flex: 1; }
+    .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--text); }
+    .nav-item.active .nav-title { color: var(--accent); }
+    .nav-desc { font-size: 12px; color: var(--text-muted); line-height: 1.35; margin-top: 2px; }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Mobile Topbar */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 28;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    /* Main Content */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .content-wrap {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    .auth-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--warn);
+      background: var(--warn-soft);
+      color: var(--text);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .auth-banner.show { display: flex; }
+
+    .chapter-header { margin-bottom: 22px; }
+
+    .chapter-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .chapter-header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .chapter-lead {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15.5px;
+      max-width: 72ch;
+    }
+
+    /* Reading Cards */
+    .section-grid { display: grid; gap: 18px; margin-bottom: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .card h3 { margin: 16px 0 8px; font-size: 15px; color: var(--text); }
+    .card p { margin: 0 0 10px; }
+    .card p:last-child { margin-bottom: 0; }
+    .card ul, .card ol { margin: 6px 0 12px; padding-left: 20px; }
+    .card li { margin-bottom: 5px; }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 12px 15px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 12px 0;
+      font-size: 14.5px;
+    }
+
+    .callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+    .callout strong { display: block; margin-bottom: 2px; font-size: 13.5px; }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .concept-item {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .concept-item .label {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .concept-item p { margin: 0; font-size: 13.5px; color: var(--text-muted); }
+
+    .mini-code {
+      background: var(--surface-code);
+      color: var(--text-code);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 10px 0 0;
+      white-space: pre;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+
+    /* Python Automation Studio */
+    .studio {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .studio-header {
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .studio-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .studio-title { font-weight: 700; font-size: 14px; }
+
+    .preset-select {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    .studio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      min-height: 410px;
+    }
+
+    .editor-pane {
+      background: var(--surface-code);
+      color: var(--text-code);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .code-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-code-gutter);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 10px;
+      overflow-x: auto;
+      gap: 8px;
+    }
+
+    .code-tab-group { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .code-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-code-muted);
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .code-tab.active {
+      color: #2dd4bf;
+      border-bottom-color: #2dd4bf;
+    }
+
+    .editor-area {
+      display: flex;
+      flex: 1;
+      min-height: 320px;
+      max-height: 440px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .editor-gutter {
+      background: var(--surface-code-gutter);
+      color: var(--text-code-muted);
+      padding: 14px 10px;
+      text-align: right;
+      user-select: none;
+      min-width: 40px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .gutter-line {
+      height: 21.5px;
+      line-height: 21.5px;
+      font-size: 11.5px;
+      padding-right: 4px;
+    }
+
+    .code-textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 320px;
+      background: transparent;
+      color: var(--text-code);
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 21.5px;
+      white-space: pre;
+      overflow-x: auto;
+      overflow-y: hidden;
+      tab-size: 4;
+    }
+
+    .editor-footer {
+      padding: 8px 14px;
+      background: var(--surface-code-gutter);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-code-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Right Output Pane: Terminal / Variables / Output Files */
+    .output-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .output-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 2px 10px;
+      gap: 4px 8px;
+    }
+
+    .output-tab-group { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+
+    .output-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .output-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .output-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 360px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+    .output-panel.active { display: flex; }
+
+    .terminal-head {
+      padding: 6px 12px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .terminal-body {
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .terminal-error {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      white-space: pre-wrap;
+    }
+
+    .terminal-empty {
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    /* Variable Inspector */
+    .var-list {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 9px;
+      align-content: start;
+    }
+
+    .var-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .var-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .var-name { font-family: var(--font-mono); font-weight: 700; font-size: 12.5px; color: var(--accent); }
+    .var-type {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .var-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-word;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+
+    /* Output Files Panel */
+    .file-out-list { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+    .file-out-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-subtle);
+    }
+
+    .file-out-head {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .file-out-name {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .file-out-content {
+      margin: 0;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    /* Challenge Strip */
+    .challenge-bar {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .challenge-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--warn);
+    }
+
+    .challenge-text { margin: 0; font-size: 14px; }
+
+    .hint-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .hint-box.open { display: block; }
+
+    /* Quiz Card */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      margin-bottom: 24px;
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-header h2 { margin: 0; font-size: 17px; }
+    .quiz-q { margin-bottom: 16px; }
+    .quiz-q:last-child { margin-bottom: 0; }
+    .quiz-q-title { font-weight: 600; margin-bottom: 8px; font-size: 14.5px; }
+    .quiz-options { display: grid; gap: 7px; }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      font-size: 14px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--text); }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-soft); color: var(--success); }
+    .quiz-feedback.err { background: var(--danger-soft); color: var(--danger); }
+
+    /* Chapter Footer Navigation */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chapter-nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Modal (Cheatsheet) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 20, 0.55);
+      z-index: 50;
+      padding: 20px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 780px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      padding: 22px 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-subtle); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    td code { font-family: var(--font-mono); font-size: 12.5px; }
+
+    @media (max-width: 960px) {
+      .studio-grid { grid-template-columns: 1fr; }
+      .editor-pane { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .content-wrap { padding: 20px 16px 48px; }
+    }
+
+    @media (max-width: 560px) {
+      .code-shortcut-hint { display: none; }
+      .code-tab, .output-tab { padding: 8px 8px; font-size: 12px; }
+      .output-tabs { padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Daftar Bab Modul 04">
+      <div class="sidebar-header">
+        <a href="../../index.html" style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-muted); text-decoration:none; margin-bottom:10px;">← Kembali ke Semua Modul</a>
+        <div class="brand">
+          <div class="brand-mark">PY</div>
+          <div>
+            <div class="brand-title">Python &amp; Otomatisasi</div>
+            <div class="brand-sub">Modul 04 · Olah Data &amp; File</div>
+          </div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span>Progres Modul 04</span>
+            <span id="progressLabel">0 / 6 Bab</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="account-box" id="accountBox">
+          <div id="accountSignedOut">
+            <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">
+              Masuk dengan akun Google agar progres &amp; riwayat belajar tersimpan permanen.
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSignInSidebar" style="width:100%;">Masuk dengan Google</button>
+          </div>
+          <div id="accountSignedIn" style="display:none;">
+            <div class="account-row">
+              <div class="account-avatar" id="sidebarAvatar">U</div>
+              <div class="account-info">
+                <div class="account-name" id="sidebarUserName">Pengguna</div>
+                <div class="account-sub" id="sidebarUserEmail">Tersinkronisasi</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnSignOutSidebar" style="padding:4px 8px; font-size:11.5px;">Keluar</button>
+            </div>
+            <a href="../../admin/index.html" id="sidebarAdminLink" class="btn btn-sm" style="display:none; width:100%; margin-top:8px;">Buka Menu Admin</a>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-sm" id="btnCheatsheet" style="flex:1;">Kamus Python</button>
+        <button type="button" class="btn btn-sm" id="btnTheme" title="Ganti tema terang/gelap">Gelap</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <header class="mobile-topbar">
+        <button type="button" class="btn btn-sm" id="btnMenu">Menu Bab</button>
+        <strong style="font-size:14px;" id="mobileTitle">Python &amp; Otomatisasi</strong>
+        <button type="button" class="btn btn-sm" id="btnCheatsheetMobile">Kamus</button>
+      </header>
+
+      <div class="content-wrap">
+        <div class="auth-banner" id="authBanner" role="alert">
+          <span id="authBannerText"></span>
+          <a class="btn btn-primary btn-sm" id="authOpenBrowserLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Buka di Browser untuk Masuk</a>
+        </div>
+
+        <header class="chapter-header">
+          <div class="chapter-kicker" id="chapterKicker">Modul 04 · Bab 1 dari 6</div>
+          <h1 id="chapterTitle">Memuat...</h1>
+          <p class="chapter-lead" id="chapterLead"></p>
+        </header>
+
+        <!-- Reading Material -->
+        <section class="section-grid" id="chapterMaterial"></section>
+
+        <!-- Lab Python & Otomatisasi -->
+        <section class="studio" aria-label="Lab Python dan Otomatisasi">
+          <div class="studio-header">
+            <div class="studio-title-group">
+              <span class="studio-title">Lab Python &amp; Otomatisasi</span>
+              <select class="preset-select" id="presetSelect" aria-label="Pilih contoh latihan"></select>
+            </div>
+            <div class="studio-controls">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRun">▶ Jalankan</button>
+              <button type="button" class="btn btn-sm" id="btnSaveCode" title="Simpan kode Python ke riwayat akun">Simpan Kode</button>
+              <button type="button" class="btn btn-sm" id="btnResetCode" title="Kembalikan kode contoh awal">Reset</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div class="editor-pane">
+              <div class="code-tabs">
+                <div class="code-tab-group" id="codeTabGroup" role="tablist"></div>
+                <span class="code-shortcut-hint" style="font-size:11.5px; color:var(--text-code-muted);">Ctrl+Enter jalankan</span>
+              </div>
+              <div class="editor-area" id="editorArea">
+                <div class="editor-gutter" id="editorGutter" aria-hidden="true"></div>
+                <textarea
+                  id="codeEditor"
+                  class="code-textarea"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  aria-label="Editor kode Python atau file data virtual"
+                ></textarea>
+              </div>
+              <div class="editor-footer">
+                <span id="editorHint">Gunakan indentasi 4 spasi · klik <strong>▶ Jalankan</strong></span>
+                <span id="lineCountLabel">0 baris</span>
+              </div>
+            </div>
+
+            <div class="output-pane">
+              <div class="output-tabs" role="tablist">
+                <div class="output-tab-group">
+                  <button type="button" class="output-tab active" data-out="terminal" role="tab">Terminal</button>
+                  <button type="button" class="output-tab" data-out="vars" role="tab">Variabel <span class="tab-badge" id="varBadge">0</span></button>
+                  <button type="button" class="output-tab" data-out="files" role="tab">File Output <span class="tab-badge" id="fileBadge">0</span></button>
+                </div>
+                <button type="button" class="btn btn-sm" id="btnClearOutput" style="padding:3px 8px; font-size:11.5px;">Bersihkan</button>
+              </div>
+
+              <!-- Terminal Panel -->
+              <div class="output-panel active" id="panelTerminal">
+                <div class="terminal-head">
+                  <span>Output Terminal (print)</span>
+                  <span id="runMeta">Siap</span>
+                </div>
+                <div class="terminal-body" id="terminalBody">
+                  <div class="terminal-empty">Klik <strong>▶ Jalankan</strong> untuk mengeksekusi kode Python.</div>
+                </div>
+              </div>
+
+              <!-- Variables Panel -->
+              <div class="output-panel" id="panelVars">
+                <div class="terminal-head">
+                  <span>Inspektor Memori Variabel</span>
+                  <span id="varMeta">0 variabel</span>
+                </div>
+                <div class="var-list" id="varList">
+                  <div class="terminal-empty" style="grid-column:1/-1;">Belum ada variabel yang terbentuk.</div>
+                </div>
+              </div>
+
+              <!-- Output Files Panel -->
+              <div class="output-panel" id="panelFiles">
+                <div class="terminal-head">
+                  <span>File Hasil Otomatisasi</span>
+                  <span id="fileMeta">0 file ditulis</span>
+                </div>
+                <div class="file-out-list" id="fileOutList">
+                  <div class="terminal-empty">Belum ada file yang dibuat. Gunakan <code class="inline">with open("hasil.txt", "w") as f:</code> untuk menulis file.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Challenge Strip -->
+          <div class="challenge-bar">
+            <div class="challenge-top">
+              <span class="challenge-label">Tantangan Praktik</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnToggleHint">Lihat Petunjuk</button>
+                <button type="button" class="btn btn-sm" id="btnLoadSolution">Isi Contoh Jawaban</button>
+              </div>
+            </div>
+            <p class="challenge-text" id="challengeText"></p>
+            <div class="hint-box" id="hintBox"></div>
+          </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section class="quiz-card" aria-label="Cek Pemahaman">
+          <div class="quiz-header">
+            <h2>Cek Pemahaman Bab Ini</h2>
+            <span id="quizScoreBadge" style="font-size:12.5px; color:var(--text-muted); font-weight:600;"></span>
+          </div>
+          <div id="quizContainer"></div>
+        </section>
+
+        <!-- Chapter Footer Nav -->
+        <nav class="chapter-nav" aria-label="Navigasi antar bab">
+          <button type="button" class="btn" id="btnPrevChapter">← Bab Sebelumnya</button>
+          <div class="chapter-nav-group">
+            <button type="button" class="btn" id="btnToggleComplete">Tandai Bab Selesai</button>
+            <button type="button" class="btn btn-primary" id="btnNextChapter">Lanjut ke Bab Berikutnya →</button>
+          </div>
+        </nav>
+      </div>
+    </main>
+  </div>
+
+  <!-- Cheatsheet Modal -->
+  <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="cheatsheetTitle">Kamus Ringkas Python &amp; Otomatisasi</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseModal">Tutup</button>
+      </div>
+      <p style="margin-top:0; font-size:14px; color:var(--text-muted);">
+        Rangkuman cepat sintaks Python 3 yang paling sering dipakai saat mengolah data teks, angka, daftar, dan file.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Topik</th>
+              <th>Sintaks Python</th>
+              <th>Fungsi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Variabel &amp; f-String</td>
+              <td><code>nama = "Rani"</code><br><code>print(f"Halo, {nama}!")</code></td>
+              <td>Menyimpan nilai tanpa kata kunci khusus &amp; menyisipkan variabel ke teks.</td>
+            </tr>
+            <tr>
+              <td>Format Angka</td>
+              <td><code>f"Rp{harga:,.0f}"</code><br><code>f"{rata:.1f}"</code></td>
+              <td>Pemisah ribuan otomatis dan pembulatan desimal rapi.</td>
+            </tr>
+            <tr>
+              <td>Percabangan</td>
+              <td><code>if x >= 80: ... elif x >= 60: ... else: ...</code></td>
+              <td>Mengambil keputusan berbasis blok indentasi 4 spasi.</td>
+            </tr>
+            <tr>
+              <td>Perulangan</td>
+              <td><code>for i in range(1, 6):</code><br><code>for item in daftar:</code></td>
+              <td>Mengulang sejumlah langkah atau menelusuri tiap elemen data.</td>
+            </tr>
+            <tr>
+              <td>List &amp; Comprehension</td>
+              <td><code>lulus = [n for n in nilai if n >= 75]</code></td>
+              <td>Menyaring atau mengubah daftar data dalam satu baris ringkas.</td>
+            </tr>
+            <tr>
+              <td>Dictionary</td>
+              <td><code>d.get("kunci", 0)</code><br><code>for k, v in d.items():</code></td>
+              <td>Menyimpan pasangan kunci-nilai seperti total per kategori.</td>
+            </tr>
+            <tr>
+              <td>Fungsi</td>
+              <td><code>def hitung(a, diskon=0.1): return a * (1 - diskon)</code></td>
+              <td>Membungkus logika berulang agar bersih dan bisa dipakai lagi.</td>
+            </tr>
+            <tr>
+              <td>Olah String</td>
+              <td><code>.strip()</code>, <code>.lower()</code>, <code>.title()</code>, <code>.split(",")</code></td>
+              <td>Membersihkan spasi berlebih, menyeragamkan huruf, dan memecah kolom CSV.</td>
+            </tr>
+            <tr>
+              <td>Baca / Tulis File</td>
+              <td><code>with open("data.csv", "r") as f:</code><br><code>with open("out.txt", "w") as f: f.write(...)</code></td>
+              <td>Membaca file data mentah dan menulis laporan hasil secara otomatis.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { runPython } from "./py-engine.js";
+    import {
+      subscribeAuth,
+      signInWithGoogle,
+      signOutUser,
+      isAdminUser,
+      subscribeModuleProgress,
+      saveModuleProgress,
+      recordLearningHistory,
+      getStandaloneUrl
+    } from "../../assets/firebase-client.js";
+
+    const MODULE_ID = "python-otomasi";
+
+    /* =====================================================================
+       CURRICULUM DATA — 6 BAB PYTHON & OTOMATISASI DASAR
+       ===================================================================== */
+    const CHAPTERS = [
+      {
+        id: "bab1",
+        num: 1,
+        shortTitle: "Sintaks Dasar Python & f-String",
+        navDesc: "Variabel, aturan indentasi, tipe data, f-string & print()",
+        title: "Sintaks Dasar Python & f-String",
+        lead: "Python terkenal karena sintaksnya yang bersih dan sangat dekat dengan bahasa manusia—mirip pseudocode yang kamu pelajari di Modul 01.",
+        materialHtml: `
+          <article class="card">
+            <h2>Dari Pseudocode ke Python Nyata</h2>
+            <p>
+              Kalau di JavaScript kita perlu menulis <code class="inline">const</code>, <code class="inline">let</code>, dan kurung kurawal <code class="inline">{ }</code>,
+              di Python kamu cukup langsung menulis nama variabel dan nilainya. Tidak perlu titik koma (<code class="inline">;</code>) di akhir baris!
+            </p>
+            <div class="concept-grid">
+              <div class="concept-item">
+                <div class="label">Variabel &amp; Tipe Data</div>
+                <p>Teks (<code class="inline">str</code>), bilangan bulat (<code class="inline">int</code>), desimal (<code class="inline">float</code>), dan logika (<code class="inline">True</code>/<code class="inline">False</code>).</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">f-String (Formatted String)</div>
+                <p>Tambahkan huruf <code class="inline">f</code> sebelum tanda kutip untuk menyisipkan nilai atau format angka: <code class="inline">f"Total: Rp{total:,.0f}"</code>.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">Aturan Indentasi</div>
+                <p>Python memakai <strong>4 spasi menjorok ke kanan</strong> untuk menandai blok kode (di dalam <code class="inline">if</code>, <code class="inline">for</code>, dan <code class="inline">def</code>).</p>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Perhatikan pembagian di Python</strong>
+              Operator <code class="inline">/</code> selalu menghasilkan angka desimal (<code class="inline">7 / 2 == 3.5</code>), sedangkan <code class="inline">//</code> menghasilkan pembagian bulat (<code class="inline">7 // 2 == 3</code>) dan <code class="inline">%</code> menghasilkan sisa bagi (<code class="inline">7 % 2 == 1</code>).
+            </div>
+          </article>
+        `,
+        presets: [
+          {
+            name: "Profil & Kalkulator Cepat",
+            code: `# Variabel di Python tidak butuh const/let
+nama = "Rani"
+jam_belajar = 4
+hari_aktif = 5
+target_jam = 25
+
+total_jam = jam_belajar * hari_aktif
+persen = (total_jam / target_jam) * 100
+sudah_target = total_jam >= target_jam
+
+print(f"Halo, {nama}!")
+print(f"Total belajar minggu ini: {total_jam} jam")
+print(f"Pencapaian target: {persen:.1f}%")
+print(f"Target tercapai? {sudah_target}")`,
+            files: {}
+          },
+          {
+            name: "Konversi Suhu Celcius ke Fahrenheit",
+            code: `kota = "Bandung"
+celcius = 23.5
+
+fahrenheit = (celcius * 9 / 5) + 32
+kelvin = celcius + 273.15
+
+print(f"Laporan Cuaca {kota}")
+print("-" * 28)
+print(f"Celcius    : {celcius:.1f} C")
+print(f"Fahrenheit : {fahrenheit:.1f} F")
+print(f"Kelvin     : {kelvin:.2f} K")`,
+            files: {}
+          }
+        ],
+        challenge: "Buat variabel harga_satuan = 45000, jumlah = 3, dan ongkir = 12000. Hitung total_bayar lalu tampilkan dengan format rupiah seperti 'Total bayar: Rp147,000' menggunakan f-string.",
+        hint: "Hitung total_bayar = (harga_satuan * jumlah) + ongkir, lalu cetak dengan print(f\"Total bayar: Rp{total_bayar:,.0f}\").",
+        solutionCode: `harga_satuan = 45000
+jumlah = 3
+ongkir = 12000
+
+subtotal = harga_satuan * jumlah
+total_bayar = subtotal + ongkir
+
+print(f"Subtotal   : Rp{subtotal:,.0f}")
+print(f"Ongkir     : Rp{ongkir:,.0f}")
+print(f"Total bayar: Rp{total_bayar:,.0f}")`,
+        solutionFiles: {},
+        quiz: [
+          {
+            q: "Apa hasil dari ekspresi Python 10 // 3?",
+            options: ["3.3333", "3", "1", "Error"],
+            answer: 1,
+            explanation: "Operator // adalah pembagian bulat (floor division), jadi 10 // 3 menghasilkan 3."
+          },
+          {
+            q: "Mengapa huruf f ditulis sebelum kutip pada f\"Halo, {nama}\"?",
+            options: [
+              "Menandakan bahwa string itu berupa file",
+              "Mengaktifkan f-string agar ekspresi dalam { } dievaluasi menjadi teks",
+              "Membuat teks otomatis menjadi huruf kapital",
+              "Menghapus spasi di awal teks"
+            ],
+            answer: 1,
+            explanation: "f-string (formatted string literal) adalah cara paling rapi di Python untuk menyisipkan variabel dan format angka ke dalam teks."
+          }
+        ]
+      },
+      {
+        id: "bab2",
+        num: 2,
+        shortTitle: "Percabangan & Perulangan Python",
+        navDesc: "if/elif/else, and/or/not, for range() & while",
+        title: "Percabangan & Perulangan Python",
+        lead: "Kendalikan alur program dengan if/elif/else yang mudah dibaca, lalu otomatisasi pekerjaan berulang dengan for dan while.",
+        materialHtml: `
+          <article class="card">
+            <h2>Keputusan &amp; Pengulangan Gaya Python</h2>
+            <p>
+              Python menulis operator logika persis seperti bahasa Inggris sehari-hari: <code class="inline">and</code>, <code class="inline">or</code>, dan <code class="inline">not</code>.
+              Kamu bahkan bisa menulis rentang perbandingan berantai seperti <code class="inline">80 &lt;= nilai &lt;= 100</code>.
+            </p>
+            <div class="concept-grid">
+              <div class="concept-item">
+                <div class="label">if / elif / else</div>
+                <p>Akhiri setiap kondisi dengan tanda titik dua (<code class="inline">:</code>) lalu beri indentasi 4 spasi pada baris di dalamnya.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">for i in range(a, b)</div>
+                <p>Mengulang dari <code class="inline">a</code> sampai <code class="inline">b - 1</code>. Misalnya <code class="inline">range(1, 6)</code> menghasilkan 1, 2, 3, 4, 5.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">while &amp; break</div>
+                <p>Cocok ketika jumlah ulangan belum pasti, misalnya menabung sampai mencapai nominal target tertentu.</p>
+              </div>
+            </div>
+          </article>
+        `,
+        presets: [
+          {
+            name: "Cek Kategori Nilai & Beasiswa",
+            code: `nama = "Bima"
+nilai = 88
+kehadiran = 92
+
+if nilai >= 85 and kehadiran >= 90:
+    status = "Lulus Cumlaude + Kandidat Beasiswa"
+elif nilai >= 75:
+    status = "Lulus Baik"
+elif nilai >= 60:
+    status = "Lulus Bersyarat"
+else:
+    status = "Perlu Remedial"
+
+print(f"Peserta : {nama}")
+print(f"Nilai   : {nilai} | Hadir: {kehadiran}%")
+print(f"Status  : {status}")`,
+            files: {}
+          },
+          {
+            name: "Simulasi Tabungan Target Bulanan",
+            code: `target = 1500000
+setoran_bulanan = 350000
+saldo = 0
+bulan = 0
+
+while saldo < target:
+    bulan += 1
+    saldo += setoran_bulanan
+    print(f"Bulan {bulan}: saldo Rp{saldo:,.0f}")
+
+print(f"Target Rp{target:,.0f} tercapai dalam {bulan} bulan!")`,
+            files: {}
+          }
+        ],
+        challenge: "Gunakan perulangan for dengan range(1, 16) untuk mencetak angka 1 sampai 15. Jika angka habis dibagi 3 cetak 'Kelipatan 3', selain itu cetak angkanya saja.",
+        hint: "Gunakan for angka in range(1, 16): lalu cek kondisi if angka % 3 == 0: print('Kelipatan 3') else: print(angka).",
+        solutionCode: `for angka in range(1, 16):
+    if angka % 3 == 0:
+        print(f"{angka} -> Kelipatan 3")
+    else:
+        print(angka)`,
+        solutionFiles: {},
+        quiz: [
+          {
+            q: "Angka apa saja yang dihasilkan oleh range(2, 10, 2)?",
+            options: ["2, 4, 6, 8, 10", "2, 4, 6, 8", "0, 2, 4, 6, 8", "2, 3, 4, 5, 6, 7, 8, 9"],
+            answer: 1,
+            explanation: "Argumen kedua (10) bersifat eksklusif (tidak ikut), sehingga range(2, 10, 2) berhenti di 8."
+          },
+          {
+            q: "Kata kunci apa di Python yang setara dengan 'else if' di JavaScript?",
+            options: ["elseif", "elif", "otherwise", "when"],
+            answer: 1,
+            explanation: "Python menyingkat 'else if' menjadi elif."
+          }
+        ]
+      },
+      {
+        id: "bab3",
+        num: 3,
+        shortTitle: "List, Dictionary & Fungsi (def)",
+        navDesc: "Koleksi list/dict, list comprehension, dan fungsi def",
+        title: "List, Dictionary & Fungsi (def)",
+        lead: "Di dunia nyata, data jarang berdiri sendiri. Kita menyimpan kumpulan item dalam list, pasangan kunci-nilai dalam dictionary, dan membungkus logika ke dalam fungsi def.",
+        materialHtml: `
+          <article class="card">
+            <h2>Tiga Senjata Utama Olah Data di Python</h2>
+            <div class="concept-grid">
+              <div class="concept-item">
+                <div class="label">List &amp; Comprehension</div>
+                <p>Urutan data berindeks (<code class="inline">[80, 92, 74]</code>). Bisa diolah cepat dengan <code class="inline">sum()</code>, <code class="inline">max()</code>, slicing <code class="inline">[:3]</code>, atau <code class="inline">[x for x in data if x &gt;= 75]</code>.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">Dictionary (dict)</div>
+                <p>Peta kunci ke nilai: <code class="inline">{"produk": "Kopi", "harga": 25000}</code>. Pakai <code class="inline">.get(kunci, 0)</code> agar aman saat kunci belum ada.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">Fungsi def</div>
+                <p>Bungkus perhitungan agar bisa dipakai berulang kali dengan parameter opsional, misalnya <code class="inline">def hitung_diskon(harga, persen=10):</code>.</p>
+              </div>
+            </div>
+          </article>
+        `,
+        presets: [
+          {
+            name: "Rekap Keranjang Belanja (List & Dict)",
+            code: `keranjang = [
+    {"nama": "Buku Python", "harga": 85000, "qty": 1},
+    {"nama": "Pulpen Gel", "harga": 12000, "qty": 3},
+    {"nama": "Sticky Notes", "harga": 18000, "qty": 2},
+]
+
+def hitung_total(daftar_item):
+    total = 0
+    for item in daftar_item:
+        subtotal = item["harga"] * item["qty"]
+        print(f"- {item['nama']} x{item['qty']} = Rp{subtotal:,.0f}")
+        total += subtotal
+    return total
+
+total_belanja = hitung_total(keranjang)
+item_mahal = [x["nama"] for x in keranjang if x["harga"] >= 20000]
+
+print("-" * 34)
+print(f"Total belanja : Rp{total_belanja:,.0f}")
+print(f"Item >= 20rb  : {item_mahal}")`,
+            files: {}
+          },
+          {
+            name: "Fungsi Hitung Diskon Bertingkat",
+            code: `def harga_akhir(total, member=False):
+    if total >= 500000:
+        diskon = 0.15
+    elif total >= 200000:
+        diskon = 0.10
+    else:
+        diskon = 0.0
+
+    if member:
+        diskon += 0.05
+
+    potongan = total * diskon
+    return total - potongan, diskon * 100
+
+for nominal in [150000, 300000, 600000]:
+    bayar, persen = harga_akhir(nominal, member=True)
+    print(f"Belanja Rp{nominal:,.0f} -> diskon {persen:.0f}% -> bayar Rp{bayar:,.0f}")`,
+            files: {}
+          }
+        ],
+        challenge: "Dari list skor = [65, 82, 91, 58, 77, 88, 70], buat list baru bernama lulus memakai list comprehension (skor >= 75), lalu cetak jumlah yang lulus dan nilai rata-ratanya (1 angka di belakang koma).",
+        hint: "Tulis lulus = [s for s in skor if s >= 75], lalu rata = sum(lulus) / len(lulus).",
+        solutionCode: `skor = [65, 82, 91, 58, 77, 88, 70]
+
+lulus = [s for s in skor if s >= 75]
+rata_lulus = sum(lulus) / len(lulus)
+
+print(f"Daftar lulus : {lulus}")
+print(f"Jumlah lulus : {len(lulus)} dari {len(skor)} peserta")
+print(f"Rata-rata    : {rata_lulus:.1f}")`,
+        solutionFiles: {},
+        quiz: [
+          {
+            q: "Apa keunggulan menggunakan stok.get('kopi', 0) dibanding stok['kopi']?",
+            options: [
+              "Lebih cepat menghapus data",
+              "Mengembalikan nilai default 0 jika kunci 'kopi' belum ada, tanpa menyebabkan KeyError",
+              "Otomatis mengurutkan dictionary",
+              "Mengubah tipe data menjadi list"
+            ],
+            answer: 1,
+            explanation: "Method .get(kunci, default) sangat berguna saat menghitung rekap frekuensi atau total per kategori agar program tidak crash."
+          },
+          {
+            q: "Apa isi dari [x * 2 for x in [1, 2, 3]]?",
+            options: ["[1, 2, 3, 1, 2, 3]", "[2, 4, 6]", "[3, 4, 5]", "6"],
+            answer: 1,
+            explanation: "List comprehension mengalikan setiap elemen x dengan 2, menghasilkan list baru [2, 4, 6]."
+          }
+        ]
+      },
+      {
+        id: "bab4",
+        num: 4,
+        shortTitle: "Pengolahan Teks & Pembersihan Data",
+        navDesc: ".strip(), .lower(), .title(), .split(), .join() & data kotor",
+        title: "Pengolahan Teks & Pembersihan Data",
+        lead: "Sebagian besar tugas otomatisasi kantor dan olah data dimulai dari merapikan teks yang berantakan: spasi ganda, huruf besar-kecil acak, hingga memisahkan kolom koma.",
+        materialHtml: `
+          <article class="card">
+            <h2>Method String Andalan untuk Data Kotor</h2>
+            <p>
+              Data formulir atau spreadsheet sering berisi spasi tak terlihat di awal/akhir teks atau format email yang tidak seragam.
+              Di Python, kamu bisa merangkai beberapa method string secara berurutan (<em>method chaining</em>).
+            </p>
+            <div class="concept-grid">
+              <div class="concept-item">
+                <div class="label">.strip() &amp; .replace()</div>
+                <p>Menghapus spasi/enter di pinggir teks (<code class="inline">.strip()</code>) dan mengganti karakter tertentu (<code class="inline">.replace("-", " ")</code>).</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">.lower() &amp; .title()</div>
+                <p>Standarkan email dengan <code class="inline">.lower()</code> dan rapikan kapitalisasi nama orang dengan <code class="inline">.title()</code>.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">.split() &amp; .join()</div>
+                <p>Memecah teks <code class="inline">"Budi,85,A"</code> menjadi list kolom dengan <code class="inline">.split(",")</code>, atau menggabungkan list kembali dengan <code class="inline">", ".join(daftar)</code>.</p>
+              </div>
+            </div>
+          </article>
+        `,
+        presets: [
+          {
+            name: "Pembersih Daftar Email & Nama Peserta",
+            code: `data_mentah = [
+    "  budi santoso | BUDI@Email.com  ",
+    " sri rahayu | sri.rahayu@email.com ",
+    "  andi wijaya | email-tidak-valid ",
+    "  dewi LESTARI | Dewi.L@Email.COM ",
+]
+
+peserta_valid = []
+
+for baris in data_mentah:
+    bagian = baris.strip().split("|")
+    nama = bagian[0].strip().title()
+    email = bagian[1].strip().lower()
+
+    if "@" in email and "." in email:
+        peserta_valid.append(f"{nama} <{email}>")
+    else:
+        print(f"[DILEWATI] Email tidak valid: {nama} ({email})")
+
+print("\\nDaftar Peserta Bersih:")
+for idx, p in enumerate(peserta_valid, start=1):
+    print(f"{idx}. {p}")`,
+            files: {}
+          },
+          {
+            name: "Analisis Tag & Frekuensi Kata",
+            code: `catatan = "Python, otomatisasi, data, python, web, DATA, Python"
+
+kata_list = [k.strip().lower() for k in catatan.split(",")]
+frekuensi = {}
+
+for kata in kata_list:
+    frekuensi[kata] = frekuensi.get(kata, 0) + 1
+
+for kata, jumlah in sorted(frekuensi.items(), key=lambda x: x[1], reverse=True):
+    print(f"{kata:<12} : {'#' * jumlah} ({jumlah}x)")`,
+            files: {}
+          }
+        ],
+        challenge: "Diberikan kode_produk = ['  kb-01 ', 'MS-02', '  kb-03  ', 'mn-04']. Bersihkan semua spasi, ubah ke huruf KAPITAL, lalu saring hanya kode yang diawali 'KB-' dan gabungkan dengan pemisah ', '.",
+        hint: "Gunakan .strip().upper() dan .startswith('KB-'), lalu gabungkan hasilnya memakai ', '.join(hasil).",
+        solutionCode: `kode_produk = ["  kb-01 ", "MS-02", "  kb-03  ", "mn-04"]
+
+bersih = [k.strip().upper() for k in kode_produk]
+khusus_kb = [k for k in bersih if k.startswith("KB-")]
+
+print("Semua kode bersih:", ", ".join(bersih))
+print("Khusus kategori KB:", ", ".join(khusus_kb))`,
+        solutionFiles: {},
+        quiz: [
+          {
+            q: "Apa hasil dari \"  Halo Dunia  \".strip().lower()?",
+            options: ["\"halo dunia\"", "\"  halo dunia  \"", "\"HALO DUNIA\"", "[\"halo\", \"dunia\"]"],
+            answer: 0,
+            explanation: ".strip() menghapus spasi di awal dan akhir, lalu .lower() mengubah semua huruf menjadi huruf kecil."
+          },
+          {
+            q: "Method apa yang digunakan untuk memecah teks CSV \"Rani,90,Lulus\" menjadi 3 elemen list?",
+            options: [".join(\",\")", ".split(\",\")", ".strip(\",\")", ".replace(\",\", \"\")"],
+            answer: 1,
+            explanation: ".split(\",\") memecah string di setiap tanda koma menjadi list ['Rani', '90', 'Lulus']."
+          }
+        ]
+      },
+      {
+        id: "bab5",
+        num: 5,
+        shortTitle: "Otomatisasi File Teks & CSV (open)",
+        navDesc: "Membaca CSV & menulis laporan otomatis dengan with open()",
+        title: "Otomatisasi File Teks & CSV (open)",
+        lead: "Inilah kekuatan utama Python untuk otomatisasi sehari-hari: membaca file data mentah (CSV/log), mengolah ratusan baris dalam sekejap, lalu menulis laporan siap kirim.",
+        materialHtml: `
+          <article class="card">
+            <h2>Pola Aman Membaca &amp; Menulis File</h2>
+            <p>
+              Di Lab Python di bawah, kamu akan melihat <strong>tab file data virtual</strong> (seperti <code class="inline">data_penjualan.csv</code>) di sebelah <code class="inline">main.py</code>.
+              Coba ubah isi file CSV-nya, klik <strong>▶ Jalankan</strong>, lalu buka tab <strong>File Output</strong> di panel kanan untuk melihat dan mengunduh laporan yang dibuat skrip Python-mu!
+            </p>
+            <div class="concept-grid">
+              <div class="concept-item">
+                <div class="label">Mode Baca ("r")</div>
+                <p><code class="inline">with open("data.csv", "r") as f:</code> membuka file dengan aman dan otomatis menutupnya setelah blok selesai.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">Mode Tulis ("w")</div>
+                <p><code class="inline">with open("laporan.txt", "w") as f:</code> membuat file baru (atau menimpa yang lama) lalu menulis isi dengan <code class="inline">f.write(...)</code>.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">Lewati Header CSV</div>
+                <p>Gunakan slicing <code class="inline">baris[1:]</code> untuk melewati baris pertama (judul kolom) saat mengolah data CSV.</p>
+              </div>
+            </div>
+          </article>
+        `,
+        presets: [
+          {
+            name: "Baca CSV & Buat Laporan Penjualan",
+            code: `# Membaca file data_penjualan.csv dari tab sebelah
+with open("data_penjualan.csv", "r") as f:
+    baris_list = f.read().strip().splitlines()
+
+total_omzet = 0
+ringkasan_baris = []
+
+# Lewati baris header (indeks 0)
+for baris in baris_list[1:]:
+    produk, qty_str, harga_str = baris.split(",")
+    qty = int(qty_str)
+    harga = int(harga_str)
+    subtotal = qty * harga
+    total_omzet += subtotal
+    ringkasan_baris.append(f"- {produk:<15} : {qty:>2} pcs x Rp{harga:>7,} = Rp{subtotal:>9,}")
+
+laporan = "=== LAPORAN PENJUALAN HARIAN ===\\n"
+laporan += "\\n".join(ringkasan_baris)
+laporan += f"\\n{'=' * 44}\\nTOTAL OMZET: Rp{total_omzet:,.0f}\\n"
+
+with open("laporan_penjualan.txt", "w") as out:
+    out.write(laporan)
+
+print(laporan)
+print("File 'laporan_penjualan.txt' berhasil dibuat! Cek tab File Output.")`,
+            files: {
+              "data_penjualan.csv": `produk,qty,harga
+Kopi Susu,12,22000
+Matcha Latte,7,28000
+Roti Bakar,9,18000
+Teh Tarik,15,15000`
+            }
+          },
+          {
+            name: "Filter Log Error Server",
+            code: `with open("log_server.txt", "r") as f:
+    semua_log = f.read().strip().splitlines()
+
+error_list = [b for b in semua_log if "[ERROR]" in b]
+
+print(f"Total baris log : {len(semua_log)}")
+print(f"Total [ERROR]   : {len(error_list)}")
+
+with open("error_summary.txt", "w") as out:
+    out.write(f"RINGKASAN ERROR ({len(error_list)} kejadian)\\n")
+    out.write("-" * 40 + "\\n")
+    for idx, err in enumerate(error_list, start=1):
+        out.write(f"{idx}. {err}\\n")
+
+print("Ringkasan tersimpan di 'error_summary.txt'.")`,
+            files: {
+              "log_server.txt": `08:01:10 [INFO] Server aktif di port 8080
+08:04:22 [ERROR] Gagal konek database: timeout 5s
+08:05:01 [INFO] Pengguna rani@example.com masuk
+08:09:44 [WARN] Penggunaan memori mencapai 82%
+08:12:15 [ERROR] Endpoint /api/bayar mengembalikan HTTP 500
+08:15:00 [INFO] Backup otomatis selesai`
+            }
+          }
+        ],
+        challenge: "Modifikasi skrip 'Baca CSV & Buat Laporan Penjualan' agar juga menampilkan produk dengan subtotal tertinggi (Produk Terlaris) di terminal dan di dalam file laporan_penjualan.txt.",
+        hint: "Simpan variabel terlaris_nama = '' dan terlaris_omzet = 0 sebelum loop, lalu perbarui keduanya jika subtotal > terlaris_omzet.",
+        solutionCode: `with open("data_penjualan.csv", "r") as f:
+    baris_list = f.read().strip().splitlines()
+
+total_omzet = 0
+terlaris_nama = ""
+terlaris_omzet = 0
+ringkasan_baris = []
+
+for baris in baris_list[1:]:
+    produk, qty_str, harga_str = baris.split(",")
+    qty = int(qty_str)
+    harga = int(harga_str)
+    subtotal = qty * harga
+    total_omzet += subtotal
+    if subtotal > terlaris_omzet:
+        terlaris_omzet = subtotal
+        terlaris_nama = produk
+    ringkasan_baris.append(f"- {produk:<15} : {qty:>2} pcs -> Rp{subtotal:>9,}")
+
+laporan = "=== LAPORAN PENJUALAN HARIAN ===\\n"
+laporan += "\\n".join(ringkasan_baris)
+laporan += f"\\n{'=' * 44}\\n"
+laporan += f"TOTAL OMZET     : Rp{total_omzet:,.0f}\\n"
+laporan += f"PRODUK TERLARIS : {terlaris_nama} (Rp{terlaris_omzet:,.0f})\\n"
+
+with open("laporan_penjualan.txt", "w") as out:
+    out.write(laporan)
+
+print(laporan)`,
+        solutionFiles: {
+          "data_penjualan.csv": `produk,qty,harga
+Kopi Susu,12,22000
+Matcha Latte,7,28000
+Roti Bakar,9,18000
+Teh Tarik,15,15000`
+        },
+        quiz: [
+          {
+            q: "Mengapa kita disarankan membuka file menggunakan 'with open(...) as f:'?",
+            options: [
+              "Agar ukuran file otomatis terkompresi",
+              "Agar file otomatis ditutup dengan aman setelah blok selesai, meski terjadi error",
+              "Agar file bisa dibaca tanpa menuliskan nama file",
+              "Karena fungsi open() tidak bekerja tanpa with"
+            ],
+            answer: 1,
+            explanation: "Blok with (context manager) menjamin file ditutup secara otomatis setelah selesai dipakai."
+          },
+          {
+            q: "Apa arti mode 'w' pada open('hasil.txt', 'w')?",
+            options: [
+              "Membaca file saja",
+              "Menunggu input dari keyboard",
+              "Menulis file baru (atau menimpa isi lama jika file sudah ada)",
+              "Menghapus file secara permanen"
+            ],
+            answer: 2,
+            explanation: "Mode 'w' berarti write (tulis), sedangkan 'r' berarti read (baca) dan 'a' berarti append (menambah di akhir file)."
+          }
+        ]
+      },
+      {
+        id: "bab6",
+        num: 6,
+        shortTitle: "Proyek Mini Otomatisasi Nyata",
+        navDesc: "Generator Laporan Nilai Kelas & Rekap Anggaran Otomatis",
+        title: "Proyek Mini Otomatisasi Nyata",
+        lead: "Saatnya menggabungkan seluruh kemampuan Python (fungsi, dictionary, pembersihan teks, sorting, dan baca/tulis file) untuk menyelesaikan dua skenario otomatisasi nyata.",
+        materialHtml: `
+          <article class="card">
+            <h2>Dua Proyek Otomatisasi Siap Pakai</h2>
+            <p>
+              Pilih proyek melalui dropdown di Lab Python di bawah, coba edit data CSV-nya (misalnya tambah siswa baru atau transaksi baru), jalankan skrip, lalu lihat hasilnya di tab <strong>File Output</strong>.
+            </p>
+            <div class="concept-grid">
+              <div class="concept-item">
+                <div class="label">Proyek 1: Rekap Nilai Kelas</div>
+                <p>Membaca <code class="inline">nilai_siswa.csv</code>, membersihkan nama, menghitung rata-rata &amp; predikat A/B/C, mengurutkan peringkat dengan <code class="inline">sorted(..., key=lambda)</code>, dan menulis <code class="inline">rekap_kelas.txt</code>.</p>
+              </div>
+              <div class="concept-item">
+                <div class="label">Proyek 2: Rekap Anggaran</div>
+                <p>Membaca <code class="inline">transaksi.csv</code>, mengelompokkan total pengeluaran per kategori memakai <code class="inline">dict</code>, menandai pos melebihi batas anggaran, dan menulis <code class="inline">ringkasan_budget.txt</code>.</p>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Siap dipakai di laptopmu!</strong>
+              Seluruh kode Python di modul ini menggunakan sintaks Python 3 standar. Kamu bisa menyalinnya ke file <code class="inline">main.py</code> di komputer dan menjalankannya langsung dengan perintah <code class="inline">python3 main.py</code>.
+            </div>
+          </article>
+        `,
+        presets: [
+          {
+            name: "Proyek 1: Generator Laporan Nilai Kelas",
+            code: `def tentukan_predikat(rata):
+    if rata >= 85:
+        return "A"
+    elif rata >= 75:
+        return "B"
+    elif rata >= 65:
+        return "C"
+    return "D"
+
+with open("nilai_siswa.csv", "r") as f:
+    baris_list = f.read().strip().splitlines()
+
+rekap = []
+for baris in baris_list[1:]:
+    nama_raw, tgs, uts, uas = baris.split(",")
+    nama = nama_raw.strip().title()
+    rata = (int(tgs) * 0.3) + (int(uts) * 0.3) + (int(uas) * 0.4)
+    rekap.append({
+        "nama": nama,
+        "rata": round(rata, 1),
+        "predikat": tentukan_predikat(rata)
+    })
+
+# Urutkan dari nilai tertinggi ke terendah
+rekap_urut = sorted(rekap, key=lambda x: x["rata"], reverse=True)
+rata_kelas = sum(x["rata"] for x in rekap_urut) / len(rekap_urut)
+
+hasil = ["=== REKAP PERINGKAT NILAI KELAS ==="]
+for rank, s in enumerate(rekap_urut, start=1):
+    hasil.append(f"{rank}. {s['nama']:<14} | Akhir: {s['rata']:>5.1f} | Predikat: {s['predikat']}")
+
+hasil.append("-" * 42)
+hasil.append(f"Rata-rata Kelas : {rata_kelas:.1f}")
+hasil.append(f"Peringkat #1    : {rekap_urut[0]['nama']} ({rekap_urut[0]['rata']})")
+
+teks_laporan = "\\n".join(hasil) + "\\n"
+with open("rekap_kelas.txt", "w") as out:
+    out.write(teks_laporan)
+
+print(teks_laporan)
+print("Laporan otomatis tersimpan di 'rekap_kelas.txt'!")`,
+            files: {
+              "nilai_siswa.csv": `nama,tugas,uts,uas
+  rani putri ,88,84,92
+bima sakti,74,70,78
+citra DEWI,95,90,94
+doni pratama,62,65,68
+eka saputra,80,82,85`
+            }
+          },
+          {
+            name: "Proyek 2: Rekap Keuangan & Peringatan Budget",
+            code: `BATAS_KATEGORI = 250000
+
+with open("transaksi.csv", "r") as f:
+    baris_list = f.read().strip().splitlines()
+
+per_kategori = {}
+total_keluar = 0
+
+for baris in baris_list[1:]:
+    tanggal, kategori_raw, nominal_str = baris.split(",")
+    kategori = kategori_raw.strip().title()
+    nominal = int(nominal_str)
+    per_kategori[kategori] = per_kategori.get(kategori, 0) + nominal
+    total_keluar += nominal
+
+urut = sorted(per_kategori.items(), key=lambda item: item[1], reverse=True)
+
+baris_out = ["=== RINGKASAN PENGELUARAN MINGGUAN ==="]
+for kat, jumlah in urut:
+    persen = (jumlah / total_keluar) * 100
+    tanda = " [MELEBIHI BATAS!]" if jumlah > BATAS_KATEGORI else ""
+    baris_out.append(f"- {kat:<13} : Rp{jumlah:>8,} ({persen:>4.1f}%){tanda}")
+
+baris_out.append("-" * 46)
+baris_out.append(f"Total Pengeluaran : Rp{total_keluar:,.0f}")
+baris_out.append(f"Batas per Kategori: Rp{BATAS_KATEGORI:,.0f}")
+
+laporan = "\\n".join(baris_out) + "\\n"
+with open("ringkasan_budget.txt", "w") as out:
+    out.write(laporan)
+
+print(laporan)
+print("File 'ringkasan_budget.txt' siap diunduh di tab File Output.")`,
+            files: {
+              "transaksi.csv": `tanggal,kategori,nominal
+2026-12-18,makan,45000
+2026-12-18,transport,35000
+2026-12-19,Makan,125000
+2026-12-20,belanja,280000
+2026-12-21,makan,95000
+2026-12-22,hiburan,110000
+2026-12-23,transport,60000`
+            }
+          }
+        ],
+        challenge: "Kembangkan Proyek 1 agar juga menghitung berapa siswa yang mendapat predikat 'A' dan menuliskannya di baris terakhir file rekap_kelas.txt (contoh: 'Jumlah Predikat A : 2 siswa').",
+        hint: "Hitung dengan jumlah_a = len([s for s in rekap_urut if s['predikat'] == 'A']) lalu tambahkan ke list hasil sebelum menulis file.",
+        solutionCode: `def tentukan_predikat(rata):
+    if rata >= 85:
+        return "A"
+    elif rata >= 75:
+        return "B"
+    elif rata >= 65:
+        return "C"
+    return "D"
+
+with open("nilai_siswa.csv", "r") as f:
+    baris_list = f.read().strip().splitlines()
+
+rekap = []
+for baris in baris_list[1:]:
+    nama_raw, tgs, uts, uas = baris.split(",")
+    nama = nama_raw.strip().title()
+    rata = (int(tgs) * 0.3) + (int(uts) * 0.3) + (int(uas) * 0.4)
+    rekap.append({
+        "nama": nama,
+        "rata": round(rata, 1),
+        "predikat": tentukan_predikat(rata)
+    })
+
+rekap_urut = sorted(rekap, key=lambda x: x["rata"], reverse=True)
+rata_kelas = sum(x["rata"] for x in rekap_urut) / len(rekap_urut)
+jumlah_a = len([s for s in rekap_urut if s["predikat"] == "A"])
+
+hasil = ["=== REKAP PERINGKAT NILAI KELAS ==="]
+for rank, s in enumerate(rekap_urut, start=1):
+    hasil.append(f"{rank}. {s['nama']:<14} | Akhir: {s['rata']:>5.1f} | Predikat: {s['predikat']}")
+
+hasil.append("-" * 42)
+hasil.append(f"Rata-rata Kelas   : {rata_kelas:.1f}")
+hasil.append(f"Peringkat #1      : {rekap_urut[0]['nama']} ({rekap_urut[0]['rata']})")
+hasil.append(f"Jumlah Predikat A : {jumlah_a} siswa")
+
+teks_laporan = "\\n".join(hasil) + "\\n"
+with open("rekap_kelas.txt", "w") as out:
+    out.write(teks_laporan)
+
+print(teks_laporan)`,
+        solutionFiles: {
+          "nilai_siswa.csv": `nama,tugas,uts,uas
+  rani putri ,88,84,92
+bima sakti,74,70,78
+citra DEWI,95,90,94
+doni pratama,62,65,68
+eka saputra,80,82,85`
+        },
+        quiz: [
+          {
+            q: "Apa fungsi argumen key=lambda x: x['rata'] pada sorted(rekap, key=lambda x: x['rata'], reverse=True)?",
+            options: [
+              "Menghapus field 'rata' dari setiap dictionary",
+              "Memberi tahu sorted() agar mengurutkan daftar dictionary berdasarkan nilai 'rata' dari terbesar ke terkecil",
+              "Mengubah semua nilai menjadi huruf kecil",
+              "Menyimpan data ke file secara otomatis"
+            ],
+            answer: 1,
+            explanation: "Parameter key menerima fungsi kecil (lambda) yang menentukan nilai acuan pengurutan, dan reverse=True mengurutkan dari besar ke kecil."
+          },
+          {
+            q: "Mengapa kita memisahkan fungsi tentukan_predikat(rata) dari loop pembacaan CSV?",
+            options: [
+              "Karena Python melarang if di dalam for",
+              "Agar aturan penilaian rapi, mudah diubah, dan bisa diuji/dipakai ulang di tempat lain",
+              "Agar file CSV menjadi lebih kecil",
+              "Supaya tidak perlu memakai print()"
+            ],
+            answer: 1,
+            explanation: "Prinsip dekomposisi dari Modul 01 tetap berlaku di Python: memecah logika ke fungsi kecil membuat skrip otomatisasi mudah dirawat."
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       APP STATE & DOM REFERENCES
+       ===================================================================== */
+    const $ = (id) => document.getElementById(id);
+
+    const el = {
+      sidebar: $("sidebar"),
+      drawerBackdrop: $("drawerBackdrop"),
+      navList: $("navList"),
+      progressLabel: $("progressLabel"),
+      progressFill: $("progressFill"),
+      mobileTitle: $("mobileTitle"),
+      chapterKicker: $("chapterKicker"),
+      chapterTitle: $("chapterTitle"),
+      chapterLead: $("chapterLead"),
+      chapterMaterial: $("chapterMaterial"),
+      presetSelect: $("presetSelect"),
+      codeTabGroup: $("codeTabGroup"),
+      codeEditor: $("codeEditor"),
+      editorGutter: $("editorGutter"),
+      editorHint: $("editorHint"),
+      lineCountLabel: $("lineCountLabel"),
+      btnRun: $("btnRun"),
+      btnSaveCode: $("btnSaveCode"),
+      btnResetCode: $("btnResetCode"),
+      btnClearOutput: $("btnClearOutput"),
+      runMeta: $("runMeta"),
+      terminalBody: $("terminalBody"),
+      varBadge: $("varBadge"),
+      varMeta: $("varMeta"),
+      varList: $("varList"),
+      fileBadge: $("fileBadge"),
+      fileMeta: $("fileMeta"),
+      fileOutList: $("fileOutList"),
+      panelTerminal: $("panelTerminal"),
+      panelVars: $("panelVars"),
+      panelFiles: $("panelFiles"),
+      challengeText: $("challengeText"),
+      hintBox: $("hintBox"),
+      btnToggleHint: $("btnToggleHint"),
+      btnLoadSolution: $("btnLoadSolution"),
+      quizContainer: $("quizContainer"),
+      quizScoreBadge: $("quizScoreBadge"),
+      btnPrevChapter: $("btnPrevChapter"),
+      btnNextChapter: $("btnNextChapter"),
+      btnToggleComplete: $("btnToggleComplete"),
+      btnCheatsheet: $("btnCheatsheet"),
+      btnCheatsheetMobile: $("btnCheatsheetMobile"),
+      btnCloseModal: $("btnCloseModal"),
+      cheatsheetModal: $("cheatsheetModal"),
+      btnTheme: $("btnTheme"),
+      btnMenu: $("btnMenu"),
+      accountSignedOut: $("accountSignedOut"),
+      accountSignedIn: $("accountSignedIn"),
+      sidebarAvatar: $("sidebarAvatar"),
+      sidebarUserName: $("sidebarUserName"),
+      sidebarUserEmail: $("sidebarUserEmail"),
+      sidebarAdminLink: $("sidebarAdminLink"),
+      btnSignInSidebar: $("btnSignInSidebar"),
+      btnSignOutSidebar: $("btnSignOutSidebar"),
+      authBanner: $("authBanner"),
+      authBannerText: $("authBannerText"),
+      authOpenBrowserLink: $("authOpenBrowserLink")
+    };
+
+    const appState = {
+      completed: {},
+      theme: "light"
+    };
+
+    let currentChapterIdx = 0;
+    let activeEditorTab = "main.py";
+    let activeOutputTab = "terminal";
+    let draftCode = "";
+    let draftFiles = {};
+    let quizAnswers = {};
+    let currentUser = null;
+    let unsubProgress = null;
+    let hasLoadedInitialCloudProgress = false;
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showAuthBanner(msg, showExternal = false, externalUrl = "") {
+      el.authBannerText.textContent = msg;
+      if (showExternal) {
+        el.authOpenBrowserLink.href = externalUrl || getStandaloneUrl();
+        el.authOpenBrowserLink.style.display = "inline-flex";
+      } else {
+        el.authOpenBrowserLink.style.display = "none";
+      }
+      el.authBanner.classList.add("show");
+    }
+
+    function hideAuthBanner() { el.authBanner.classList.remove("show"); }
+
+    function handleAuthResultError(res) {
+      if (!res || res.ok || res.saved) return;
+      if (res.reason === "not_signed_in") {
+        showAuthBanner("Masuk dengan akun Google di sidebar untuk menyimpan progres & kode latihan.");
+      } else if (res.reason === "iframe_blocked" || res.reason === "popup_blocked") {
+        showAuthBanner(res.message || "Buka di tab browser penuh untuk masuk dengan Google.", true, res.standaloneUrl);
+      } else if (res.reason && res.reason !== "popup_closed") {
+        showAuthBanner(res.message || "Terjadi kendala saat menghubungkan akun.");
+      }
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", appState.theme);
+      el.btnTheme.textContent = appState.theme === "dark" ? "Terang" : "Gelap";
+      try { window.localStorage.setItem("modul_coding_ui_theme", appState.theme); } catch (_) {}
+    }
+
+    function readSavedTheme() {
+      try { return window.localStorage.getItem("modul_coding_ui_theme") === "dark" ? "dark" : "light"; }
+      catch (_) { return "light"; }
+    }
+
+    function renderAccountBox() {
+      if (!currentUser) {
+        el.accountSignedOut.style.display = "block";
+        el.accountSignedIn.style.display = "none";
+        return;
+      }
+      el.accountSignedOut.style.display = "none";
+      el.accountSignedIn.style.display = "block";
+      const name = currentUser.displayName || "Pengguna";
+      el.sidebarUserName.textContent = name;
+      el.sidebarUserEmail.textContent = currentUser.email || "Tersinkronisasi";
+      if (currentUser.photoURL) {
+        el.sidebarAvatar.innerHTML = `<img src="${escapeHtml(currentUser.photoURL)}" alt="${escapeHtml(name)}" referrerpolicy="no-referrer" />`;
+      } else {
+        el.sidebarAvatar.textContent = name.trim().charAt(0).toUpperCase() || "U";
+      }
+      el.sidebarAdminLink.style.display = isAdminUser(currentUser) ? "inline-flex" : "none";
+    }
+
+    async function persistProgressToCloud({ promptSignIn = false } = {}) {
+      if (!currentUser) {
+        if (promptSignIn) showAuthBanner("Masuk dengan akun Google di sidebar agar progres bab tersimpan ke akunmu.");
+        return { saved: false, reason: "not_signed_in" };
+      }
+      const ch = CHAPTERS[currentChapterIdx];
+      const completedList = CHAPTERS.filter((c) => appState.completed[c.id]).map((c) => c.id);
+      try {
+        return await saveModuleProgress({
+          moduleId: MODULE_ID,
+          completedChapters: completedList,
+          lastChapterId: ch.id
+        });
+      } catch (err) {
+        showAuthBanner("Gagal menyinkronkan progres: " + (err.message || err));
+        return { saved: false, reason: "error" };
+      }
+    }
+
+    /* =====================================================================
+       SIDEBAR & CHAPTER RENDERING
+       ===================================================================== */
+    function renderSidebar() {
+      const doneCount = CHAPTERS.filter((c) => appState.completed[c.id]).length;
+      el.progressLabel.textContent = `${doneCount} / ${CHAPTERS.length} Bab`;
+      el.progressFill.style.width = `${Math.round((doneCount / CHAPTERS.length) * 100)}%`;
+
+      el.navList.innerHTML = CHAPTERS.map((c, idx) => {
+        const isActive = idx === currentChapterIdx;
+        const isDone = Boolean(appState.completed[c.id]);
+        return `
+          <button type="button" class="nav-item ${isActive ? "active" : ""} ${isDone ? "done" : ""}" data-idx="${idx}">
+            <span class="nav-num">${isDone ? "✓" : c.num}</span>
+            <span class="nav-text">
+              <div class="nav-title">${escapeHtml(c.shortTitle)}</div>
+              <div class="nav-desc">${escapeHtml(c.navDesc)}</div>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      el.navList.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loadChapter(Number(btn.dataset.idx));
+          closeMobileDrawer();
+        });
+      });
+    }
+
+    function renderCodeTabs() {
+      const fileNames = Object.keys(draftFiles);
+      const tabs = ["main.py", ...fileNames];
+      if (!tabs.includes(activeEditorTab)) activeEditorTab = "main.py";
+
+      el.codeTabGroup.innerHTML = tabs.map((name) => `
+        <button type="button" class="code-tab ${name === activeEditorTab ? "active" : ""}" data-tab="${escapeHtml(name)}" role="tab">${escapeHtml(name)}</button>
+      `).join("");
+
+      el.codeTabGroup.querySelectorAll(".code-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchEditorTab(btn.dataset.tab));
+      });
+    }
+
+    function switchEditorTab(tabName) {
+      activeEditorTab = tabName;
+      el.codeEditor.value = tabName === "main.py" ? draftCode : (draftFiles[tabName] ?? "");
+      el.editorHint.innerHTML = tabName === "main.py"
+        ? "Gunakan indentasi 4 spasi · klik <strong>▶ Jalankan</strong>"
+        : `File data virtual <strong>${escapeHtml(tabName)}</strong> · bisa diedit langsung lalu klik <strong>▶ Jalankan</strong>`;
+      renderCodeTabs();
+      updateGutter();
+    }
+
+    function updateGutter() {
+      const lines = el.codeEditor.value.split("\n");
+      el.editorGutter.innerHTML = lines.map((_, i) => `<div class="gutter-line">${i + 1}</div>`).join("");
+      const unit = activeEditorTab === "main.py" ? "baris (Python)" : `baris (${activeEditorTab})`;
+      el.lineCountLabel.textContent = `${lines.length} ${unit}`;
+      el.codeEditor.style.height = "auto";
+      el.codeEditor.style.height = Math.max(320, lines.length * 21.5 + 28) + "px";
+    }
+
+    function setOutputTab(tab) {
+      activeOutputTab = tab;
+      document.querySelectorAll(".output-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.out === tab);
+      });
+      el.panelTerminal.classList.toggle("active", tab === "terminal");
+      el.panelVars.classList.toggle("active", tab === "vars");
+      el.panelFiles.classList.toggle("active", tab === "files");
+    }
+
+    function triggerDownloadFile(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function runCodeLab() {
+      const t0 = performance.now();
+      const result = runPython(draftCode, { files: { ...draftFiles }, maxSteps: 20000 });
+      const elapsedMs = Math.max(1, Math.round(performance.now() - t0));
+
+      // 1. Terminal panel
+      let html = "";
+      if (result.stdout) {
+        html += escapeHtml(result.stdout);
+      } else if (!result.error) {
+        html += `<div class="terminal-empty">Kode selesai dijalankan tanpa output print().</div>`;
+      }
+      if (result.error) {
+        html += `<div class="terminal-error">${escapeHtml(result.error.full)}</div>`;
+      }
+      el.terminalBody.innerHTML = html;
+      el.runMeta.textContent = result.error ? "Error" : `Selesai · ${elapsedMs} ms`;
+
+      // 2. Variable Inspector
+      el.varBadge.textContent = String(result.variables.length);
+      el.varMeta.textContent = `${result.variables.length} variabel`;
+      if (result.variables.length === 0) {
+        el.varList.innerHTML = `<div class="terminal-empty" style="grid-column:1/-1;">Belum ada variabel global yang terbentuk.</div>`;
+      } else {
+        el.varList.innerHTML = result.variables.map((v) => `
+          <div class="var-card">
+            <div class="var-top">
+              <span class="var-name">${escapeHtml(v.name)}</span>
+              <span class="var-type">${escapeHtml(v.type)}</span>
+            </div>
+            <div class="var-val">${escapeHtml(v.value)}</div>
+          </div>
+        `).join("");
+      }
+
+      // 3. Generated Output Files
+      const written = result.writtenFiles || [];
+      el.fileBadge.textContent = String(written.length);
+      el.fileMeta.textContent = `${written.length} file ditulis`;
+      if (written.length === 0) {
+        el.fileOutList.innerHTML = `<div class="terminal-empty">Belum ada file output yang ditulis. Gunakan <code class="inline">with open("hasil.txt", "w") as f:</code> untuk menghasilkan file otomatis.</div>`;
+      } else {
+        el.fileOutList.innerHTML = written.map((fname) => `
+          <div class="file-out-card">
+            <div class="file-out-head">
+              <span class="file-out-name">${escapeHtml(fname)}</span>
+              <button type="button" class="btn btn-sm btn-download-file" data-file="${escapeHtml(fname)}" style="padding:3px 9px; font-size:11.5px;">Unduh</button>
+            </div>
+            <pre class="file-out-content">${escapeHtml(result.files[fname] ?? "")}</pre>
+          </div>
+        `).join("");
+
+        el.fileOutList.querySelectorAll(".btn-download-file").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const fname = btn.dataset.file;
+            triggerDownloadFile(fname, result.files[fname] ?? "");
+          });
+        });
+      }
+    }
+
+    function renderQuiz(ch) {
+      quizAnswers = {};
+      el.quizScoreBadge.textContent = `0 / ${ch.quiz.length} benar`;
+      el.quizContainer.innerHTML = ch.quiz.map((item, qIdx) => `
+        <div class="quiz-q" data-q="${qIdx}">
+          <div class="quiz-q-title">${qIdx + 1}. ${escapeHtml(item.q)}</div>
+          <div class="quiz-options">
+            ${item.options.map((opt, oIdx) => `
+              <button type="button" class="quiz-opt" data-q="${qIdx}" data-o="${oIdx}">${escapeHtml(opt)}</button>
+            `).join("")}
+          </div>
+          <div class="quiz-feedback" id="qfb-${qIdx}"></div>
+        </div>
+      `).join("");
+
+      el.quizContainer.querySelectorAll(".quiz-opt").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const qIdx = Number(btn.dataset.q);
+          const oIdx = Number(btn.dataset.o);
+          const item = ch.quiz[qIdx];
+          const isCorrect = oIdx === item.answer;
+          quizAnswers[qIdx] = isCorrect;
+
+          const group = el.quizContainer.querySelector(`.quiz-q[data-q="${qIdx}"]`);
+          group.querySelectorAll(".quiz-opt").forEach((b, i) => {
+            b.classList.remove("correct", "wrong");
+            if (i === oIdx) b.classList.add(isCorrect ? "correct" : "wrong");
+          });
+
+          const fb = $(`qfb-${qIdx}`);
+          fb.textContent = (isCorrect ? "Benar! " : "Belum tepat. ") + item.explanation;
+          fb.className = "quiz-feedback show " + (isCorrect ? "ok" : "err");
+
+          const correctCount = Object.values(quizAnswers).filter(Boolean).length;
+          el.quizScoreBadge.textContent = `${correctCount} / ${ch.quiz.length} benar`;
+
+          if (correctCount === ch.quiz.length && currentUser) {
+            const wasDone = Boolean(appState.completed[ch.id]);
+            appState.completed[ch.id] = true;
+            await persistProgressToCloud({ promptSignIn: false });
+            if (!wasDone) {
+              try {
+                await recordLearningHistory({
+                  moduleId: MODULE_ID,
+                  chapterId: ch.id,
+                  chapterTitle: `Modul 04 · Bab ${ch.num}: ${ch.shortTitle}`,
+                  actionType: "quiz_passed",
+                  note: `Menjawab semua kuis Bab ${ch.num} dengan benar (${correctCount}/${ch.quiz.length})`
+                });
+              } catch (_) {}
+            }
+            el.btnToggleComplete.textContent = "✓ Bab Selesai (Batalkan)";
+            renderSidebar();
+          }
+        });
+      });
+    }
+
+    function loadPreset(presetIdx) {
+      const ch = CHAPTERS[currentChapterIdx];
+      const p = ch.presets[presetIdx] || ch.presets[0];
+      draftCode = p.code;
+      draftFiles = { ...(p.files || {}) };
+      activeEditorTab = "main.py";
+      switchEditorTab("main.py");
+      setOutputTab("terminal");
+      runCodeLab();
+    }
+
+    function loadChapter(idx, { syncCloud = true } = {}) {
+      currentChapterIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+      const ch = CHAPTERS[currentChapterIdx];
+
+      if (window.location.hash !== `#${ch.id}`) {
+        try { history.replaceState(null, "", `#${ch.id}`); } catch (_) { window.location.hash = ch.id; }
+      }
+
+      el.chapterKicker.textContent = `Modul 04 · Bab ${ch.num} dari ${CHAPTERS.length}`;
+      el.chapterTitle.textContent = ch.title;
+      el.chapterLead.textContent = ch.lead;
+      el.mobileTitle.textContent = `Bab ${ch.num}: ${ch.shortTitle}`;
+      el.chapterMaterial.innerHTML = ch.materialHtml;
+
+      el.presetSelect.innerHTML = ch.presets.map((p, i) => `<option value="${i}">${escapeHtml(p.name)}</option>`).join("");
+      el.challengeText.textContent = ch.challenge;
+      el.hintBox.textContent = ch.hint;
+      el.hintBox.classList.remove("open");
+      el.btnToggleHint.textContent = "Lihat Petunjuk";
+
+      loadPreset(0);
+      renderQuiz(ch);
+
+      el.btnPrevChapter.disabled = currentChapterIdx === 0;
+      el.btnNextChapter.textContent = currentChapterIdx === CHAPTERS.length - 1
+        ? "Kembali ke Bab 1 ↺"
+        : "Lanjut ke Bab Berikutnya →";
+      el.btnToggleComplete.textContent = appState.completed[ch.id]
+        ? "✓ Bab Selesai (Batalkan)"
+        : "Tandai Bab Selesai";
+
+      renderSidebar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (syncCloud && currentUser) {
+        persistProgressToCloud({ promptSignIn: false });
+      }
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS
+       ===================================================================== */
+    el.presetSelect.addEventListener("change", () => loadPreset(Number(el.presetSelect.value)));
+
+    document.querySelectorAll(".output-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setOutputTab(btn.dataset.out));
+    });
+
+    el.codeEditor.addEventListener("input", () => {
+      if (activeEditorTab === "main.py") draftCode = el.codeEditor.value;
+      else draftFiles[activeEditorTab] = el.codeEditor.value;
+      updateGutter();
+    });
+
+    el.codeEditor.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runCodeLab();
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const s = el.codeEditor.selectionStart;
+        const end = el.codeEditor.selectionEnd;
+        const val = el.codeEditor.value;
+        el.codeEditor.value = val.slice(0, s) + "    " + val.slice(end);
+        el.codeEditor.selectionStart = el.codeEditor.selectionEnd = s + 4;
+        if (activeEditorTab === "main.py") draftCode = el.codeEditor.value;
+        else draftFiles[activeEditorTab] = el.codeEditor.value;
+        updateGutter();
+      }
+    });
+
+    el.btnRun.addEventListener("click", runCodeLab);
+
+    el.btnClearOutput.addEventListener("click", () => {
+      el.terminalBody.innerHTML = `<div class="terminal-empty">Output dibersihkan. Klik <strong>▶ Jalankan</strong> untuk menjalankan ulang.</div>`;
+      el.runMeta.textContent = "Dibersihkan";
+    });
+
+    el.btnResetCode.addEventListener("click", () => loadPreset(Number(el.presetSelect.value)));
+
+    el.btnSaveCode.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const origLabel = el.btnSaveCode.textContent;
+      el.btnSaveCode.disabled = true;
+      el.btnSaveCode.textContent = "Menyimpan...";
+      try {
+        const res = await recordLearningHistory({
+          moduleId: MODULE_ID,
+          chapterId: ch.id,
+          chapterTitle: `Modul 04 · Bab ${ch.num}: ${ch.shortTitle}`,
+          actionType: "code_saved",
+          note: `Menyimpan latihan Python di Bab ${ch.num}`,
+          codeSnippet: draftCode.trim()
+        });
+        if (res.saved) {
+          el.btnSaveCode.textContent = "✓ Tersimpan";
+          await persistProgressToCloud({ promptSignIn: false });
+          setTimeout(() => { el.btnSaveCode.textContent = origLabel; }, 1800);
+        } else {
+          handleAuthResultError(res);
+          el.btnSaveCode.textContent = origLabel;
+        }
+      } catch (err) {
+        showAuthBanner("Gagal menyimpan kode: " + (err.message || err));
+        el.btnSaveCode.textContent = origLabel;
+      } finally {
+        el.btnSaveCode.disabled = false;
+      }
+    });
+
+    el.btnToggleHint.addEventListener("click", () => {
+      const open = el.hintBox.classList.toggle("open");
+      el.btnToggleHint.textContent = open ? "Sembunyikan Petunjuk" : "Lihat Petunjuk";
+    });
+
+    el.btnLoadSolution.addEventListener("click", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      draftCode = ch.solutionCode;
+      draftFiles = { ...(ch.solutionFiles || {}) };
+      activeEditorTab = "main.py";
+      switchEditorTab("main.py");
+      runCodeLab();
+    });
+
+    el.btnPrevChapter.addEventListener("click", () => {
+      if (currentChapterIdx > 0) loadChapter(currentChapterIdx - 1);
+    });
+
+    el.btnNextChapter.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const nextIdx = currentChapterIdx < CHAPTERS.length - 1 ? currentChapterIdx + 1 : 0;
+      if (currentUser) {
+        const wasDone = Boolean(appState.completed[ch.id]);
+        appState.completed[ch.id] = true;
+        if (!wasDone) {
+          try {
+            await recordLearningHistory({
+              moduleId: MODULE_ID,
+              chapterId: ch.id,
+              chapterTitle: `Modul 04 · Bab ${ch.num}: ${ch.shortTitle}`,
+              actionType: "chapter_completed",
+              note: `Menyelesaikan Bab ${ch.num}: ${ch.shortTitle}`
+            });
+          } catch (_) {}
+        }
+      }
+      loadChapter(nextIdx);
+    });
+
+    el.btnToggleComplete.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const targetCompleted = !appState.completed[ch.id];
+      const prevCompleted = Boolean(appState.completed[ch.id]);
+
+      appState.completed[ch.id] = targetCompleted;
+      const res = await persistProgressToCloud({ promptSignIn: true });
+      if (!res.saved) {
+        appState.completed[ch.id] = prevCompleted;
+        return;
+      }
+
+      if (targetCompleted) {
+        try {
+          await recordLearningHistory({
+            moduleId: MODULE_ID,
+            chapterId: ch.id,
+            chapterTitle: `Modul 04 · Bab ${ch.num}: ${ch.shortTitle}`,
+            actionType: "chapter_completed",
+            note: `Menandai selesai Bab ${ch.num}: ${ch.shortTitle}`
+          });
+        } catch (_) {}
+      }
+
+      el.btnToggleComplete.textContent = appState.completed[ch.id]
+        ? "✓ Bab Selesai (Batalkan)"
+        : "Tandai Bab Selesai";
+      renderSidebar();
+    });
+
+    el.btnSignInSidebar.addEventListener("click", async () => {
+      hideAuthBanner();
+      const res = await signInWithGoogle();
+      handleAuthResultError(res);
+    });
+
+    el.btnSignOutSidebar.addEventListener("click", () => signOutUser());
+
+    const openModal = () => el.cheatsheetModal.classList.add("open");
+    const closeModal = () => el.cheatsheetModal.classList.remove("open");
+    el.btnCheatsheet.addEventListener("click", openModal);
+    el.btnCheatsheetMobile.addEventListener("click", openModal);
+    el.btnCloseModal.addEventListener("click", closeModal);
+    el.cheatsheetModal.addEventListener("click", (e) => { if (e.target === el.cheatsheetModal) closeModal(); });
+
+    el.btnTheme.addEventListener("click", () => applyTheme(appState.theme === "dark" ? "light" : "dark"));
+
+    const openMobileDrawer = () => { el.sidebar.classList.add("open"); el.drawerBackdrop.classList.add("open"); };
+    const closeMobileDrawer = () => { el.sidebar.classList.remove("open"); el.drawerBackdrop.classList.remove("open"); };
+    el.btnMenu.addEventListener("click", openMobileDrawer);
+    el.drawerBackdrop.addEventListener("click", closeMobileDrawer);
+
+    function resolveChapterFromHash() {
+      const hash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+      if (!hash) return null;
+      const found = CHAPTERS.findIndex((c) => c.id === hash);
+      return found >= 0 ? found : null;
+    }
+
+    window.addEventListener("hashchange", () => {
+      const hIdx = resolveChapterFromHash();
+      if (hIdx !== null && hIdx !== currentChapterIdx) loadChapter(hIdx);
+    });
+
+    subscribeAuth((user) => {
+      if (unsubProgress) { unsubProgress(); unsubProgress = null; }
+      currentUser = user;
+      renderAccountBox();
+
+      if (!user) {
+        hasLoadedInitialCloudProgress = false;
+        appState.completed = {};
+        el.btnToggleComplete.textContent = "Tandai Bab Selesai";
+        renderSidebar();
+        return;
+      }
+
+      hideAuthBanner();
+      unsubProgress = subscribeModuleProgress(
+        user.uid,
+        MODULE_ID,
+        (docData) => {
+          const nextCompleted = {};
+          if (docData && Array.isArray(docData.completedChapters)) {
+            docData.completedChapters.forEach((cid) => { nextCompleted[cid] = true; });
+          }
+          appState.completed = nextCompleted;
+
+          if (!hasLoadedInitialCloudProgress && docData && docData.lastChapterId && resolveChapterFromHash() === null) {
+            const savedIdx = CHAPTERS.findIndex((c) => c.id === docData.lastChapterId);
+            if (savedIdx >= 0 && savedIdx !== currentChapterIdx) {
+              hasLoadedInitialCloudProgress = true;
+              loadChapter(savedIdx, { syncCloud: false });
+              return;
+            }
+          }
+          hasLoadedInitialCloudProgress = true;
+
+          const ch = CHAPTERS[currentChapterIdx];
+          el.btnToggleComplete.textContent = appState.completed[ch.id]
+            ? "✓ Bab Selesai (Batalkan)"
+            : "Tandai Bab Selesai";
+          renderSidebar();
+        },
+        (err) => showAuthBanner("Gagal menyinkronkan progres: " + err.message)
+      );
+    });
+
+    // Initial render
+    applyTheme(readSavedTheme());
+    const initialIdx = resolveChapterFromHash();
+    loadChapter(initialIdx !== null ? initialIdx : 0, { syncCloud: false });
+  </script>
+</body>
+</html>
