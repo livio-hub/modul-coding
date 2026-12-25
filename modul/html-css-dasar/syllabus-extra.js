@@ -154,6 +154,17 @@ ul, ol { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6; }
         options: ["href", "alt", "placeholder", "target"],
         answer: 1,
         explain: "Atribut alt menyediakan deskripsi teks alternatif demi aksesibilitas dan kejelasan saat gambar tidak tampil."
+      },
+      {
+        "q": "Mengapa sebaiknya hanya ada satu tag <h1> utama di sebuah halaman HTML?",
+        "options": [
+          "Browser melarang lebih dari satu <h1>",
+          "Menjaga hierarki judul tetap jelas untuk aksesibilitas (screen reader) dan mesin pencari",
+          "Tag <h2> tidak bisa diberi CSS",
+          "Agar ukuran huruf lebih kecil"
+        ],
+        "answer": 1,
+        "explain": "Satu <h1> menandai topik utama halaman, diikuti <h2> dan <h3> untuk subbagiannya."
       }
     ]
   },
@@ -322,6 +333,17 @@ footer { border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px; }`
         options: ["class dan name", "for dan id", "type dan value", "href dan target"],
         answer: 1,
         explain: "Nilai atribut 'for' pada <label> harus sama persis dengan nilai atribut 'id' pada <input>."
+      },
+      {
+        "q": "Atribut HTML apa yang mencegah form dikirim jika kolom wajib masih kosong tanpa menulis JavaScript?",
+        "options": [
+          "placeholder",
+          "required",
+          "readonly",
+          "checked"
+        ],
+        "answer": 1,
+        "explain": "Atribut required mengaktifkan validasi bawaan browser secara otomatis."
       }
     ]
   },
@@ -455,6 +477,17 @@ footer strong { color: #2dd4bf; }`
         ],
         answer: 1,
         explain: "CSS Variables mempermudah konsistensi warna dan pembuatan mode Terang/Gelap."
+      },
+      {
+        "q": "Properti CSS apa yang membuat perubahan warna background saat :hover terasa halus dan tidak patah?",
+        "options": [
+          "display",
+          "transition",
+          "position",
+          "overflow"
+        ],
+        "answer": 1,
+        "explain": "transition (misalnya transition: background 0.18s ease) menganimasikan perubahan properti secara halus."
       }
     ]
   },
@@ -565,6 +598,17 @@ p { margin: 0; font-size: 12px; color: #64748b; }
         options: ["margin", "padding", "outline", "z-index"],
         answer: 1,
         explain: "Padding berada di dalam border dan ikut terisi background tombol, sehingga sangat cocok untuk mengatur ukuran tombol."
+      },
+      {
+        "q": "Bagaimana cara paling umum menengahkan kontainer blok yang memiliki max-width: 600px secara horizontal?",
+        "options": [
+          "padding: auto",
+          "margin: 0 auto",
+          "text-align: middle",
+          "float: center"
+        ],
+        "answer": 1,
+        "explain": "margin: 0 auto membagi ruang kosong kiri dan kanan secara sama rata pada elemen blok berlebar tertentu."
       }
     ]
   },
@@ -691,6 +735,17 @@ strong { color: #0f766e; font-size: 15px; }`
         ],
         answer: 1,
         explain: "Pola auto-fit + minmax() adalah teknik favorit desain responsif modern karena sering kali bahkan tak butuh media query."
+      },
+      {
+        "q": "Kapan sebaiknya memilih CSS Grid dibanding Flexbox?",
+        "options": [
+          "Saat hanya menata satu baris tombol",
+          "Saat menyusun tata letak 2 dimensi (baris dan kolom sekaligus seperti galeri kartu atau dashboard)",
+          "Saat ingin memberi warna teks",
+          "Flexbox sudah tidak boleh dipakai"
+        ],
+        "answer": 1,
+        "explain": "Flexbox unggul untuk 1 dimensi (baris atau kolom); CSS Grid unggul untuk grid 2 dimensi."
       }
     ]
   },
@@ -839,6 +894,17 @@ h1 { margin: 0 0 12px; font-size: 22px; color: #0f172a; }
         ],
         answer: 1,
         explain: "width: 100% + max-width membuat elemen menyusut mulus di layar sempit dan tetap terukur di layar lebar."
+      },
+      {
+        "q": "Apa fungsi tag <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"> di <head>?",
+        "options": [
+          "Mengubah warna tema HP",
+          "Memastikan lebar halaman menyesuaikan layar ponsel sehingga @media query bekerja akurat",
+          "Mempercepat koneksi internet",
+          "Menonaktifkan zoom di desktop"
+        ],
+        "answer": 1,
+        "explain": "Tanpa meta viewport, browser ponsel akan mengecilkan tampilan desktop dan mengabaikan breakpoint mobile."
       }
     ]
   }

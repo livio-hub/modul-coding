@@ -37,7 +37,7 @@ modul-coding/
 Setiap bab kini mengikuti standar **Silabus Kuliah Praktik (RPS + Bootcamp)**: Target & Capaian Praktik, kotak **Kesalahan Umum vs Praktik Benar (*Debugging*)**, 3–4 studi kasus Lab interaktif, **Latihan Bertingkat 3 Level** (`Dasar`, `Menengah`, `Proyek Mini`) lengkap dengan petunjuk & solusi tiap level, serta **4 soal evaluasi analitis**.
 
 1. **Modul 01 — Algoritma & Logika Dasar** (`modul/dasar-logika/`)
-   - 6 bab + **Lab Pseudocode Bahasa Indonesia** (26 preset studi kasus & debugging, 18 latihan bertingkat, 22 soal evaluasi).
+   - 6 bab + **Lab Pseudocode Bahasa Indonesia** (26 preset studi kasus & debugging, 18 latihan bertingkat, 24 soal evaluasi).
 2. **Modul 02 — HTML & CSS Dasar** (`modul/html-css-dasar/`)
    - 6 bab + **Live Studio HTML & CSS** mode **Desktop** dan **HP (340px)** (studi kasus UI nyata, 18 latihan bertingkat, 24 soal evaluasi).
 3. **Modul 03 — JavaScript Praktis untuk Web** (`modul/javascript-praktis/`)

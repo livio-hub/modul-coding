@@ -179,12 +179,12 @@ function injectEnhancerStyles() {
   document.head.appendChild(style);
 }
 
-function buildTargetHtml(extra) {
+function buildTargetHtml(extra, levelCount, quizCount) {
   if (!extra || !extra.outcomes || extra.outcomes.length === 0) return "";
   const pills = [
     extra.duration ? `<span class="rps-pill">Estimasi ${escapeHtml(extra.duration)}</span>` : "",
     extra.focus ? `<span class="rps-pill">Fokus: ${escapeHtml(extra.focus)}</span>` : "",
-    `<span class="rps-pill">3 Level Latihan · 4 Soal Evaluasi</span>`
+    `<span class="rps-pill">${levelCount} Level Latihan · ${quizCount} Soal Evaluasi</span>`
   ].filter(Boolean).join("");
 
   return `
@@ -242,17 +242,12 @@ export function applySyllabusEnrichment(chapters, extraByChapterId, kind) {
     const extra = extraByChapterId[ch.id];
     if (!extra) continue;
 
-    // 1. Prepend Target Card + Append Pitfalls Card
-    const targetHtml = buildTargetHtml(extra);
-    const pitfallsHtml = buildPitfallsHtml(extra);
-    ch.materialHtml = `${targetHtml}\n${ch.materialHtml}\n${pitfallsHtml}`;
-
-    // 2. Append extra studio presets
+    // 1. Append extra studio presets
     if (Array.isArray(extra.presets) && extra.presets.length > 0) {
       ch.presets = [...(ch.presets || []), ...extra.presets];
     }
 
-    // 3. Build 3-tier challenges (Level 1 = existing base challenge, Level 2 & 3 = extra)
+    // 2. Build 3-tier challenges (Level 1 = existing base challenge, Level 2 & 3 = extra)
     const baseLevel = {
       level: 1,
       badge: "Level 1 · Dasar",
@@ -281,7 +276,7 @@ export function applySyllabusEnrichment(chapters, extraByChapterId, kind) {
 
     ch.tieredChallenges = [baseLevel, ...extraLevels];
 
-    // 4. Append extra quiz questions with module's expected explanation field
+    // 3. Append extra quiz questions with module's expected explanation field
     if (Array.isArray(extra.quiz) && extra.quiz.length > 0) {
       const normalizedQuiz = extra.quiz.map((q) => {
         const text = q.explanation ?? q.explain ?? "";
@@ -292,6 +287,11 @@ export function applySyllabusEnrichment(chapters, extraByChapterId, kind) {
       });
       ch.quiz = [...(ch.quiz || []), ...normalizedQuiz];
     }
+
+    // 4. Prepend Target Card (using exact computed counts) + Append Pitfalls Card
+    const targetHtml = buildTargetHtml(extra, ch.tieredChallenges.length, (ch.quiz || []).length);
+    const pitfallsHtml = buildPitfallsHtml(extra);
+    ch.materialHtml = `${targetHtml}\n${ch.materialHtml}\n${pitfallsHtml}`;
   }
 }
 

@@ -117,6 +117,17 @@ console.log(\`Total Jam : \${totalJam} jam (\${totalMenit} menit)\`);`,
         ],
         answer: 1,
         explain: "Memakai const secara default mencegah perubahan nilai tak sengaja dan membuat kode lebih mudah dibaca."
+      },
+      {
+        "q": "Apa hasil dari ekspresi JavaScript: Number(\"12000\") + 3000?",
+        "options": [
+          "\"120003000\"",
+          "15000",
+          "NaN",
+          "Error"
+        ],
+        "answer": 1,
+        "explain": "Number(\"12000\") mengubah string menjadi angka 12000 sehingga penjumlahan menghasilkan 15000."
       }
     ]
   },
@@ -231,6 +242,17 @@ for (const nominal of pesanan) {
         ],
         answer: 1,
         explain: "Early return membuat alur validasi rata ke kiri, mudah dibaca, dan lebih sedikit bug."
+      },
+      {
+        "q": "Manakah perbandingan yang bernilai FALSE di JavaScript?",
+        "options": [
+          "5 === 5",
+          "\"5\" == 5",
+          "\"5\" === 5",
+          "10 !== 5"
+        ],
+        "answer": 2,
+        "explain": "Operator === memeriksa nilai sekaligus tipe data: string \"5\" tidak sama tipenya dengan angka 5."
       }
     ]
   },
@@ -361,6 +383,17 @@ console.log(\`TOTAL: Rp\${grandTotal.toLocaleString("id-ID")}\`);`,
         options: ["[2, 10, 100]", "[10, 100, 2]", "[100, 10, 2]", "Error"],
         answer: 1,
         explain: "Secara bawaan .sort() mengurutkan sebagai string abjad ('10', '100', '2'). Untuk angka, wajib tulis .sort((a, b) => a - b)!"
+      },
+      {
+        "q": "Method array apa yang mengembalikan hanya SATU elemen pertama yang memenuhi syarat (bukan array)?",
+        "options": [
+          ".filter()",
+          ".find()",
+          ".map()",
+          ".forEach()"
+        ],
+        "answer": 1,
+        "explain": ".find() mengembalikan item pertama yang cocok (atau undefined jika tidak ada), sedangkan .filter() mengembalikan array."
       }
     ]
   },
@@ -495,6 +528,17 @@ ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
         options: ["undefined", "false", "null", "Array kosong []"],
         answer: 2,
         explain: "querySelector mengembalikan null jika tidak ada elemen yang cocok, sehingga mencoba mengakses .textContent padanya akan memicu TypeError."
+      },
+      {
+        "q": "Method mana yang dipakai untuk menyalakan/mematikan satu class CSS pada elemen DOM secara bergantian?",
+        "options": [
+          "el.classList.toggle(\"aktif\")",
+          "el.style.switch(\"aktif\")",
+          "el.textContent.toggle(\"aktif\")",
+          "el.setAttribute(\"toggle\")"
+        ],
+        "answer": 0,
+        "explain": "classList.toggle() menambah class jika belum ada, dan menghapusnya jika sudah ada."
       }
     ]
   },
@@ -637,6 +681,17 @@ li { padding: 8px 11px; background: #fff; border: 1px solid #e2e8f0; border-radi
         options: ["submit", "input", "load", "resize"],
         answer: 1,
         explain: "Event 'input' langsung terpanggil pada setiap perubahan isi kolom ketikan (termasuk mengetik, menghapus, atau paste)."
+      },
+      {
+        "q": "Apa yang terjadi jika kita lupa memanggil e.preventDefault() pada event submit sebuah <form>?",
+        "options": [
+          "Form tidak bisa diketik",
+          "Browser memuat ulang halaman secara bawaan sehingga state JavaScript hilang",
+          "Console.log berhenti bekerja",
+          "CSS halaman terhapus"
+        ],
+        "answer": 1,
+        "explain": "e.preventDefault() menghentikan perilaku reload bawaan browser agar JavaScript bisa memproses form secara mulus."
       }
     ]
   },
@@ -862,6 +917,17 @@ h3 { margin: 0 0 10px; font-size: 16px; }
         ],
         answer: 1,
         explain: "Validasi input di awal menjaga integritas state dan pengalaman pengguna."
+      },
+      {
+        "q": "Jika sebuah aplikasi To-Do menyaring tampilan memakai tombol \"Belum Selesai\", bagaimana cara terbaik melakukannya?",
+        "options": [
+          "Menghapus permanen item selesai dari array asli",
+          "Menyimpan mode filter di state lalu menyaring dengan .filter() saat render() tanpa menghapus data asli",
+          "Membuat 2 halaman HTML terpisah",
+          "Menyembunyikan seluruh halaman"
+        ],
+        "answer": 1,
+        "explain": "Menyaring saat render() menjaga data asli tetap utuh saat pengguna kembali memilih filter \"Semua\"."
       }
     ]
   }

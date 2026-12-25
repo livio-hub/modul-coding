@@ -609,6 +609,17 @@ TAMPILKAN "Selisih   : " + (tertinggi - rata)`
         ],
         answer: 1,
         explain: "Menyatukan logika di satu fungsi mencegah bug lupa memperbarui salinan kode di tempat lain."
+      },
+      {
+        q: "Apa yang terjadi pada baris perintah yang ditulis tepat SETELAH baris KEMBALIKAN di dalam sebuah fungsi?",
+        options: [
+          "Dijalankan dua kali",
+          "Tidak pernah dijalankan karena fungsi langsung keluar saat menemui KEMBALIKAN",
+          "Otomatis dipindahkan ke bagian atas program",
+          "Menghapus nilai yang dikembalikan"
+        ],
+        answer: 1,
+        explain: "Perintah KEMBALIKAN (return) langsung menghentikan eksekusi fungsi dan mengirim nilainya kembali ke pemanggil."
       }
     ]
   },
@@ -769,6 +780,12 @@ TAMPILKAN "Peringkat #1    : " + juaraNama + " (" + juaraSkor + ")"`
         ],
         answer: 1,
         explain: "Setelah menguasai pola berpikir algoritmik di Modul 01, berpindah ke JavaScript atau Python jauh lebih cepat!"
+      },
+      {
+        q: "Saat saldo ATM Rp500.000 dan pengguna menarik Rp500.000, operator perbandingan mana yang paling tepat untuk mengizinkan penarikan?",
+        options: ["tarik < saldo", "tarik <= saldo", "tarik > saldo", "tarik != saldo"],
+        answer: 1,
+        explain: "Dengan tarik <= saldo, penarikan tepat sejumlah sisa saldo (Rp500.000) tetap diizinkan dan saldo akhir menjadi 0."
       }
     ]
   }
