@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 03: JavaScript Praktis untuk Web — Modul Coding</title>
+  <meta name="description" content="Modul pembelajaran interaktif JavaScript Praktis untuk Web: variabel modern, fungsi, array & object, manipulasi DOM, event interaktif, dan proyek mini To-Do App." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Modul 03: JavaScript Praktis untuk Web — Modul Coding" />
+  <meta property="og:description" content="Menerjemahkan logika algoritma ke JavaScript nyata: manipulasi DOM, event interaktif, hingga membangun aplikasi mini langsung di browser." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3E%7B %7D%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-subtle: #efede7;
+      --surface-code: #171b21;
+      --surface-code-gutter: #12161b;
+      --border: #e2dfd7;
+      --border-strong: #cbc6ba;
+      --text: #1c2026;
+      --text-muted: #5a6270;
+      --text-code: #e6edf3;
+      --text-code-muted: #7d8590;
+      --accent: #0f766e;
+      --accent-hover: #0d625b;
+      --accent-soft: #e6f4f1;
+      --accent-ink: #ffffff;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(20, 24, 30, 0.05);
+      --shadow-md: 0 6px 20px rgba(20, 24, 30, 0.07);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sidebar-w: 280px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111418;
+      --surface: #181c22;
+      --surface-subtle: #20262f;
+      --surface-code: #0e1116;
+      --surface-code-gutter: #0a0d11;
+      --border: #2a313c;
+      --border-strong: #3b4454;
+      --text: #e8ecf2;
+      --text-muted: #98a3b3;
+      --text-code: #e6edf3;
+      --text-code-muted: #6e7781;
+      --accent: #2dd4bf;
+      --accent-hover: #14b8a6;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-ink: #0a1414;
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .sidebar-header {
+      padding: 22px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.25; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .progress-box {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .account-box {
+      margin-top: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+    }
+
+    .account-row { display: flex; align-items: center; gap: 8px; }
+
+    .account-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .account-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .account-info { min-width: 0; flex: 1; }
+    .account-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-sub { font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .nav-list { padding: 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-item:hover { background: var(--surface-subtle); }
+    .nav-item.active { background: var(--accent-soft); }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .nav-item.active .nav-num { background: var(--accent); color: var(--accent-ink); }
+    .nav-item.done .nav-num { background: var(--success-soft); color: var(--success); }
+
+    .nav-text { min-width: 0; flex: 1; }
+    .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--text); }
+    .nav-item.active .nav-title { color: var(--accent); }
+    .nav-desc { font-size: 12px; color: var(--text-muted); line-height: 1.35; margin-top: 2px; }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Mobile Topbar */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 28;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    /* Main Content */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .content-wrap {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    .auth-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .auth-banner.show { display: flex; }
+
+    .chapter-header {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chapter-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .chapter-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    .chapter-lead { margin: 0; color: var(--text-muted); font-size: 15.5px; max-width: 72ch; }
+
+    .section-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+    .card p { margin: 0 0 10px; }
+    .card p:last-child { margin-bottom: 0; }
+
+    .callout {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 14px;
+      margin: 14px 0 4px;
+      font-size: 14px;
+    }
+
+    .callout.warn {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .concept-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .concept-tile-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .concept-tile-body { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+
+    /* Live JS + DOM Studio */
+    .studio {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .studio-header {
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .studio-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .studio-title { font-weight: 700; font-size: 14px; }
+
+    .preset-select {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .studio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.05fr);
+      min-height: 410px;
+    }
+
+    .editor-pane {
+      background: var(--surface-code);
+      color: var(--text-code);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .code-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-code-gutter);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 10px;
+      overflow-x: auto;
+    }
+
+    .code-tab-group { display: flex; gap: 4px; }
+
+    .code-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-code-muted);
+      padding: 9px 11px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .code-tab.active {
+      color: #2dd4bf;
+      border-bottom-color: #2dd4bf;
+    }
+
+    .editor-area {
+      display: flex;
+      flex: 1;
+      min-height: 320px;
+      max-height: 430px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .editor-gutter {
+      background: var(--surface-code-gutter);
+      color: var(--text-code-muted);
+      padding: 14px 10px;
+      text-align: right;
+      user-select: none;
+      min-width: 40px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .gutter-line {
+      height: 21.5px;
+      line-height: 21.5px;
+      font-size: 11.5px;
+      padding-right: 4px;
+    }
+
+    .code-textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 320px;
+      background: transparent;
+      color: var(--text-code);
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 21.5px;
+      white-space: pre;
+      overflow-x: auto;
+      overflow-y: hidden;
+      tab-size: 2;
+    }
+
+    .editor-footer {
+      padding: 8px 14px;
+      background: var(--surface-code-gutter);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-code-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Right Output Pane: Preview + Console */
+    .output-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .output-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 0 10px;
+      gap: 8px;
+    }
+
+    .output-tab-group { display: flex; gap: 4px; }
+
+    .output-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .output-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .preview-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+      background: var(--surface-subtle);
+      padding: 10px;
+    }
+
+    .preview-frame {
+      width: 100%;
+      flex: 1;
+      min-height: 205px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+    }
+
+    .console-box {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 150px;
+      max-height: 210px;
+    }
+
+    .console-box.expanded {
+      flex: 1;
+      border-top: none;
+      max-height: 410px;
+    }
+
+    .console-head {
+      padding: 6px 12px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .console-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .console-line {
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      gap: 8px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .console-line:last-child { border-bottom: none; }
+    .console-line.error { color: var(--danger); }
+    .console-line.warn { color: var(--amber); }
+
+    .console-prompt {
+      color: var(--accent);
+      font-weight: 700;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .console-line.error .console-prompt { color: var(--danger); }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      padding: 12px 4px;
+    }
+
+    /* Challenge Box */
+    .challenge-box {
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+    }
+
+    .challenge-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .challenge-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+    }
+
+    .challenge-text { font-size: 13.5px; margin: 0; }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      display: none;
+    }
+    .hint-box.open { display: block; }
+
+    /* Mini Quiz */
+    .quiz-q { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .quiz-q:last-child { border-bottom: none; padding-bottom: 0; }
+    .quiz-prompt { font-weight: 600; font-size: 14.5px; margin-bottom: 10px; }
+    .quiz-options { display: grid; gap: 8px; }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    .quiz-opt:hover { background: var(--surface-subtle); }
+    .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); font-weight: 600; }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 13px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-soft); color: var(--success); }
+    .quiz-feedback.no { background: var(--danger-soft); color: var(--danger); }
+
+    .chapter-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    /* Cheat Sheet Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 20, 0.55);
+      z-index: 50;
+      padding: 20px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 780px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      padding: 22px 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-subtle); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    td code { font-family: var(--font-mono); font-size: 12.5px; }
+
+    @media (max-width: 960px) {
+      .studio-grid { grid-template-columns: 1fr; }
+      .editor-pane { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .content-wrap { padding: 20px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Daftar Bab Modul 03">
+      <div class="sidebar-header">
+        <a href="../../index.html" style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-muted); text-decoration:none; margin-bottom:10px;">← Kembali ke Semua Modul</a>
+        <div class="brand">
+          <div class="brand-mark">JS</div>
+          <div>
+            <div class="brand-title">JavaScript Praktis</div>
+            <div class="brand-sub">Modul 03 · Web Interaktif</div>
+          </div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span>Progres Modul 03</span>
+            <span id="progressLabel">0 / 6 Bab</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="account-box" id="accountBox">
+          <div id="accountSignedOut">
+            <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">
+              Masuk dengan akun Google agar progres &amp; riwayat belajar tersimpan permanen.
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSignInSidebar" style="width:100%;">Masuk dengan Google</button>
+          </div>
+          <div id="accountSignedIn" style="display:none;">
+            <div class="account-row">
+              <div class="account-avatar" id="sidebarAvatar">U</div>
+              <div class="account-info">
+                <div class="account-name" id="sidebarUserName">Pengguna</div>
+                <div class="account-sub" id="sidebarUserEmail">Tersinkronisasi</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnSignOutSidebar" style="padding:4px 8px; font-size:11.5px;">Keluar</button>
+            </div>
+            <a href="../../admin/index.html" id="sidebarAdminLink" class="btn btn-sm" style="display:none; width:100%; margin-top:8px;">Buka Menu Admin</a>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-sm" id="btnCheatsheet" style="flex:1;">Kamus JS &amp; DOM</button>
+        <button type="button" class="btn btn-sm" id="btnTheme" title="Ganti tema terang/gelap">Gelap</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <header class="mobile-topbar">
+        <button type="button" class="btn btn-sm" id="btnMenu">Menu Bab</button>
+        <strong style="font-size:14px;" id="mobileTitle">JavaScript Praktis</strong>
+        <button type="button" class="btn btn-sm" id="btnCheatsheetMobile">Kamus</button>
+      </header>
+
+      <div class="content-wrap">
+        <div class="auth-banner" id="authBanner" role="alert">
+          <span id="authBannerText"></span>
+          <a class="btn btn-primary btn-sm" id="authOpenBrowserLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Buka di Browser untuk Masuk</a>
+        </div>
+
+        <header class="chapter-header">
+          <div class="chapter-kicker" id="chapterKicker">Modul 03 · Bab 1 dari 6</div>
+          <h1 id="chapterTitle">Memuat...</h1>
+          <p class="chapter-lead" id="chapterLead"></p>
+        </header>
+
+        <!-- Reading Material -->
+        <section class="section-grid" id="chapterMaterial"></section>
+
+        <!-- Live JS & DOM Studio -->
+        <section class="studio" aria-label="Live Studio JavaScript dan DOM">
+          <div class="studio-header">
+            <div class="studio-title-group">
+              <span class="studio-title">Live Studio JavaScript &amp; DOM</span>
+              <select class="preset-select" id="presetSelect" aria-label="Pilih contoh latihan"></select>
+            </div>
+            <div class="studio-controls">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRun">▶ Jalankan</button>
+              <button type="button" class="btn btn-sm" id="btnSaveCode" title="Simpan kode JavaScript ke riwayat akun">Simpan Kode</button>
+              <button type="button" class="btn btn-sm" id="btnResetCode" title="Kembalikan kode contoh awal">Reset</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div class="editor-pane">
+              <div class="code-tabs">
+                <div class="code-tab-group" role="tablist">
+                  <button type="button" class="code-tab active" data-lang="js" role="tab">script.js</button>
+                  <button type="button" class="code-tab" data-lang="html" role="tab">index.html</button>
+                  <button type="button" class="code-tab" data-lang="css" role="tab">style.css</button>
+                </div>
+                <span style="font-size:11.5px; color:var(--text-code-muted);">Ctrl+Enter jalankan</span>
+              </div>
+              <div class="editor-area" id="editorArea">
+                <div class="editor-gutter" id="editorGutter" aria-hidden="true"></div>
+                <textarea
+                  id="codeEditor"
+                  class="code-textarea"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  aria-label="Editor kode JavaScript, HTML, atau CSS"
+                ></textarea>
+              </div>
+              <div class="editor-footer">
+                <span>Klik <strong>▶ Jalankan</strong> setelah mengedit kode</span>
+                <span id="lineCountLabel">0 baris</span>
+              </div>
+            </div>
+
+            <div class="output-pane">
+              <div class="output-tabs" role="tablist">
+                <div class="output-tab-group">
+                  <button type="button" class="output-tab active" data-view="split" role="tab">Preview + Konsol</button>
+                  <button type="button" class="output-tab" data-view="console" role="tab">Konsol <span class="tab-badge" id="badgeConsole">0</span></button>
+                  <button type="button" class="output-tab" data-view="preview" role="tab">Preview Penuh</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="btnClearConsole" style="padding:3px 8px; font-size:11px;">Bersihkan</button>
+              </div>
+
+              <div class="preview-box" id="previewBox">
+                <iframe
+                  id="previewFrame"
+                  class="preview-frame"
+                  sandbox="allow-scripts"
+                  title="Pratinjau interaktif JavaScript dan DOM"
+                ></iframe>
+              </div>
+
+              <div class="console-box" id="consoleBox">
+                <div class="console-head">
+                  <span>Output Konsol (console.log)</span>
+                  <span id="consoleStatus">Siap</span>
+                </div>
+                <div class="console-body" id="consoleOutput">
+                  <div class="empty-state">Klik <strong>▶ Jalankan</strong> untuk mengeksekusi kode JavaScript.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="challenge-box">
+            <div class="challenge-header">
+              <span class="challenge-label">Tantangan Praktik</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnToggleHint">Lihat Petunjuk</button>
+                <button type="button" class="btn btn-sm" id="btnLoadSolution">Isi Contoh Jawaban</button>
+              </div>
+            </div>
+            <p class="challenge-text" id="challengeText"></p>
+            <div class="hint-box" id="hintBox"></div>
+          </div>
+        </section>
+
+        <!-- Mini Quiz -->
+        <section class="card" style="margin-bottom:24px;">
+          <h2>Cek Pemahaman</h2>
+          <p style="color:var(--text-muted); font-size:14px; margin-bottom:4px;">
+            Jawab pertanyaan singkat ini untuk memastikan konsep JavaScript bab ini sudah mantap.
+          </p>
+          <div id="quizContainer"></div>
+        </section>
+
+        <!-- Chapter Footer -->
+        <footer class="chapter-footer">
+          <button type="button" class="btn" id="btnPrevChapter">← Bab Sebelumnya</button>
+          <button type="button" class="btn" id="btnToggleComplete">Tandai Bab Selesai</button>
+          <button type="button" class="btn btn-primary" id="btnNextChapter">Bab Berikutnya →</button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Cheat Sheet Modal -->
+  <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle">Kamus Ringkas JavaScript &amp; DOM</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseModal">Tutup</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Konsep</th>
+              <th>Sintaks JavaScript</th>
+              <th>Kegunaan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Variabel</strong></td>
+              <td><code>const nama = "Rani";</code><br /><code>let skor = 0;</code></td>
+              <td><code>const</code> untuk nilai tetap, <code>let</code> untuk nilai yang berubah.</td>
+            </tr>
+            <tr>
+              <td><strong>Template Literal</strong></td>
+              <td><code>`Halo ${nama}, skor: ${skor}`</code></td>
+              <td>Menyisipkan variabel ke dalam teks dengan tanda backtick (<code>`</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Percabangan</strong></td>
+              <td><code>if (nilai &gt;= 75) { ... } else { ... }</code></td>
+              <td>Mengambil keputusan; gunakan <code>===</code> untuk perbandingan ketat.</td>
+            </tr>
+            <tr>
+              <td><strong>Perulangan &amp; Fungsi</strong></td>
+              <td><code>for (let i = 1; i &lt;= 5; i++) { }</code><br /><code>function luas(p, l) { return p * l; }</code></td>
+              <td>Mengulang proses dan membungkus logika agar bisa dipakai ulang.</td>
+            </tr>
+            <tr>
+              <td><strong>Array &amp; Object</strong></td>
+              <td><code>const user = { nama: "Adi", skor: 90 };</code><br /><code>daftar.push(item); daftar.filter(...)</code></td>
+              <td>Menyimpan data terstruktur dan menyaring/mengolah daftar item.</td>
+            </tr>
+            <tr>
+              <td><strong>Pilih &amp; Ubah DOM</strong></td>
+              <td><code>const el = document.querySelector("#judul");</code><br /><code>el.textContent = "Baru";</code><br /><code>el.classList.toggle("aktif");</code></td>
+              <td>Mengambil elemen HTML dan mengubah isi teks atau kelas CSS-nya.</td>
+            </tr>
+            <tr>
+              <td><strong>Event Listener</strong></td>
+              <td><code>btn.addEventListener("click", () =&gt; { ... });</code><br /><code>form.addEventListener("submit", (e) =&gt; { e.preventDefault(); });</code></td>
+              <td>Menjalankan fungsi saat tombol diklik, teks diketik, atau form dikirim.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      subscribeAuth,
+      signInWithGoogle,
+      signOutUser,
+      isAdminUser,
+      subscribeModuleProgress,
+      saveModuleProgress,
+      recordLearningHistory,
+      getStandaloneUrl
+    } from "../../assets/firebase-client.js";
+
+    const MODULE_ID = "javascript-praktis";
+
+    const CHAPTERS = [
+      {
+        id: "bab1",
+        num: 1,
+        shortTitle: "Sintaks Dasar JS",
+        shortDesc: "Variabel const/let, tipe data, template literal & console.log",
+        title: "Dari Pseudocode ke JavaScript: Variabel & Output",
+        lead: "Semua logika yang kamu pelajari di Modul 01 langsung berlaku di JavaScript! Bedanya hanya pada ejaan sintaksnya: SIMPAN menjadi const/let, dan TAMPILKAN menjadi console.log().",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Memilih const vs let</h2>
+            <p>
+              Di JavaScript modern, kita tidak lagi memakai <code class="inline">var</code>. Cukup gunakan dua kata kunci yang jelas:
+            </p>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">const (Tetap) <span class="tag">Utama</span></div>
+                <div class="concept-tile-body">Gunakan secara default jika nilainya tidak akan diganti ulang, misal <code class="inline">const nama = "Rani";</code>.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">let (Bisa Berubah) <span class="tag">Dinamis</span></div>
+                <div class="concept-tile-body">Gunakan untuk nilai yang bertambah/berubah seperti <code class="inline">let skor = 0; skor = skor + 10;</code>.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Template Literal <span class="tag">\`...\${x}\`</span></div>
+                <div class="concept-tile-body">Tanda kutip miring (backtick) memudahkan menggabungkan teks dan variabel tanpa banyak tanda <code class="inline">+</code>.</div>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Tips Praktik:</strong> Klik tombol <strong>▶ Jalankan</strong> di studio bawah untuk melihat hasil <code class="inline">console.log()</code> muncul di panel Output Konsol!
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Variabel & Template Literal",
+            js: `// Bandingkan dengan Modul 01: SIMPAN -> const / let
+const nama = "Rani";
+let skor = 80;
+const sudahLulus = true;
+
+// Tambah skor
+skor = skor + 15;
+
+console.log(\`Halo, \${nama}!\`);
+console.log(\`Skor akhir: \${skor}\`);
+console.log("Status lulus:", sudahLulus);`,
+            html: `<div class="info">
+  <h2>Lihat Output Konsol di Bawah</h2>
+  <p>Bab 1 berfokus pada dasar JavaScript melalui <code>console.log()</code>.</p>
+</div>`,
+            css: `body { font-family: system-ui, sans-serif; padding: 20px; color: #1c2026; }
+.info { background: #e6f4f1; border-left: 4px solid #0f766e; padding: 14px 16px; border-radius: 6px; }
+h2 { margin: 0 0 6px; font-size: 16px; color: #0f766e; }
+p { margin: 0; font-size: 13.5px; color: #334155; }`
+          },
+          {
+            label: "Contoh 2: Kalkulator Diskon JS",
+            js: `const hargaAsli = 120000;
+const diskonPersen = 25;
+
+const potongan = (hargaAsli * diskonPersen) / 100;
+const totalBayar = hargaAsli - potongan;
+
+console.log(\`Harga awal  : Rp\${hargaAsli}\`);
+console.log(\`Diskon \${diskonPersen}% : -Rp\${potongan}\`);
+console.log(\`Total bayar : Rp\${totalBayar}\`);`,
+            html: `<div class="info">
+  <h2>Kalkulator Diskon JavaScript</h2>
+  <p>Ubah nilai <code>hargaAsli</code> atau <code>diskonPersen</code> di tab <code>script.js</code> lalu klik <strong>Jalankan</strong>.</p>
+</div>`,
+            css: `body { font-family: system-ui, sans-serif; padding: 20px; color: #1c2026; }
+.info { background: #f6f5f1; border: 1px solid #e2dfd7; padding: 14px 16px; border-radius: 8px; }
+h2 { margin: 0 0 6px; font-size: 16px; }`
+          }
+        ],
+        challenge: "Buat <code>const harga = 45000</code> dan <code>let jumlah = 3</code>, hitung <code>const total = harga * jumlah</code>, lalu cetak kalimat <code>Total 3 item = Rp135000</code> ke konsol menggunakan template literal (backtick).",
+        hint: "Tulis <code>console.log(\`Total \${jumlah} item = Rp\${total}\`);</code> di tab <strong>script.js</strong> lalu klik <strong>▶ Jalankan</strong>.",
+        solutionJs: `const harga = 45000;
+let jumlah = 3;
+const total = harga * jumlah;
+
+console.log(\`Total \${jumlah} item = Rp\${total}\`);`,
+        solutionHtml: `<div class="info"><h2>Solusi Bab 1</h2><p>Cek hasil perhitungan di Output Konsol.</p></div>`,
+        solutionCss: `body { font-family: system-ui, sans-serif; padding: 20px; } .info { background: #e6f4f1; padding: 14px; border-radius: 8px; }`,
+        quiz: [
+          {
+            q: "Kapan sebaiknya menggunakan kata kunci const dibanding let di JavaScript?",
+            options: [
+              "Saat nilai variabel tidak perlu diubah ulang (default terbaik)",
+              "Hanya untuk menyimpan angka saja",
+              "Saat nilai variabel akan terus berubah di dalam perulangan"
+            ],
+            answer: 0,
+            explain: "Benar! Gunakan const secara default untuk mencegah perubahan tidak sengaja, dan gunakan let hanya ketika nilai memang perlu diubah."
+          }
+        ]
+      },
+
+      {
+        id: "bab2",
+        num: 2,
+        shortTitle: "Logika, Loop & Fungsi JS",
+        shortDesc: "if/else, operator ===, perulangan for, dan arrow function",
+        title: "Percabangan, Perulangan & Fungsi di JavaScript",
+        lead: "Logika JIKA, UNTUK, dan FUNGSI dari Modul 01 kini ditulis dalam sintaks JavaScript yang ringkas menggunakan kurung kurawal { ... }.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Tiga Hal Penting di Logika JavaScript</h2>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">Perbandingan Ketat <span class="tag">=== / !==</span></div>
+                <div class="concept-tile-body">Selalu gunakan tiga sama dengan (<code class="inline">===</code>) agar JavaScript membandingkan nilai <strong>dan</strong> tipe datanya.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Operator Logika <span class="tag">&amp;&amp;  ||  !</span></div>
+                <div class="concept-tile-body"><code class="inline">&amp;&amp;</code> = DAN, <code class="inline">||</code> = ATAU, <code class="inline">!</code> = BUKAN.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">Fungsi Modern <span class="tag">function / =&gt;</span></div>
+                <div class="concept-tile-body">Bisa ditulis <code class="inline">function luas(p, l) { return p * l; }</code> atau ringkas <code class="inline">const luas = (p, l) =&gt; p * l;</code>.</div>
+              </div>
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Fungsi Grade + Loop",
+            js: `function tentukanGrade(nilai) {
+  if (nilai >= 85) {
+    return "A (Sangat Baik)";
+  } else if (nilai >= 75) {
+    return "B (Lulus)";
+  } else {
+    return "C (Perlu Latihan)";
+  }
+}
+
+const daftarNilai = [92, 78, 64, 85];
+
+for (let i = 0; i < daftarNilai.length; i++) {
+  const n = daftarNilai[i];
+  console.log(\`Siswa #\${i + 1}: \${n} -> \${tentukanGrade(n)}\`);
+}`,
+            html: `<div class="info"><h2>Logika &amp; Fungsi JS</h2><p>Perhatikan bagaimana <code>if / else if / else</code> dan <code>for</code> bekerja sama di konsol.</p></div>`,
+            css: `body { font-family: system-ui, sans-serif; padding: 20px; } .info { background: #f6f5f1; border: 1px solid #e2dfd7; padding: 14px; border-radius: 8px; } h2 { margin: 0 0 6px; font-size: 16px; }`
+          }
+        ],
+        challenge: "Buat fungsi <code>cekGenapGanjil(angka)</code> yang mengembalikan <code>\"Genap\"</code> jika <code>angka % 2 === 0</code>, selainnya <code>\"Ganjil\"</code>. Lalu panggil dengan <code>console.log</code> untuk angka <code>8</code> dan <code>15</code>.",
+        hint: "Tulis <code>function cekGenapGanjil(angka) { return angka % 2 === 0 ? \"Genap\" : \"Ganjil\"; }</code> atau pakai <code>if / else</code>.",
+        solutionJs: `function cekGenapGanjil(angka) {
+  if (angka % 2 === 0) {
+    return "Genap";
+  } else {
+    return "Ganjil";
+  }
+}
+
+console.log("8 adalah:", cekGenapGanjil(8));
+console.log("15 adalah:", cekGenapGanjil(15));`,
+        solutionHtml: `<div class="info"><h2>Solusi Bab 2</h2><p>Cek hasil <code>cekGenapGanjil</code> di Output Konsol.</p></div>`,
+        solutionCss: `body { font-family: system-ui, sans-serif; padding: 20px; } .info { background: #e6f4f1; padding: 14px; border-radius: 8px; }`,
+        quiz: [
+          {
+            q: "Mengapa di JavaScript disarankan memakai === daripada == saat membandingkan dua nilai?",
+            options: [
+              "=== membandingkan nilai sekaligus tipe data sehingga menghindari hasil tak terduga (seperti \"5\" == 5)",
+              "=== lebih cepat diketik",
+              "== sudah tidak bisa berjalan di browser"
+            ],
+            answer: 0,
+            explain: "Tepat! \"5\" === 5 bernilai false karena beda tipe (string vs number), membuat kode jauh lebih aman dari bug."
+          }
+        ]
+      },
+
+      {
+        id: "bab3",
+        num: 3,
+        shortTitle: "Array & Object",
+        shortDesc: "Mengelola data nyata dengan object, .push(), .filter(), dan .map()",
+        title: "Array & Object: Struktur Data Inti Aplikasi Web",
+        lead: "Data di aplikasi nyata—seperti daftar produk, profil pengguna, atau daftar tugas—hampir selalu disimpan sebagai Array berisi Object.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Mengenal Object &amp; Metode Array</h2>
+            <p>
+              <strong>Object</strong> menyimpan pasangan <em>kunci: nilai</em> di dalam <code class="inline">{ ... }</code>, contohnya <code class="inline">{ nama: "Buku", harga: 35000 }</code>.
+            </p>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">.push(item)</div>
+                <div class="concept-tile-body">Menambahkan item baru ke bagian akhir array.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">.filter(fn)</div>
+                <div class="concept-tile-body">Membuat array baru berisi hanya item yang memenuhi syarat tertentu.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">.map(fn)</div>
+                <div class="concept-tile-body">Mengubah setiap item dalam array menjadi bentuk baru (misal ambil namanya saja).</div>
+              </div>
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Katalog Produk & Filter",
+            js: `const produk = [
+  { nama: "Buku Algoritma", harga: 45000, tersedia: true },
+  { nama: "Keyboard Mini", harga: 180000, tersedia: true },
+  { nama: "Mouse Pad", harga: 25000, tersedia: false }
+];
+
+// Saring produk yang tersedia saja
+const siapBeli = produk.filter((item) => item.tersedia);
+console.log("Jumlah produk siap beli:", siapBeli.length);
+
+// Hitung total harga produk yang tersedia
+let total = 0;
+siapBeli.forEach((item) => {
+  console.log(\`- \${item.nama}: Rp\${item.harga}\`);
+  total += item.harga;
+});
+console.log(\`Total harga: Rp\${total}\`);`,
+            html: `<div class="info"><h2>Array of Objects</h2><p>Lihat cara <code>.filter()</code> dan <code>.forEach()</code> mengolah data produk di Output Konsol.</p></div>`,
+            css: `body { font-family: system-ui, sans-serif; padding: 20px; } .info { background: #f6f5f1; border: 1px solid #e2dfd7; padding: 14px; border-radius: 8px; } h2 { margin: 0 0 6px; font-size: 16px; }`
+          }
+        ],
+        challenge: "Tambahkan satu produk baru ke array <code>produk</code> memakai <code>produk.push({ nama: \"Stiker Coding\", harga: 15000, tersedia: true })</code> sebelum baris <code>.filter()</code>, lalu jalankan dan perhatikan total barunya!",
+        hint: "Panggil <code>produk.push({ nama: \"Stiker Coding\", harga: 15000, tersedia: true });</code> tepat di bawah deklarasi array <code>produk</code>.",
+        solutionJs: `const produk = [
+  { nama: "Buku Algoritma", harga: 45000, tersedia: true },
+  { nama: "Keyboard Mini", harga: 180000, tersedia: true },
+  { nama: "Mouse Pad", harga: 25000, tersedia: false }
+];
+
+produk.push({ nama: "Stiker Coding", harga: 15000, tersedia: true });
+
+const siapBeli = produk.filter((item) => item.tersedia);
+let total = 0;
+siapBeli.forEach((item) => {
+  console.log(\`- \${item.nama}: Rp\${item.harga}\`);
+  total += item.harga;
+});
+console.log(\`Total harga (\${siapBeli.length} item): Rp\${total}\`);`,
+        solutionHtml: `<div class="info"><h2>Solusi Bab 3</h2><p>Total harga kini mencakup item baru yang ditambahkan dengan <code>.push()</code>.</p></div>`,
+        solutionCss: `body { font-family: system-ui, sans-serif; padding: 20px; } .info { background: #e6f4f1; padding: 14px; border-radius: 8px; }`,
+        quiz: [
+          {
+            q: "Metode array mana yang digunakan untuk menyaring daftar siswa agar hanya menyisakan siswa dengan nilai >= 75?",
+            options: [".push()", ".filter()", ".length"],
+            answer: 1,
+            explain: "Benar! .filter() mengembalikan array baru berisi elemen-elemen yang lolos kondisi tertentu."
+          }
+        ]
+      },
+
+      {
+        id: "bab4",
+        num: 4,
+        shortTitle: "Manipulasi DOM",
+        shortDesc: "Memilih elemen HTML (querySelector) & mengubah tampilan secara dinamis",
+        title: "Manipulasi DOM: Menghubungkan JavaScript ke HTML & CSS",
+        lead: "DOM (Document Object Model) memungkinkan JavaScript membaca, mengubah teks, mengganti warna class CSS, dan menambahkan elemen HTML baru secara langsung di halaman.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Langkah Utama Mengubah Halaman via DOM</h2>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">1. Pilih Elemen <span class="tag">querySelector</span></div>
+                <div class="concept-tile-body"><code class="inline">document.querySelector("#judul")</code> mengambil elemen HTML berdasarkan selektor CSS.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">2. Ubah Teks <span class="tag">.textContent</span></div>
+                <div class="concept-tile-body">Mengganti isi teks elemen dengan aman tanpa merusak struktur HTML.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">3. Ubah Gaya <span class="tag">.classList</span></div>
+                <div class="concept-tile-body">Gunakan <code class="inline">.add()</code>, <code class="inline">.remove()</code>, atau <code class="inline">.toggle()</code> untuk mengaktifkan kelas CSS.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">4. Buat Elemen <span class="tag">createElement</span></div>
+                <div class="concept-tile-body">Buat elemen baru seperti <code class="inline">&lt;li&gt;</code> lalu masukkan dengan <code class="inline">appendChild()</code>.</div>
+              </div>
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Render Daftar Array ke HTML",
+            js: `const judul = document.querySelector("#judul");
+const daftarEl = document.querySelector("#daftar-materi");
+
+judul.textContent = "Target Belajar JavaScript";
+
+const topik = ["Variabel & Fungsi", "Array & Object", "Manipulasi DOM", "Event Interaktif"];
+
+topik.forEach((item, index) => {
+  const li = document.createElement("li");
+  li.textContent = \`\${index + 1}. \${item}\`;
+  daftarEl.appendChild(li);
+});
+
+console.log(\`Berhasil menampilkan \${topik.length} item ke halaman!\`);`,
+            html: `<div class="kartu" id="kartu">
+  <h2 id="judul">Judul Awal</h2>
+  <ul id="daftar-materi"></ul>
+</div>`,
+            css: `body { font-family: system-ui, sans-serif; padding: 20px; background: #f6f5f1; color: #1c2026; }
+.kartu { background: white; border: 1px solid #e2dfd7; border-radius: 12px; padding: 18px; max-width: 380px; }
+.kartu.sorot { border: 2px solid #0f766e; background: #e6f4f1; }
+h2 { margin: 0 0 10px; font-size: 18px; color: #0f766e; }
+ul { margin: 0; padding-left: 18px; }
+li { margin-bottom: 6px; font-size: 14px; }`
+          }
+        ],
+        challenge: "Tambahkan 2 baris di <strong>script.js</strong> untuk memilih <code>#kartu</code> lalu menambahkan class <code>\"sorot\"</code> (<code>kartu.classList.add(\"sorot\")</code>) agar bingkai kartu berubah hijau teal!",
+        hint: "Tulis <code>const kartu = document.querySelector(\"#kartu\");</code> dan <code>kartu.classList.add(\"sorot\");</code> lalu klik <strong>▶ Jalankan</strong>.",
+        solutionJs: `const judul = document.querySelector("#judul");
+const kartu = document.querySelector("#kartu");
+const daftarEl = document.querySelector("#daftar-materi");
+
+judul.textContent = "Target Belajar JavaScript";
+kartu.classList.add("sorot");
+
+const topik = ["Variabel & Fungsi", "Array & Object", "Manipulasi DOM", "Event Interaktif"];
+topik.forEach((item, index) => {
+  const li = document.createElement("li");
+  li.textContent = \`\${index + 1}. \${item}\`;
+  daftarEl.appendChild(li);
+});
+console.log("Kartu berhasil disorot!");`,
+        solutionHtml: `<div class="kartu" id="kartu">
+  <h2 id="judul">Judul Awal</h2>
+  <ul id="daftar-materi"></ul>
+</div>`,
+        solutionCss: `body { font-family: system-ui, sans-serif; padding: 20px; background: #f6f5f1; color: #1c2026; }
+.kartu { background: white; border: 1px solid #e2dfd7; border-radius: 12px; padding: 18px; max-width: 380px; }
+.kartu.sorot { border: 2px solid #0f766e; background: #e6f4f1; }
+h2 { margin: 0 0 10px; font-size: 18px; color: #0f766e; }
+ul { margin: 0; padding-left: 18px; }
+li { margin-bottom: 6px; font-size: 14px; }`,
+        quiz: [
+          {
+            q: "Properti mana yang paling aman untuk mengganti isi teks polos dari sebuah elemen HTML tanpa mengeksekusi tag HTML?",
+            options: ["element.textContent", "element.style", "element.classList"],
+            answer: 0,
+            explain: "Benar! textContent selalu memperlakukan nilai sebagai teks biasa sehingga aman dari masalah keamanan XSS."
+          }
+        ]
+      },
+
+      {
+        id: "bab5",
+        num: 5,
+        shortTitle: "Event Interaktif",
+        shortDesc: "Merespons klik tombol, ketikan input, dan pengiriman form",
+        title: "Event Interaktif: Membuat Halaman Merespons Pengguna",
+        lead: "Dengan addEventListener, halaman web berhenti menjadi statis—tombol bisa menghitung skor, input bisa menyapa secara live, dan form bisa diproses tanpa reload.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Tiga Event yang Paling Sering Digunakan</h2>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">click <span class="tag">Tombol</span></div>
+                <div class="concept-tile-body">Berjalan setiap kali pengguna mengklik tombol atau kartu.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">input <span class="tag">Ketikan Live</span></div>
+                <div class="concept-tile-body">Berjalan seketika setiap kali huruf diketik di dalam kotak input.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">submit <span class="tag">Formulir</span></div>
+                <div class="concept-tile-body">Panggil <code class="inline">event.preventDefault()</code> agar halaman tidak me-reload saat form dikirim.</div>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Coba Langsung:</strong> Klik tombol <strong>+ Tambah</strong> dan <strong>- Kurang</strong> langsung di kotak Preview di sebelah kanan!
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Contoh 1: Penghitung Klik (Counter)",
+            js: `let hitungan = 0;
+
+const angkaEl = document.querySelector("#angka");
+const btnTambah = document.querySelector("#btn-tambah");
+const btnKurang = document.querySelector("#btn-kurang");
+
+function perbaruiTampilan() {
+  angkaEl.textContent = hitungan;
+}
+
+btnTambah.addEventListener("click", () => {
+  hitungan++;
+  perbaruiTampilan();
+  console.log("Tambah ->", hitungan);
+});
+
+btnKurang.addEventListener("click", () => {
+  if (hitungan > 0) {
+    hitungan--;
+    perbaruiTampilan();
+    console.log("Kurang ->", hitungan);
+  }
+});`,
+            html: `<div class="box">
+  <div class="label">Jumlah Klik</div>
+  <div id="angka" class="angka">0</div>
+  <div class="baris">
+    <button id="btn-kurang" class="btn">- Kurang</button>
+    <button id="btn-tambah" class="btn utama">+ Tambah</button>
+    <button id="btn-reset" class="btn">Reset</button>
+  </div>
+</div>`,
+            css: `body { font-family: system-ui, sans-serif; padding: 20px; background: #f6f5f1; color: #1c2026; }
+.box { max-width: 320px; background: white; border: 1px solid #e2dfd7; border-radius: 12px; padding: 20px; text-align: center; }
+.label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #5a6270; }
+.angka { font-size: 42px; font-weight: 800; color: #0f766e; margin: 8px 0 16px; }
+.baris { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.btn { padding: 8px 13px; border-radius: 8px; border: 1px solid #cbc6ba; background: white; font-weight: 600; cursor: pointer; }
+.btn.utama { background: #0f766e; border-color: #0f766e; color: white; }`
+          },
+          {
+            label: "Contoh 2: Sapaan Live (Input Event)",
+            js: `const inputNama = document.querySelector("#input-nama");
+const hasilSapa = document.querySelector("#hasil-sapa");
+
+inputNama.addEventListener("input", (event) => {
+  const teks = event.target.value.trim();
+  hasilSapa.textContent = teks ? \`Halo, \${teks}! Semangat belajar JS!\` : "Ketik namamu di atas...";
+});`,
+            html: `<div class="box">
+  <label for="input-nama">Ketik Namamu:</label>
+  <input id="input-nama" type="text" placeholder="Contoh: Bima" />
+  <p id="hasil-sapa">Ketik namamu di atas...</p>
+</div>`,
+            css: `body { font-family: system-ui, sans-serif; padding: 20px; background: #f6f5f1; }
+.box { max-width: 340px; background: white; border: 1px solid #e2dfd7; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+label { font-size: 13px; font-weight: 700; color: #5a6270; }
+input { padding: 9px 11px; border-radius: 8px; border: 1px solid #cbc6ba; font-size: 14px; }
+p { margin: 4px 0 0; font-weight: 700; color: #0f766e; }`
+          }
+        ],
+        challenge: "Pada <strong>Contoh 1 (Counter)</strong>, tombol <code>#btn-reset</code> sudah ada di HTML tetapi belum berfungsi! Tambahkan <code>addEventListener(\"click\", ...)</code> di <strong>script.js</strong> agar tombol Reset mengembalikan <code>hitungan = 0</code>.",
+        hint: "Pilih <code>const btnReset = document.querySelector(\"#btn-reset\");</code> lalu pasang <code>btnReset.addEventListener(\"click\", () => { hitungan = 0; perbaruiTampilan(); });</code>.",
+        solutionJs: `let hitungan = 0;
+const angkaEl = document.querySelector("#angka");
+const btnTambah = document.querySelector("#btn-tambah");
+const btnKurang = document.querySelector("#btn-kurang");
+const btnReset = document.querySelector("#btn-reset");
+
+function perbaruiTampilan() { angkaEl.textContent = hitungan; }
+
+btnTambah.addEventListener("click", () => { hitungan++; perbaruiTampilan(); });
+btnKurang.addEventListener("click", () => { if (hitungan > 0) { hitungan--; perbaruiTampilan(); } });
+btnReset.addEventListener("click", () => {
+  hitungan = 0;
+  perbaruiTampilan();
+  console.log("Hitungan direset ke 0");
+});`,
+        solutionHtml: `<div class="box">
+  <div class="label">Jumlah Klik</div>
+  <div id="angka" class="angka">0</div>
+  <div class="baris">
+    <button id="btn-kurang" class="btn">- Kurang</button>
+    <button id="btn-tambah" class="btn utama">+ Tambah</button>
+    <button id="btn-reset" class="btn">Reset</button>
+  </div>
+</div>`,
+        solutionCss: `body { font-family: system-ui, sans-serif; padding: 20px; background: #f6f5f1; color: #1c2026; }
+.box { max-width: 320px; background: white; border: 1px solid #e2dfd7; border-radius: 12px; padding: 20px; text-align: center; }
+.label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #5a6270; }
+.angka { font-size: 42px; font-weight: 800; color: #0f766e; margin: 8px 0 16px; }
+.baris { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.btn { padding: 8px 13px; border-radius: 8px; border: 1px solid #cbc6ba; background: white; font-weight: 600; cursor: pointer; }
+.btn.utama { background: #0f766e; border-color: #0f766e; color: white; }`,
+        quiz: [
+          {
+            q: "Apa kegunaan event.preventDefault() di dalam listener submit pada sebuah <form>?",
+            options: [
+              "Mencegah halaman me-reload otomatis agar data form bisa diproses langsung oleh JavaScript",
+              "Menghapus seluruh teks di dalam input",
+              "Menonaktifkan semua tombol di halaman"
+            ],
+            answer: 0,
+            explain: "Benar! Secara bawaan browser me-reload halaman saat form dikirim; preventDefault() membiarkan JavaScript menanganinya secara mulus."
+          }
+        ]
+      },
+
+      {
+        id: "bab6",
+        num: 6,
+        shortTitle: "Proyek Mini Aplikasi Web",
+        shortDesc: "Membangun aplikasi To-Do List & Kalkulator Patungan interaktif",
+        title: "Proyek Mini: Membangun Aplikasi Web Interaktif Utuh",
+        lead: "Selamat! Kamu kini menggabungkan semua ilmu Modul 01, 02, dan 03—Array, Object, Fungsi, HTML/CSS, DOM, dan Event—menjadi aplikasi web nyata yang bisa langsung dipakai.",
+        materialHtml: `
+          <div class="card">
+            <h2>1. Pola Arsitektur Aplikasi Web Sederhana</h2>
+            <p>
+              Hampir semua aplikasi web modern (termasuk React dan Vue) bekerja dengan siklus 3 langkah sederhana yang juga dipakai di proyek bawah ini:
+            </p>
+            <div class="concept-grid">
+              <div class="concept-tile">
+                <div class="concept-tile-title">1. State (Data)</div>
+                <div class="concept-tile-body">Simpan data di array JavaScript, misal <code class="inline">let daftarTugas = [...]</code>.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">2. Render (Tampilan)</div>
+                <div class="concept-tile-body">Buat fungsi <code class="inline">render()</code> yang menggambar ulang daftar HTML sesuai isi state terbaru.</div>
+              </div>
+              <div class="concept-tile">
+                <div class="concept-tile-title">3. Event (Aksi)</div>
+                <div class="concept-tile-body">Saat pengguna tambah/klik/hapus, ubah state-nya lalu panggil <code class="inline">render()</code> lagi!</div>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>Coba Aplikasimu:</strong> Tambahkan tugas baru, klik tugas untuk mencoretnya, atau hapus langsung di kotak Preview! Lalu klik <strong>Simpan Kode</strong> untuk menyimpan karyamu ke akun.
+            </div>
+          </div>
+        `,
+        presets: [
+          {
+            label: "Proyek 1: Aplikasi Daftar Tugas (To-Do)",
+            js: `let tugas = [
+  { teks: "Selesaikan Modul 01 & 02", selesai: true },
+  { teks: "Coba bangun aplikasi To-Do di Modul 03", selesai: false }
+];
+
+const form = document.querySelector("#form-tugas");
+const input = document.querySelector("#input-tugas");
+const listEl = document.querySelector("#list-tugas");
+const ringkasanEl = document.querySelector("#ringkasan");
+
+function render() {
+  listEl.innerHTML = "";
+  const selesaiCount = tugas.filter((t) => t.selesai).length;
+  ringkasanEl.textContent = \`\${selesaiCount} dari \${tugas.length} tugas selesai\`;
+
+  tugas.forEach((item, idx) => {
+    const li = document.createElement("li");
+    li.className = item.selesai ? "item selesai" : "item";
+
+    const span = document.createElement("span");
+    span.textContent = item.teks;
+    span.addEventListener("click", () => {
+      tugas[idx].selesai = !tugas[idx].selesai;
+      render();
+    });
+
+    const btnHapus = document.createElement("button");
+    btnHapus.textContent = "Hapus";
+    btnHapus.className = "hapus";
+    btnHapus.addEventListener("click", () => {
+      tugas.splice(idx, 1);
+      render();
+    });
+
+    li.appendChild(span);
+    li.appendChild(btnHapus);
+    listEl.appendChild(li);
+  });
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const teks = input.value.trim();
+  if (!teks) return;
+  tugas.push({ teks, selesai: false });
+  input.value = "";
+  render();
+  console.log("Tugas ditambahkan:", teks);
+});
+
+render();`,
+            html: `<main class="app">
+  <h1>Daftar Tugas Hari Ini</h1>
+  <p id="ringkasan" class="sub"></p>
+  <form id="form-tugas" class="baris">
+    <input id="input-tugas" type="text" placeholder="Tulis tugas baru..." />
+    <button type="submit" class="btn">Tambah</button>
+  </form>
+  <ul id="list-tugas" class="list"></ul>
+</main>`,
+            css: `* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; padding: 18px; background: #f6f5f1; color: #1c2026; }
+.app { max-width: 400px; background: white; border: 1px solid #e2dfd7; border-radius: 12px; padding: 18px; }
+h1 { margin: 0 0 2px; font-size: 18px; }
+.sub { margin: 0 0 12px; font-size: 12.5px; color: #5a6270; }
+.baris { display: flex; gap: 8px; margin-bottom: 12px; }
+input { flex: 1; padding: 8px 10px; border-radius: 7px; border: 1px solid #cbc6ba; font-size: 13.5px; }
+.btn { padding: 8px 14px; border-radius: 7px; border: none; background: #0f766e; color: white; font-weight: 600; cursor: pointer; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid #e2dfd7; border-radius: 8px; font-size: 13.5px; }
+.item span { cursor: pointer; flex: 1; }
+.item.selesai { background: #dcfce7; border-color: #86efac; }
+.item.selesai span { text-decoration: line-through; color: #15803d; }
+.hapus { background: transparent; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 6px; padding: 3px 8px; font-size: 11.5px; cursor: pointer; }`
+          },
+          {
+            label: "Proyek 2: Kalkulator Patungan (Split Bill)",
+            js: `const inputTotal = document.querySelector("#total");
+const inputOrang = document.querySelector("#orang");
+const hasilEl = document.querySelector("#hasil");
+
+function hitungPatungan() {
+  const total = Number(inputTotal.value) || 0;
+  const orang = Math.max(1, Number(inputOrang.value) || 1);
+  const perOrang = Math.ceil(total / orang);
+  hasilEl.textContent = \`Rp\${perOrang.toLocaleString("id-ID")} / orang\`;
+}
+
+inputTotal.addEventListener("input", hitungPatungan);
+inputOrang.addEventListener("input", hitungPatungan);
+hitungPatungan();`,
+            html: `<main class="app">
+  <h1>Kalkulator Patungan</h1>
+  <div class="field">
+    <label for="total">Total Tagihan (Rp)</label>
+    <input id="total" type="number" value="180000" min="0" />
+  </div>
+  <div class="field">
+    <label for="orang">Jumlah Orang</label>
+    <input id="orang" type="number" value="4" min="1" />
+  </div>
+  <div class="hasil-box">
+    <span>Bayar per orang:</span>
+    <strong id="hasil">Rp45.000 / orang</strong>
+  </div>
+</main>`,
+            css: `* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; padding: 18px; background: #f6f5f1; color: #1c2026; }
+.app { max-width: 340px; background: white; border: 1px solid #e2dfd7; border-radius: 12px; padding: 18px; }
+h1 { margin: 0 0 14px; font-size: 18px; }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+label { font-size: 12.5px; font-weight: 600; color: #5a6270; }
+input { padding: 8px 10px; border-radius: 7px; border: 1px solid #cbc6ba; font-size: 14px; }
+.hasil-box { background: #e6f4f1; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.hasil-box span { font-size: 12px; color: #0f766e; }
+.hasil-box strong { font-size: 20px; color: #0f766e; }`
+          }
+        ],
+        challenge: "Eksperimen kreatif! Modifikasi <strong>Proyek 1 (Aplikasi Daftar Tugas)</strong> agar menampilkan pesan <code>\"Semua tugas selesai! Kerja bagus.\"</code> di <code>#ringkasan</code> ketika seluruh tugas sudah dicoret.",
+        hint: "Di dalam fungsi <code>render()</code>, cek <code>if (tugas.length > 0 && selesaiCount === tugas.length)</code> untuk menampilkan pesan selamat!",
+        solutionJs: `let tugas = [
+  { teks: "Selesaikan Modul 01 & 02", selesai: true },
+  { teks: "Selesaikan Modul 03 JavaScript", selesai: false }
+];
+
+const form = document.querySelector("#form-tugas");
+const input = document.querySelector("#input-tugas");
+const listEl = document.querySelector("#list-tugas");
+const ringkasanEl = document.querySelector("#ringkasan");
+
+function render() {
+  listEl.innerHTML = "";
+  const selesaiCount = tugas.filter((t) => t.selesai).length;
+  if (tugas.length > 0 && selesaiCount === tugas.length) {
+    ringkasanEl.textContent = "Semua tugas selesai! Kerja bagus.";
+  } else {
+    ringkasanEl.textContent = \`\${selesaiCount} dari \${tugas.length} tugas selesai\`;
+  }
+
+  tugas.forEach((item, idx) => {
+    const li = document.createElement("li");
+    li.className = item.selesai ? "item selesai" : "item";
+    const span = document.createElement("span");
+    span.textContent = item.teks;
+    span.addEventListener("click", () => { tugas[idx].selesai = !tugas[idx].selesai; render(); });
+    const btnHapus = document.createElement("button");
+    btnHapus.textContent = "Hapus";
+    btnHapus.className = "hapus";
+    btnHapus.addEventListener("click", () => { tugas.splice(idx, 1); render(); });
+    li.appendChild(span);
+    li.appendChild(btnHapus);
+    listEl.appendChild(li);
+  });
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const teks = input.value.trim();
+  if (!teks) return;
+  tugas.push({ teks, selesai: false });
+  input.value = "";
+  render();
+});
+
+render();`,
+        solutionHtml: `<main class="app">
+  <h1>Daftar Tugas Hari Ini</h1>
+  <p id="ringkasan" class="sub"></p>
+  <form id="form-tugas" class="baris">
+    <input id="input-tugas" type="text" placeholder="Tulis tugas baru..." />
+    <button type="submit" class="btn">Tambah</button>
+  </form>
+  <ul id="list-tugas" class="list"></ul>
+</main>`,
+        solutionCss: `* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; padding: 18px; background: #f6f5f1; color: #1c2026; }
+.app { max-width: 400px; background: white; border: 1px solid #e2dfd7; border-radius: 12px; padding: 18px; }
+h1 { margin: 0 0 2px; font-size: 18px; }
+.sub { margin: 0 0 12px; font-size: 12.5px; color: #0f766e; font-weight: 600; }
+.baris { display: flex; gap: 8px; margin-bottom: 12px; }
+input { flex: 1; padding: 8px 10px; border-radius: 7px; border: 1px solid #cbc6ba; font-size: 13.5px; }
+.btn { padding: 8px 14px; border-radius: 7px; border: none; background: #0f766e; color: white; font-weight: 600; cursor: pointer; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid #e2dfd7; border-radius: 8px; font-size: 13.5px; }
+.item span { cursor: pointer; flex: 1; }
+.item.selesai { background: #dcfce7; border-color: #86efac; }
+.item.selesai span { text-decoration: line-through; color: #15803d; }
+.hapus { background: transparent; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 6px; padding: 3px 8px; font-size: 11.5px; cursor: pointer; }`,
+        quiz: [
+          {
+            q: "Dalam pola State -> Render -> Event, apa yang sebaiknya dilakukan saat pengguna menambahkan tugas baru?",
+            options: [
+              "Tambahkan data ke array state, lalu panggil ulang fungsi render() untuk memperbarui tampilan",
+              "Ubah file CSS secara manual",
+              "Muat ulang seluruh halaman browser"
+            ],
+            answer: 0,
+            explain: "Benar! Memisahkan data (state) dan tampilan (render) membuat aplikasi jauh lebih terstruktur dan mudah dikembangkan."
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       STATE, SANDBOX RUNNER & CLOUD SYNC
+       ========================================================================= */
+
+    let currentUser = null;
+    let unsubProgress = null;
+    let hasLoadedInitialCloudProgress = false;
+    const quizLoggedKeys = new Set();
+
+    const appState = { currentIdx: 0, completed: {}, theme: "light" };
+    let currentChapterIdx = 0;
+    let activeEditorLang = "js";
+    let draftJs = "";
+    let draftHtml = "";
+    let draftCss = "";
+    let currentRunId = 0;
+    let consoleEntries = [];
+
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      sidebar: $("sidebar"),
+      drawerBackdrop: $("drawerBackdrop"),
+      navList: $("navList"),
+      progressLabel: $("progressLabel"),
+      progressFill: $("progressFill"),
+      accountSignedOut: $("accountSignedOut"),
+      accountSignedIn: $("accountSignedIn"),
+      btnSignInSidebar: $("btnSignInSidebar"),
+      btnSignOutSidebar: $("btnSignOutSidebar"),
+      sidebarAvatar: $("sidebarAvatar"),
+      sidebarUserName: $("sidebarUserName"),
+      sidebarUserEmail: $("sidebarUserEmail"),
+      sidebarAdminLink: $("sidebarAdminLink"),
+      authBanner: $("authBanner"),
+      authBannerText: $("authBannerText"),
+      authOpenBrowserLink: $("authOpenBrowserLink"),
+      mobileTitle: $("mobileTitle"),
+      chapterKicker: $("chapterKicker"),
+      chapterTitle: $("chapterTitle"),
+      chapterLead: $("chapterLead"),
+      chapterMaterial: $("chapterMaterial"),
+      presetSelect: $("presetSelect"),
+      codeEditor: $("codeEditor"),
+      editorGutter: $("editorGutter"),
+      lineCountLabel: $("lineCountLabel"),
+      previewBox: $("previewBox"),
+      previewFrame: $("previewFrame"),
+      consoleBox: $("consoleBox"),
+      consoleOutput: $("consoleOutput"),
+      consoleStatus: $("consoleStatus"),
+      badgeConsole: $("badgeConsole"),
+      challengeText: $("challengeText"),
+      hintBox: $("hintBox"),
+      quizContainer: $("quizContainer"),
+      btnRun: $("btnRun"),
+      btnSaveCode: $("btnSaveCode"),
+      btnResetCode: $("btnResetCode"),
+      btnClearConsole: $("btnClearConsole"),
+      btnToggleHint: $("btnToggleHint"),
+      btnLoadSolution: $("btnLoadSolution"),
+      btnPrevChapter: $("btnPrevChapter"),
+      btnNextChapter: $("btnNextChapter"),
+      btnToggleComplete: $("btnToggleComplete"),
+      btnCheatsheet: $("btnCheatsheet"),
+      btnCheatsheetMobile: $("btnCheatsheetMobile"),
+      btnCloseModal: $("btnCloseModal"),
+      cheatsheetModal: $("cheatsheetModal"),
+      btnTheme: $("btnTheme"),
+      btnMenu: $("btnMenu")
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showAuthBanner(message, showExternalLink = false, externalUrl = "") {
+      el.authBannerText.textContent = message;
+      if (showExternalLink) {
+        el.authOpenBrowserLink.href = externalUrl || getStandaloneUrl();
+        el.authOpenBrowserLink.style.display = "inline-flex";
+      } else {
+        el.authOpenBrowserLink.style.display = "none";
+      }
+      el.authBanner.classList.add("show");
+    }
+
+    function hideAuthBanner() { el.authBanner.classList.remove("show"); }
+
+    function handleAuthResultError(res) {
+      if (!res || res.redirected) return;
+      if (res.error) {
+        if (res.needsExternalBrowser) {
+          showAuthBanner(
+            "Jendela masuk Google terblokir oleh pratinjau/popup browser. Buka halaman ini di tab browser penuh untuk masuk.",
+            true,
+            res.standaloneUrl
+          );
+        } else {
+          showAuthBanner("Gagal masuk: " + res.error);
+        }
+      }
+    }
+
+    function renderAccountBox() {
+      if (!currentUser) {
+        el.accountSignedOut.style.display = "block";
+        el.accountSignedIn.style.display = "none";
+        el.sidebarAdminLink.style.display = "none";
+        return;
+      }
+      el.accountSignedOut.style.display = "none";
+      el.accountSignedIn.style.display = "block";
+      el.sidebarAdminLink.style.display = isAdminUser(currentUser) ? "inline-flex" : "none";
+      const name = currentUser.displayName || "Pembelajar";
+      el.sidebarUserName.textContent = name;
+      el.sidebarUserEmail.textContent = currentUser.email || "Tersimpan di akun";
+      if (currentUser.photoURL) {
+        el.sidebarAvatar.innerHTML = `<img src="${escapeHtml(currentUser.photoURL)}" alt="${escapeHtml(name)}" referrerpolicy="no-referrer" />`;
+      } else {
+        el.sidebarAvatar.textContent = name.charAt(0).toUpperCase();
+      }
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", appState.theme);
+      el.btnTheme.textContent = appState.theme === "dark" ? "Terang" : "Gelap";
+      try { window.localStorage.setItem("modul_coding_ui_theme", appState.theme); } catch (_) {}
+    }
+
+    function readSavedTheme() {
+      try { return window.localStorage.getItem("modul_coding_ui_theme") === "dark" ? "dark" : "light"; }
+      catch (_) { return "light"; }
+    }
+
+    function updateProgressUI() {
+      const doneCount = CHAPTERS.filter((c) => appState.completed[c.id]).length;
+      const pct = Math.round((doneCount / CHAPTERS.length) * 100);
+      el.progressLabel.textContent = `${doneCount} / ${CHAPTERS.length} Bab`;
+      el.progressFill.style.width = pct + "%";
+    }
+
+    function renderSidebar() {
+      el.navList.innerHTML = "";
+      CHAPTERS.forEach((ch, idx) => {
+        const isDone = Boolean(appState.completed[ch.id]);
+        const isActive = idx === currentChapterIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-item" + (isActive ? " active" : "") + (isDone ? " done" : "");
+        btn.innerHTML = `
+          <span class="nav-num">${isDone ? "✓" : ch.num}</span>
+          <span class="nav-text">
+            <div class="nav-title">${escapeHtml(ch.shortTitle)}</div>
+            <div class="nav-desc">${escapeHtml(ch.shortDesc)}</div>
+          </span>
+        `;
+        btn.addEventListener("click", () => { loadChapter(idx); closeMobileDrawer(); });
+        el.navList.appendChild(btn);
+      });
+      updateProgressUI();
+    }
+
+    function updateGutter() {
+      const lines = el.codeEditor.value.split("\n").length;
+      const count = Math.max(lines, 14);
+      let html = "";
+      for (let i = 1; i <= count; i++) html += `<div class="gutter-line">${i}</div>`;
+      el.editorGutter.innerHTML = html;
+      el.codeEditor.style.height = (count * 21.5 + 28) + "px";
+      el.lineCountLabel.textContent = `${lines} baris (${activeEditorLang.toUpperCase()})`;
+    }
+
+    function setEditorLang(lang) {
+      activeEditorLang = lang;
+      document.querySelectorAll(".code-tab").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-lang") === lang);
+      });
+      el.codeEditor.value = lang === "js" ? draftJs : (lang === "html" ? draftHtml : draftCss);
+      updateGutter();
+    }
+
+    function setOutputView(view) {
+      document.querySelectorAll(".output-tab").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-view") === view);
+      });
+      el.previewBox.style.display = view === "console" ? "none" : "flex";
+      el.consoleBox.style.display = view === "preview" ? "none" : "flex";
+      el.consoleBox.classList.toggle("expanded", view === "console");
+    }
+
+    function renderConsole() {
+      el.badgeConsole.textContent = String(consoleEntries.length);
+      if (consoleEntries.length === 0) {
+        el.consoleOutput.innerHTML = `<div class="empty-state">Belum ada output <code>console.log()</code>.</div>`;
+        return;
+      }
+      el.consoleOutput.innerHTML = consoleEntries
+        .map((entry) => {
+          const cls = entry.level === "error" ? " error" : (entry.level === "warn" ? " warn" : "");
+          const prompt = entry.level === "error" ? "✕" : "&gt;";
+          return `<div class="console-line${cls}"><span class="console-prompt">${prompt}</span><span>${escapeHtml(entry.text)}</span></div>`;
+        })
+        .join("");
+      el.consoleOutput.scrollTop = el.consoleOutput.scrollHeight;
+    }
+
+    function runSandbox() {
+      currentRunId++;
+      const runId = currentRunId;
+      consoleEntries = [];
+      el.consoleStatus.textContent = "Dijalankan";
+      renderConsole();
+
+      const safeJs = draftJs.replace(/<\/script/gi, "<\\/script");
+      const bridgeScript = `
+        (function() {
+          var runId = ${runId};
+          function fmt(v) {
+            if (typeof v === "string") return v;
+            if (v === null) return "null";
+            if (v === undefined) return "undefined";
+            try { return typeof v === "object" ? JSON.stringify(v) : String(v); }
+            catch (_) { return String(v); }
+          }
+          function send(level, args) {
+            var text = Array.prototype.slice.call(args).map(fmt).join(" ");
+            parent.postMessage({ type: "js-studio-log", runId: runId, level: level, text: text }, "*");
+          }
+          console.log = function() { send("log", arguments); };
+          console.warn = function() { send("warn", arguments); };
+          console.error = function() { send("error", arguments); };
+          window.onerror = function(msg, _src, line) {
+            send("error", [msg + (line ? " (baris " + line + ")" : "")]);
+            return true;
+          };
+          window.addEventListener("unhandledrejection", function(e) {
+            send("error", ["Error async: " + (e.reason && e.reason.message ? e.reason.message : e.reason)]);
+          });
+        })();
+      `;
+
+      const docHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>${draftCss}</style>
+<script>${bridgeScript}<\/script>
+</head>
+<body>
+${draftHtml}
+<script>
+try {
+${safeJs}
+} catch (err) {
+  console.error(err && err.message ? err.message : String(err));
+}
+<\/script>
+</body>
+</html>`;
+
+      el.previewFrame.srcdoc = docHtml;
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== el.previewFrame.contentWindow) return;
+      const data = event.data;
+      if (!data || data.type !== "js-studio-log" || data.runId !== currentRunId) return;
+      consoleEntries.push({ level: data.level || "log", text: String(data.text ?? "") });
+      if (consoleEntries.length > 100) consoleEntries.shift();
+      if (data.level === "error") el.consoleStatus.textContent = "Ada Error";
+      renderConsole();
+    });
+
+    function getCompletedChapterIds() {
+      return CHAPTERS.filter((c) => appState.completed[c.id]).map((c) => c.id);
+    }
+
+    async function persistProgressToCloud({ promptSignIn = false } = {}) {
+      if (!currentUser && !promptSignIn) return { saved: false };
+      const ch = CHAPTERS[currentChapterIdx];
+      try {
+        const res = await saveModuleProgress(MODULE_ID, {
+          lastChapterId: ch.id,
+          completedChapters: getCompletedChapterIds()
+        });
+        if (!res.saved) handleAuthResultError(res);
+        return res;
+      } catch (err) {
+        showAuthBanner("Gagal menyimpan progres ke akun: " + (err.message || err));
+        return { saved: false };
+      }
+    }
+
+    function renderQuiz(ch) {
+      el.quizContainer.innerHTML = "";
+      ch.quiz.forEach((item, qIdx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "quiz-q";
+        wrap.innerHTML = `
+          <div class="quiz-prompt">${qIdx + 1}. ${escapeHtml(item.q)}</div>
+          <div class="quiz-options"></div>
+          <div class="quiz-feedback"></div>
+        `;
+        const optsWrap = wrap.querySelector(".quiz-options");
+        const fb = wrap.querySelector(".quiz-feedback");
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt";
+          btn.textContent = optText;
+          btn.addEventListener("click", async () => {
+            optsWrap.querySelectorAll(".quiz-opt").forEach((b) => b.classList.remove("correct", "wrong"));
+            if (oIdx === item.answer) {
+              btn.classList.add("correct");
+              fb.className = "quiz-feedback show ok";
+              fb.textContent = item.explain;
+              const quizKey = `${ch.id}_q${qIdx}`;
+              if (currentUser && !quizLoggedKeys.has(quizKey)) {
+                quizLoggedKeys.add(quizKey);
+                try {
+                  await recordLearningHistory({
+                    moduleId: MODULE_ID,
+                    chapterId: ch.id,
+                    chapterTitle: `Modul 03 · Bab ${ch.num}: ${ch.shortTitle}`,
+                    actionType: "quiz_passed",
+                    note: `Menjawab benar soal pemahaman #${qIdx + 1}`
+                  });
+                } catch (_) {}
+              }
+            } else {
+              btn.classList.add("wrong");
+              fb.className = "quiz-feedback show no";
+              fb.textContent = "Belum tepat — coba tinjau materi di atas lalu pilih jawaban lain.";
+            }
+          });
+          optsWrap.appendChild(btn);
+        });
+        el.quizContainer.appendChild(wrap);
+      });
+    }
+
+    function loadChapter(idx, { syncCloud = true } = {}) {
+      currentChapterIdx = idx;
+      appState.currentIdx = idx;
+      const ch = CHAPTERS[idx];
+
+      el.mobileTitle.textContent = `Bab ${ch.num}: ${ch.shortTitle}`;
+      el.chapterKicker.textContent = `Modul 03 · Bab ${ch.num} dari ${CHAPTERS.length}`;
+      el.chapterTitle.textContent = ch.title;
+      el.chapterLead.textContent = ch.lead;
+      el.chapterMaterial.innerHTML = ch.materialHtml;
+
+      el.presetSelect.innerHTML = ch.presets
+        .map((p, i) => `<option value="${i}">${escapeHtml(p.label)}</option>`)
+        .join("");
+
+      draftJs = ch.presets[0].js;
+      draftHtml = ch.presets[0].html;
+      draftCss = ch.presets[0].css;
+      setEditorLang("js");
+      runSandbox();
+
+      el.challengeText.innerHTML = ch.challenge;
+      el.hintBox.innerHTML = `<strong>Petunjuk:</strong> ${ch.hint}`;
+      el.hintBox.classList.remove("open");
+      el.btnToggleHint.textContent = "Lihat Petunjuk";
+
+      renderQuiz(ch);
+
+      el.btnPrevChapter.disabled = idx === 0;
+      el.btnNextChapter.textContent = idx === CHAPTERS.length - 1 ? "Selesai & Ulangi Bab 1" : "Bab Berikutnya →";
+      const isDone = Boolean(appState.completed[ch.id]);
+      el.btnToggleComplete.textContent = isDone ? "✓ Bab Selesai (Batalkan)" : "Tandai Bab Selesai";
+
+      renderSidebar();
+      if (window.location.hash !== `#${ch.id}`) {
+        try { window.history.replaceState(null, "", `#${ch.id}`); } catch (_) {}
+      }
+      if (syncCloud && currentUser) {
+        persistProgressToCloud({ promptSignIn: false });
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================================
+       EVENTS
+       ========================================================================= */
+
+    el.presetSelect.addEventListener("change", () => {
+      const p = CHAPTERS[currentChapterIdx].presets[Number(el.presetSelect.value)];
+      if (p) {
+        draftJs = p.js;
+        draftHtml = p.html;
+        draftCss = p.css;
+        setEditorLang(activeEditorLang);
+        runSandbox();
+      }
+    });
+
+    document.querySelectorAll(".code-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setEditorLang(btn.getAttribute("data-lang")));
+    });
+
+    document.querySelectorAll(".output-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setOutputView(btn.getAttribute("data-view")));
+    });
+
+    el.codeEditor.addEventListener("input", () => {
+      if (activeEditorLang === "js") draftJs = el.codeEditor.value;
+      else if (activeEditorLang === "html") draftHtml = el.codeEditor.value;
+      else draftCss = el.codeEditor.value;
+      updateGutter();
+    });
+
+    el.codeEditor.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runSandbox();
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const s = el.codeEditor.selectionStart;
+        const end = el.codeEditor.selectionEnd;
+        const val = el.codeEditor.value;
+        el.codeEditor.value = val.slice(0, s) + "  " + val.slice(end);
+        el.codeEditor.selectionStart = el.codeEditor.selectionEnd = s + 2;
+        if (activeEditorLang === "js") draftJs = el.codeEditor.value;
+        else if (activeEditorLang === "html") draftHtml = el.codeEditor.value;
+        else draftCss = el.codeEditor.value;
+        updateGutter();
+      }
+    });
+
+    el.btnRun.addEventListener("click", runSandbox);
+
+    el.btnClearConsole.addEventListener("click", () => {
+      consoleEntries = [];
+      el.consoleStatus.textContent = "Dibersihkan";
+      renderConsole();
+    });
+
+    el.btnResetCode.addEventListener("click", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const p = ch.presets[Number(el.presetSelect.value)] || ch.presets[0];
+      draftJs = p.js;
+      draftHtml = p.html;
+      draftCss = p.css;
+      setEditorLang(activeEditorLang);
+      runSandbox();
+    });
+
+    el.btnSaveCode.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const combined = `// JavaScript\n${draftJs.trim()}\n\n<!-- HTML -->\n${draftHtml.trim()}`;
+      const origLabel = el.btnSaveCode.textContent;
+      el.btnSaveCode.disabled = true;
+      el.btnSaveCode.textContent = "Menyimpan...";
+      try {
+        const res = await recordLearningHistory({
+          moduleId: MODULE_ID,
+          chapterId: ch.id,
+          chapterTitle: `Modul 03 · Bab ${ch.num}: ${ch.shortTitle}`,
+          actionType: "code_saved",
+          note: `Menyimpan latihan JavaScript di Bab ${ch.num}`,
+          codeSnippet: combined
+        });
+        if (res.saved) {
+          el.btnSaveCode.textContent = "✓ Tersimpan";
+          await persistProgressToCloud({ promptSignIn: false });
+          setTimeout(() => { el.btnSaveCode.textContent = origLabel; }, 1800);
+        } else {
+          handleAuthResultError(res);
+          el.btnSaveCode.textContent = origLabel;
+        }
+      } catch (err) {
+        showAuthBanner("Gagal menyimpan kode: " + (err.message || err));
+        el.btnSaveCode.textContent = origLabel;
+      } finally {
+        el.btnSaveCode.disabled = false;
+      }
+    });
+
+    el.btnToggleHint.addEventListener("click", () => {
+      const open = el.hintBox.classList.toggle("open");
+      el.btnToggleHint.textContent = open ? "Sembunyikan Petunjuk" : "Lihat Petunjuk";
+    });
+
+    el.btnLoadSolution.addEventListener("click", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      draftJs = ch.solutionJs;
+      draftHtml = ch.solutionHtml;
+      draftCss = ch.solutionCss;
+      setEditorLang("js");
+      runSandbox();
+    });
+
+    el.btnPrevChapter.addEventListener("click", () => {
+      if (currentChapterIdx > 0) loadChapter(currentChapterIdx - 1);
+    });
+
+    el.btnNextChapter.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const nextIdx = currentChapterIdx < CHAPTERS.length - 1 ? currentChapterIdx + 1 : 0;
+      if (currentUser) {
+        const wasDone = Boolean(appState.completed[ch.id]);
+        appState.completed[ch.id] = true;
+        if (!wasDone) {
+          try {
+            await recordLearningHistory({
+              moduleId: MODULE_ID,
+              chapterId: ch.id,
+              chapterTitle: `Modul 03 · Bab ${ch.num}: ${ch.shortTitle}`,
+              actionType: "chapter_completed",
+              note: `Menyelesaikan Bab ${ch.num}: ${ch.shortTitle}`
+            });
+          } catch (_) {}
+        }
+      }
+      loadChapter(nextIdx);
+    });
+
+    el.btnToggleComplete.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const targetCompleted = !appState.completed[ch.id];
+      const prevCompleted = Boolean(appState.completed[ch.id]);
+
+      appState.completed[ch.id] = targetCompleted;
+      const res = await persistProgressToCloud({ promptSignIn: true });
+      if (!res.saved) {
+        appState.completed[ch.id] = prevCompleted;
+        return;
+      }
+
+      if (targetCompleted) {
+        try {
+          await recordLearningHistory({
+            moduleId: MODULE_ID,
+            chapterId: ch.id,
+            chapterTitle: `Modul 03 · Bab ${ch.num}: ${ch.shortTitle}`,
+            actionType: "chapter_completed",
+            note: `Menandai selesai Bab ${ch.num}: ${ch.shortTitle}`
+          });
+        } catch (_) {}
+      }
+
+      el.btnToggleComplete.textContent = appState.completed[ch.id]
+        ? "✓ Bab Selesai (Batalkan)"
+        : "Tandai Bab Selesai";
+      renderSidebar();
+    });
+
+    el.btnSignInSidebar.addEventListener("click", async () => {
+      hideAuthBanner();
+      const res = await signInWithGoogle();
+      handleAuthResultError(res);
+    });
+
+    el.btnSignOutSidebar.addEventListener("click", () => signOutUser());
+
+    const openModal = () => el.cheatsheetModal.classList.add("open");
+    const closeModal = () => el.cheatsheetModal.classList.remove("open");
+    el.btnCheatsheet.addEventListener("click", openModal);
+    el.btnCheatsheetMobile.addEventListener("click", openModal);
+    el.btnCloseModal.addEventListener("click", closeModal);
+    el.cheatsheetModal.addEventListener("click", (e) => { if (e.target === el.cheatsheetModal) closeModal(); });
+
+    el.btnTheme.addEventListener("click", () => applyTheme(appState.theme === "dark" ? "light" : "dark"));
+
+    const openMobileDrawer = () => { el.sidebar.classList.add("open"); el.drawerBackdrop.classList.add("open"); };
+    const closeMobileDrawer = () => { el.sidebar.classList.remove("open"); el.drawerBackdrop.classList.remove("open"); };
+    el.btnMenu.addEventListener("click", openMobileDrawer);
+    el.drawerBackdrop.addEventListener("click", closeMobileDrawer);
+
+    function resolveChapterFromHash() {
+      const hash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+      if (!hash) return null;
+      const found = CHAPTERS.findIndex((c) => c.id === hash);
+      return found >= 0 ? found : null;
+    }
+
+    window.addEventListener("hashchange", () => {
+      const hIdx = resolveChapterFromHash();
+      if (hIdx !== null && hIdx !== currentChapterIdx) loadChapter(hIdx);
+    });
+
+    subscribeAuth((user) => {
+      if (unsubProgress) { unsubProgress(); unsubProgress = null; }
+      currentUser = user;
+      renderAccountBox();
+
+      if (!user) {
+        hasLoadedInitialCloudProgress = false;
+        appState.completed = {};
+        el.btnToggleComplete.textContent = "Tandai Bab Selesai";
+        renderSidebar();
+        return;
+      }
+
+      hideAuthBanner();
+      unsubProgress = subscribeModuleProgress(
+        user.uid,
+        MODULE_ID,
+        (docData) => {
+          const nextCompleted = {};
+          if (docData && Array.isArray(docData.completedChapters)) {
+            docData.completedChapters.forEach((cid) => { nextCompleted[cid] = true; });
+          }
+          appState.completed = nextCompleted;
+
+          if (!hasLoadedInitialCloudProgress && docData && docData.lastChapterId && resolveChapterFromHash() === null) {
+            const savedIdx = CHAPTERS.findIndex((c) => c.id === docData.lastChapterId);
+            if (savedIdx >= 0 && savedIdx !== currentChapterIdx) {
+              hasLoadedInitialCloudProgress = true;
+              loadChapter(savedIdx, { syncCloud: false });
+              return;
+            }
+          }
+          hasLoadedInitialCloudProgress = true;
+
+          const ch = CHAPTERS[currentChapterIdx];
+          el.btnToggleComplete.textContent = appState.completed[ch.id]
+            ? "✓ Bab Selesai (Batalkan)"
+            : "Tandai Bab Selesai";
+          renderSidebar();
+        },
+        (err) => showAuthBanner("Gagal menyinkronkan progres: " + err.message)
+      );
+    });
+
+    applyTheme(readSavedTheme());
+    const initialFromHash = resolveChapterFromHash();
+    loadChapter(initialFromHash !== null ? initialFromHash : 0, { syncCloud: false });
+  </script>
+</body>
+</html>
