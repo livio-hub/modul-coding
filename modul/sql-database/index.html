@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul 05: Database Relasional &amp; SQL Interaktif — Modul Coding</title>
+  <meta name="description" content="Modul interaktif Database Relasional & SQL: SELECT, WHERE, GROUP BY, HAVING, INNER/LEFT JOIN, INSERT/UPDATE/DELETE, CASE WHEN, dan analitik bisnis langsung di SQL Lab browser." />
+  <meta property="og:title" content="Modul 05: Database Relasional & SQL Interaktif — Modul Coding" />
+  <meta property="og:description" content="Belajar SQL dari nol hingga analitik multi-tabel lengkap dengan SQL Lab interaktif, Inspektor Skema 4 Tabel, 18 latihan bertingkat, dan 24 soal evaluasi." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3E%7B %7D%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-subtle: #f0f3f6;
+      --surface-code: #171b21;
+      --surface-code-gutter: #1e242c;
+      --text: #1c2430;
+      --text-muted: #526071;
+      --text-code: #e6edf3;
+      --text-code-muted: #7d8590;
+      --border: #dfe5ec;
+      --border-strong: #c8d2de;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #e6f4f1;
+      --accent-ink: #ffffff;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141a;
+      --surface: #161c24;
+      --surface-subtle: #1e2630;
+      --surface-code: #0d1117;
+      --surface-code-gutter: #141a22;
+      --text: #e6edf3;
+      --text-muted: #9aa7b8;
+      --text-code: #e6edf3;
+      --text-code-muted: #7d8590;
+      --border: #2a3441;
+      --border-strong: #394657;
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-ink: #072623;
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --info: #60a5fa;
+      --info-soft: rgba(96, 165, 250, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, input, textarea { font-family: inherit; color: inherit; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 286px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 700; font-size: 15.5px; line-height: 1.25; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .progress-box {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .progress-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; width: 0%; transition: width 0.3s ease; }
+
+    .account-box {
+      margin-top: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+    }
+
+    .account-row { display: flex; align-items: center; gap: 8px; }
+    .account-avatar {
+      width: 28px; height: 28px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink);
+      display: grid; place-items: center; font-size: 12px; font-weight: 700;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .account-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .account-info { min-width: 0; flex: 1; }
+    .account-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-sub { font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .nav-list { padding: 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+    .nav-item {
+      width: 100%; text-align: left; background: transparent;
+      border: 1px solid transparent; border-radius: var(--radius-sm);
+      padding: 10px 11px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px;
+      transition: background 0.15s ease;
+    }
+    .nav-item:hover { background: var(--surface-subtle); }
+    .nav-item.active { background: var(--accent-soft); }
+
+    .nav-num {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--surface-subtle); color: var(--text-muted);
+      font-size: 12px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .nav-item.active .nav-num { background: var(--accent); color: var(--accent-ink); }
+    .nav-item.done .nav-num { background: var(--success-soft); color: var(--success); }
+
+    .nav-text { min-width: 0; flex: 1; }
+    .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--text); }
+    .nav-item.active .nav-title { color: var(--accent); }
+    .nav-desc { font-size: 12px; color: var(--text-muted); line-height: 1.35; margin-top: 2px; }
+
+    .sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+
+    /* Mobile Topbar */
+    .mobile-topbar {
+      display: none; position: sticky; top: 0; z-index: 25;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 28; }
+    .drawer-backdrop.open { display: block; }
+
+    /* Main Area */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .content-wrap { max-width: 1120px; width: 100%; margin: 0 auto; padding: 28px 28px 64px; }
+
+    .auth-banner {
+      display: none; margin-bottom: 16px; padding: 11px 14px;
+      border-radius: var(--radius-md); border: 1px solid var(--warn); background: var(--warn-soft);
+      color: var(--text); font-size: 13px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .auth-banner.show { display: flex; }
+
+    .chapter-header { margin-bottom: 22px; }
+    .chapter-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .chapter-header h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; letter-spacing: -0.02em; }
+    .chapter-lead { margin: 0; color: var(--text-muted); font-size: 15.5px; max-width: 72ch; }
+
+    /* Reading Cards */
+    .section-grid { display: grid; gap: 18px; margin-bottom: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 20px 22px; box-shadow: var(--shadow-sm);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 18px; line-height: 1.35; }
+    .card p { margin: 0 0 10px; }
+    .card p:last-child { margin-bottom: 0; }
+
+    code.inline {
+      font-family: var(--font-mono); font-size: 0.88em;
+      background: var(--surface-subtle); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px;
+    }
+
+    .callout {
+      border-left: 3px solid var(--accent); background: var(--accent-soft);
+      padding: 12px 15px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin: 12px 0; font-size: 14.5px;
+    }
+    .callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+    .callout strong { display: block; margin-bottom: 2px; font-size: 13.5px; }
+
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .concept-item { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+    .concept-item .label { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .concept-item p { margin: 0; font-size: 13.5px; color: var(--text-muted); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 7px 12px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease; white-space: nowrap; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+
+    /* SQL Lab Studio */
+    .studio {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); margin-bottom: 24px;
+    }
+    .studio-header {
+      padding: 12px 16px; background: var(--surface-subtle); border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .studio-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .studio-title { font-weight: 700; font-size: 14px; }
+
+    .preset-select {
+      padding: 5px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: var(--surface); font-size: 12.5px; font-weight: 500; cursor: pointer; max-width: 100%;
+    }
+    .studio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .studio-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr); min-height: 410px; }
+
+    .editor-pane {
+      background: var(--surface-code); color: var(--text-code);
+      display: flex; flex-direction: column; border-right: 1px solid var(--border); min-width: 0;
+    }
+    .code-tabs {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface-code-gutter); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 12px; gap: 8px;
+    }
+    .code-tab {
+      background: transparent; border: none; border-bottom: 2px solid #2dd4bf; color: #2dd4bf;
+      padding: 9px 6px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600;
+    }
+    .editor-area { display: flex; flex: 1; min-height: 310px; max-height: 430px; font-family: var(--font-mono); font-size: 13px; overflow-y: auto; overflow-x: hidden; }
+    .editor-gutter {
+      background: var(--surface-code-gutter); color: var(--text-code-muted);
+      padding: 14px 10px; text-align: right; user-select: none; min-width: 40px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06); flex-shrink: 0;
+    }
+    .gutter-line { height: 21.5px; line-height: 21.5px; font-size: 11.5px; padding-right: 4px; }
+    .code-textarea {
+      flex: 1; width: 100%; min-height: 310px; background: transparent; color: var(--text-code);
+      border: none; outline: none; resize: none; padding: 14px; font-family: var(--font-mono);
+      font-size: 13px; line-height: 21.5px; white-space: pre; overflow-x: auto; overflow-y: hidden; tab-size: 2;
+    }
+    .editor-footer {
+      padding: 8px 14px; background: var(--surface-code-gutter); border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: var(--text-code-muted); flex-wrap: wrap;
+    }
+
+    /* Right Output Pane */
+    .output-pane { display: flex; flex-direction: column; background: var(--surface); min-width: 0; }
+    .output-tabs {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); background: var(--surface-subtle); padding: 2px 10px; gap: 4px 8px;
+    }
+    .output-tab-group { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+    .output-tab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 9px 10px; font-size: 12.5px; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .output-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-badge {
+      font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+    }
+
+    .output-panel { display: none; flex-direction: column; flex: 1; min-height: 350px; max-height: 430px; overflow-y: auto; }
+    .output-panel.active { display: flex; }
+
+    .result-head {
+      padding: 6px 12px; background: var(--surface-subtle); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .result-body { padding: 12px; flex: 1; overflow-x: auto; }
+
+    .sql-msg {
+      padding: 8px 11px; border-radius: var(--radius-sm); background: var(--success-soft);
+      border: 1px solid var(--success); color: var(--success); font-size: 12.5px; font-weight: 600; margin-bottom: 10px;
+    }
+    .sql-err {
+      padding: 10px 12px; border-radius: var(--radius-sm); background: var(--danger-soft);
+      border: 1px solid var(--danger); color: var(--danger); font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap;
+    }
+    .sql-empty { color: var(--text-muted); font-size: 13px; padding: 8px 0; }
+
+    .result-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); }
+    .result-table th {
+      text-align: left; padding: 7px 10px; background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-strong); color: var(--text); font-weight: 700; white-space: nowrap;
+    }
+    .result-table td {
+      padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text); white-space: nowrap;
+    }
+    .result-table tbody tr:hover { background: var(--surface-subtle); }
+    .null-val { color: var(--text-muted); font-style: italic; }
+
+    /* Schema Inspector */
+    .schema-list { padding: 12px; display: grid; gap: 10px; }
+    .schema-card { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-subtle); }
+    .schema-head {
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .schema-name { font-family: var(--font-mono); font-weight: 700; font-size: 13px; color: var(--accent); }
+    .schema-cols { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .col-chip {
+      font-family: var(--font-mono); font-size: 11.5px; padding: 3px 8px; border-radius: 6px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .key-tag { font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+    .key-tag.fk { background: var(--info-soft); color: var(--info); }
+
+    /* Session Query History */
+    .qhist-list { padding: 12px; display: grid; gap: 8px; }
+    .qhist-item {
+      text-align: left; width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface-subtle); padding: 9px 11px; cursor: pointer; font-family: var(--font-mono); font-size: 12px;
+    }
+    .qhist-item:hover { border-color: var(--accent); }
+    .qhist-meta { font-family: var(--font-sans); font-size: 11px; color: var(--text-muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+
+    /* Challenge Strip */
+    .challenge-bar { padding: 14px 16px; border-top: 1px solid var(--border); background: var(--surface-subtle); }
+    .challenge-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .challenge-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--warn); }
+    .challenge-text { margin: 0; font-size: 14px; }
+    .hint-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px dashed var(--border-strong); font-size: 13.5px; color: var(--text-muted);
+    }
+    .hint-box.open { display: block; }
+
+    /* Quiz Card */
+    .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px 22px; margin-bottom: 24px; }
+    .quiz-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .quiz-header h2 { margin: 0; font-size: 17px; }
+    .quiz-q { margin-bottom: 16px; }
+    .quiz-q:last-child { margin-bottom: 0; }
+    .quiz-q-title { font-weight: 600; margin-bottom: 8px; font-size: 14.5px; }
+    .quiz-options { display: grid; gap: 7px; }
+    .quiz-opt {
+      text-align: left; padding: 9px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-subtle); cursor: pointer; font-size: 14px;
+    }
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .quiz-feedback { margin-top: 8px; font-size: 13px; padding: 8px 10px; border-radius: var(--radius-sm); display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-soft); color: var(--success); }
+    .quiz-feedback.err { background: var(--danger-soft); color: var(--danger); }
+
+    /* Footer Nav & Modal */
+    .chapter-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .chapter-nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(10, 14, 20, 0.55); z-index: 50;
+      padding: 20px; overflow-y: auto; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      max-width: 780px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-md); padding: 22px 24px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .table-wrap th, .table-wrap td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .table-wrap th { background: var(--surface-subtle); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .table-wrap td code { font-family: var(--font-mono); font-size: 12.5px; }
+
+    @media (max-width: 960px) {
+      .studio-grid { grid-template-columns: 1fr; }
+      .editor-pane { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0;
+        transform: translateX(-100%); transition: transform 0.22s ease; box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .content-wrap { padding: 20px 16px 48px; }
+    }
+
+    @media (max-width: 560px) {
+      .code-shortcut-hint { display: none; }
+      .output-tab { padding: 8px 8px; font-size: 12px; }
+      .output-tabs { padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Daftar Bab Modul 05">
+      <div class="sidebar-header">
+        <a href="../../index.html" style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-muted); text-decoration:none; margin-bottom:10px;">← Kembali ke Semua Modul</a>
+        <div class="brand">
+          <div class="brand-mark">SQL</div>
+          <div>
+            <div class="brand-title">Database &amp; SQL</div>
+            <div class="brand-sub">Modul 05 · Relasional &amp; Analitik</div>
+          </div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span>Progres Modul 05</span>
+            <span id="progressLabel">0 / 6 Bab</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="account-box" id="accountBox">
+          <div id="accountSignedOut">
+            <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">
+              Masuk dengan akun Google agar progres &amp; riwayat belajar tersimpan permanen.
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSignInSidebar" style="width:100%;">Masuk dengan Google</button>
+          </div>
+          <div id="accountSignedIn" style="display:none;">
+            <div class="account-row">
+              <div class="account-avatar" id="sidebarAvatar">U</div>
+              <div class="account-info">
+                <div class="account-name" id="sidebarUserName">Pengguna</div>
+                <div class="account-sub" id="sidebarUserEmail">Tersinkronisasi</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnSignOutSidebar" style="padding:4px 8px; font-size:11.5px;">Keluar</button>
+            </div>
+            <a href="../../admin/index.html" id="sidebarAdminLink" class="btn btn-sm" style="display:none; width:100%; margin-top:8px;">Buka Menu Admin</a>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-sm" id="btnCheatsheet" style="flex:1;">Kamus SQL</button>
+        <button type="button" class="btn btn-sm" id="btnTheme" title="Ganti tema terang/gelap">Gelap</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="mobile-topbar">
+        <button type="button" class="btn btn-sm" id="btnMenu">Menu Bab</button>
+        <strong style="font-size:14px;" id="mobileTitle">Database &amp; SQL</strong>
+        <button type="button" class="btn btn-sm" id="btnCheatsheetMobile">Kamus</button>
+      </header>
+
+      <div class="content-wrap">
+        <div class="auth-banner" id="authBanner" role="alert">
+          <span id="authBannerText"></span>
+          <a class="btn btn-primary btn-sm" id="authOpenBrowserLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Buka di Browser untuk Masuk</a>
+        </div>
+
+        <header class="chapter-header">
+          <div class="chapter-kicker" id="chapterKicker">Modul 05 · Bab 1 dari 6</div>
+          <h1 id="chapterTitle">Memuat...</h1>
+          <p class="chapter-lead" id="chapterLead"></p>
+        </header>
+
+        <section class="section-grid" id="chapterMaterial"></section>
+
+        <!-- SQL Interactive Lab -->
+        <section class="studio" aria-label="SQL Lab Interaktif">
+          <div class="studio-header">
+            <div class="studio-title-group">
+              <span class="studio-title">SQL Lab Interaktif</span>
+              <select class="preset-select" id="presetSelect" aria-label="Pilih studi kasus SQL"></select>
+            </div>
+            <div class="studio-controls">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRun">▶ Jalankan SQL</button>
+              <button type="button" class="btn btn-sm" id="btnSaveCode" title="Simpan query SQL ke riwayat akun">Simpan Query</button>
+              <button type="button" class="btn btn-sm" id="btnResetCode" title="Kembalikan query contoh">Reset Query</button>
+              <button type="button" class="btn btn-sm" id="btnResetDb" title="Kembalikan seluruh tabel ke data awal">Reset DB</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div class="editor-pane">
+              <div class="code-tabs">
+                <span class="code-tab">query.sql</span>
+                <span class="code-shortcut-hint" style="font-size:11.5px; color:var(--text-code-muted);">Ctrl+Enter jalankan</span>
+              </div>
+              <div class="editor-area">
+                <div class="editor-gutter" id="editorGutter" aria-hidden="true"></div>
+                <textarea
+                  id="codeEditor"
+                  class="code-textarea"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  aria-label="Editor query SQL"
+                ></textarea>
+              </div>
+              <div class="editor-footer">
+                <span>Akhiri setiap perintah dengan <code class="inline" style="background:rgba(255,255,255,0.08); border-color:transparent;">;</code> · klik <strong>▶ Jalankan SQL</strong></span>
+                <span id="lineCountLabel">0 baris (SQL)</span>
+              </div>
+            </div>
+
+            <div class="output-pane">
+              <div class="output-tabs" role="tablist">
+                <div class="output-tab-group">
+                  <button type="button" class="output-tab active" data-out="result" role="tab">Hasil Tabel <span class="tab-badge" id="rowBadge">0</span></button>
+                  <button type="button" class="output-tab" data-out="schema" role="tab">Skema &amp; Data <span class="tab-badge" id="tableBadge">4</span></button>
+                  <button type="button" class="output-tab" data-out="history" role="tab">Riwayat <span class="tab-badge" id="histBadge">0</span></button>
+                </div>
+              </div>
+
+              <!-- Result Table Panel -->
+              <div class="output-panel active" id="panelResult">
+                <div class="result-head">
+                  <span>Hasil Eksekusi Query</span>
+                  <span id="runMeta">Siap</span>
+                </div>
+                <div class="result-body" id="resultBody">
+                  <div class="sql-empty">Klik <strong>▶ Jalankan SQL</strong> untuk mengeksekusi query.</div>
+                </div>
+              </div>
+
+              <!-- Schema Inspector Panel -->
+              <div class="output-panel" id="panelSchema">
+                <div class="result-head">
+                  <span>Inspektor Skema Database Aktif</span>
+                  <span id="schemaMeta">4 tabel</span>
+                </div>
+                <div class="schema-list" id="schemaList"></div>
+              </div>
+
+              <!-- Query History Panel -->
+              <div class="output-panel" id="panelHistory">
+                <div class="result-head">
+                  <span>Riwayat Query Sesi Ini</span>
+                  <span>Klik untuk muat ulang</span>
+                </div>
+                <div class="qhist-list" id="qhistList">
+                  <div class="sql-empty">Belum ada query dijalankan.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Level Tiered Challenge Strip -->
+          <div class="challenge-bar">
+            <div class="challenge-top">
+              <span class="challenge-label">Tantangan Praktik</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnToggleHint">Lihat Petunjuk</button>
+                <button type="button" class="btn btn-sm" id="btnLoadSolution">Isi Contoh Jawaban</button>
+              </div>
+            </div>
+            <p class="challenge-text" id="challengeText"></p>
+            <div class="hint-box" id="hintBox"></div>
+          </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section class="quiz-card" aria-label="Cek Pemahaman">
+          <div class="quiz-header">
+            <h2>Cek Pemahaman Bab Ini</h2>
+            <span id="quizScoreBadge" style="font-size:12.5px; color:var(--text-muted); font-weight:600;"></span>
+          </div>
+          <div id="quizContainer"></div>
+        </section>
+
+        <nav class="chapter-nav" aria-label="Navigasi antar bab">
+          <button type="button" class="btn" id="btnPrevChapter">← Bab Sebelumnya</button>
+          <div class="chapter-nav-group">
+            <button type="button" class="btn" id="btnToggleComplete">Tandai Bab Selesai</button>
+            <button type="button" class="btn btn-primary" id="btnNextChapter">Lanjut ke Bab Berikutnya →</button>
+          </div>
+        </nav>
+      </div>
+    </main>
+  </div>
+
+  <!-- Kamus SQL Modal -->
+  <div class="modal-overlay" id="cheatsheetModal" role="dialog" aria-modal="true" aria-labelledby="cheatsheetTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="cheatsheetTitle">Kamus Ringkas SQL Relasional</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseModal">Tutup</button>
+      </div>
+      <p style="margin-top:0; font-size:14px; color:var(--text-muted);">
+        Panduan cepat sintaks SQL standar untuk membaca, menyaring, mengelompokkan, menggabungkan, dan memperbarui tabel.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Klausa / Pola</th>
+              <th>Contoh Sintaks</th>
+              <th>Kegunaan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SELECT &amp; Alias</td>
+              <td><code>SELECT nama, harga * stok AS nilai FROM produk;</code></td>
+              <td>Memilih kolom tertentu dan menghitung kolom turunan.</td>
+            </tr>
+            <tr>
+              <td>WHERE Filter</td>
+              <td><code>WHERE kategori IN ('Buku','Aksesoris') AND harga &gt;= 90000</code></td>
+              <td>Menyaring baris sesuai syarat logika, <code>BETWEEN</code>, <code>LIKE</code>, <code>IS NULL</code>.</td>
+            </tr>
+            <tr>
+              <td>ORDER BY &amp; LIMIT</td>
+              <td><code>ORDER BY harga DESC LIMIT 3</code></td>
+              <td>Mengurutkan dari terbesar/terkecil dan mengambil Top-N baris.</td>
+            </tr>
+            <tr>
+              <td>GROUP BY &amp; HAVING</td>
+              <td><code>GROUP BY kategori HAVING COUNT(*) &gt;= 2</code></td>
+              <td>Menghitung <code>COUNT</code>, <code>SUM</code>, <code>AVG</code> per kelompok lalu menyaring grupnya.</td>
+            </tr>
+            <tr>
+              <td>INNER / LEFT JOIN</td>
+              <td><code>FROM pelanggan pl LEFT JOIN pesanan p ON pl.id = p.pelanggan_id</code></td>
+              <td>Menggabungkan tabel lewat Primary Key &amp; Foreign Key.</td>
+            </tr>
+            <tr>
+              <td>CASE WHEN</td>
+              <td><code>CASE WHEN stok &lt;= 5 THEN 'Kritis' ELSE 'Aman' END</code></td>
+              <td>Membuat kategori/label bersyarat langsung di hasil query.</td>
+            </tr>
+            <tr>
+              <td>INSERT / UPDATE / DELETE</td>
+              <td><code>UPDATE produk SET stok = stok + 5 WHERE id = 105;</code></td>
+              <td>Menambah, memperbarui, atau menghapus data (wajib sertakan <code>WHERE</code>!).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createDatabase, runSQL, DEFAULT_ECOMMERCE_DB } from "./sql-engine.js";
+    import { CHAPTERS_M5 } from "./curriculum.js";
+    import { applySyllabusEnrichment, createTieredChallengeController } from "../../assets/syllabus-enhancer.js";
+    import {
+      subscribeAuth,
+      signInWithGoogle,
+      signOutUser,
+      isAdminUser,
+      subscribeModuleProgress,
+      saveModuleProgress,
+      recordLearningHistory,
+      getStandaloneUrl
+    } from "../../assets/firebase-client.js";
+
+    const MODULE_ID = "sql-database";
+
+    // Normalize CHAPTERS_M5 into the shared RPS + Bootcamp enhancer pipeline
+    const CHAPTERS = CHAPTERS_M5.map((ch) => ({
+      ...ch,
+      challenge: ch.tieredChallenges[0].prompt,
+      hint: ch.tieredChallenges[0].hint,
+      solution: ch.tieredChallenges[0].solutionSql
+    }));
+
+    const EXTRA_MAP = {};
+    CHAPTERS_M5.forEach((ch) => {
+      EXTRA_MAP[ch.id] = {
+        duration: ch.duration,
+        focus: ch.focus,
+        outcomes: ch.outcomes,
+        pitfalls: ch.pitfalls,
+        presets: [],
+        challenges: ch.tieredChallenges.slice(1).map((t) => ({
+          badge: t.badge,
+          prompt: t.prompt,
+          hint: t.hint,
+          solution: t.solutionSql
+        })),
+        quiz: []
+      };
+    });
+
+    applySyllabusEnrichment(CHAPTERS, EXTRA_MAP, "python");
+
+    const $ = (id) => document.getElementById(id);
+
+    const el = {
+      sidebar: $("sidebar"),
+      drawerBackdrop: $("drawerBackdrop"),
+      navList: $("navList"),
+      progressLabel: $("progressLabel"),
+      progressFill: $("progressFill"),
+      mobileTitle: $("mobileTitle"),
+      chapterKicker: $("chapterKicker"),
+      chapterTitle: $("chapterTitle"),
+      chapterLead: $("chapterLead"),
+      chapterMaterial: $("chapterMaterial"),
+      presetSelect: $("presetSelect"),
+      codeEditor: $("codeEditor"),
+      editorGutter: $("editorGutter"),
+      lineCountLabel: $("lineCountLabel"),
+      btnRun: $("btnRun"),
+      btnSaveCode: $("btnSaveCode"),
+      btnResetCode: $("btnResetCode"),
+      btnResetDb: $("btnResetDb"),
+      rowBadge: $("rowBadge"),
+      tableBadge: $("tableBadge"),
+      histBadge: $("histBadge"),
+      runMeta: $("runMeta"),
+      resultBody: $("resultBody"),
+      schemaMeta: $("schemaMeta"),
+      schemaList: $("schemaList"),
+      qhistList: $("qhistList"),
+      panelResult: $("panelResult"),
+      panelSchema: $("panelSchema"),
+      panelHistory: $("panelHistory"),
+      challengeText: $("challengeText"),
+      hintBox: $("hintBox"),
+      btnToggleHint: $("btnToggleHint"),
+      btnLoadSolution: $("btnLoadSolution"),
+      quizContainer: $("quizContainer"),
+      quizScoreBadge: $("quizScoreBadge"),
+      btnPrevChapter: $("btnPrevChapter"),
+      btnNextChapter: $("btnNextChapter"),
+      btnToggleComplete: $("btnToggleComplete"),
+      btnCheatsheet: $("btnCheatsheet"),
+      btnCheatsheetMobile: $("btnCheatsheetMobile"),
+      btnCloseModal: $("btnCloseModal"),
+      cheatsheetModal: $("cheatsheetModal"),
+      btnTheme: $("btnTheme"),
+      btnMenu: $("btnMenu"),
+      accountSignedOut: $("accountSignedOut"),
+      accountSignedIn: $("accountSignedIn"),
+      sidebarAvatar: $("sidebarAvatar"),
+      sidebarUserName: $("sidebarUserName"),
+      sidebarUserEmail: $("sidebarUserEmail"),
+      sidebarAdminLink: $("sidebarAdminLink"),
+      btnSignInSidebar: $("btnSignInSidebar"),
+      btnSignOutSidebar: $("btnSignOutSidebar"),
+      authBanner: $("authBanner"),
+      authBannerText: $("authBannerText"),
+      authOpenBrowserLink: $("authOpenBrowserLink")
+    };
+
+    const tieredChallenges = createTieredChallengeController({
+      challengeTextEl: el.challengeText,
+      hintBoxEl: el.hintBox,
+      btnToggleHintEl: el.btnToggleHint,
+      allowHtmlPrompt: true
+    });
+
+    const appState = { completed: {}, theme: "light" };
+    let db = createDatabase(DEFAULT_ECOMMERCE_DB);
+    let sessionHistory = [];
+    let currentChapterIdx = 0;
+    let quizAnswers = {};
+    let currentUser = null;
+    let unsubProgress = null;
+    let hasLoadedInitialCloudProgress = false;
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showAuthBanner(msg, showExternal = false, externalUrl = "") {
+      el.authBannerText.textContent = msg;
+      if (showExternal) {
+        el.authOpenBrowserLink.href = externalUrl || getStandaloneUrl();
+        el.authOpenBrowserLink.style.display = "inline-flex";
+      } else {
+        el.authOpenBrowserLink.style.display = "none";
+      }
+      el.authBanner.classList.add("show");
+    }
+
+    function hideAuthBanner() { el.authBanner.classList.remove("show"); }
+
+    function handleAuthResultError(res) {
+      if (!res || res.ok || res.saved) return;
+      if (res.reason === "not_signed_in") {
+        showAuthBanner("Masuk dengan akun Google di sidebar untuk menyimpan progres & query latihan.");
+      } else if (res.reason === "iframe_blocked" || res.reason === "popup_blocked") {
+        showAuthBanner(res.message || "Buka di tab browser penuh untuk masuk dengan Google.", true, res.standaloneUrl);
+      } else if (res.reason && res.reason !== "popup_closed") {
+        showAuthBanner(res.message || "Terjadi kendala saat menghubungkan akun.");
+      }
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", appState.theme);
+      el.btnTheme.textContent = appState.theme === "dark" ? "Terang" : "Gelap";
+      try { window.localStorage.setItem("modul_coding_ui_theme", appState.theme); } catch (_) {}
+    }
+
+    function readSavedTheme() {
+      try { return window.localStorage.getItem("modul_coding_ui_theme") === "dark" ? "dark" : "light"; }
+      catch (_) { return "light"; }
+    }
+
+    function renderAccountBox() {
+      if (!currentUser) {
+        el.accountSignedOut.style.display = "block";
+        el.accountSignedIn.style.display = "none";
+        return;
+      }
+      el.accountSignedOut.style.display = "none";
+      el.accountSignedIn.style.display = "block";
+      const name = currentUser.displayName || "Pengguna";
+      el.sidebarUserName.textContent = name;
+      el.sidebarUserEmail.textContent = currentUser.email || "Tersinkronisasi";
+      if (currentUser.photoURL) {
+        el.sidebarAvatar.innerHTML = `<img src="${escapeHtml(currentUser.photoURL)}" alt="${escapeHtml(name)}" referrerpolicy="no-referrer" />`;
+      } else {
+        el.sidebarAvatar.textContent = name.trim().charAt(0).toUpperCase() || "U";
+      }
+      el.sidebarAdminLink.style.display = isAdminUser(currentUser) ? "inline-flex" : "none";
+    }
+
+    async function persistProgressToCloud({ promptSignIn = false } = {}) {
+      if (!currentUser) {
+        if (promptSignIn) showAuthBanner("Masuk dengan akun Google di sidebar agar progres bab tersimpan ke akunmu.");
+        return { saved: false, reason: "not_signed_in" };
+      }
+      const ch = CHAPTERS[currentChapterIdx];
+      const completedList = CHAPTERS.filter((c) => appState.completed[c.id]).map((c) => c.id);
+      try {
+        return await saveModuleProgress({
+          moduleId: MODULE_ID,
+          completedChapters: completedList,
+          lastChapterId: ch.id
+        });
+      } catch (err) {
+        showAuthBanner("Gagal menyinkronkan progres: " + (err.message || err));
+        return { saved: false, reason: "error" };
+      }
+    }
+
+    function renderSidebar() {
+      const doneCount = CHAPTERS.filter((c) => appState.completed[c.id]).length;
+      el.progressLabel.textContent = `${doneCount} / ${CHAPTERS.length} Bab`;
+      el.progressFill.style.width = `${Math.round((doneCount / CHAPTERS.length) * 100)}%`;
+
+      el.navList.innerHTML = CHAPTERS.map((c, idx) => {
+        const isActive = idx === currentChapterIdx;
+        const isDone = Boolean(appState.completed[c.id]);
+        return `
+          <button type="button" class="nav-item ${isActive ? "active" : ""} ${isDone ? "done" : ""}" data-idx="${idx}">
+            <span class="nav-num">${isDone ? "✓" : c.num}</span>
+            <span class="nav-text">
+              <div class="nav-title">${escapeHtml(c.shortTitle)}</div>
+              <div class="nav-desc">${escapeHtml(c.navDesc)}</div>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      el.navList.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          loadChapter(Number(btn.dataset.idx));
+          closeMobileDrawer();
+        });
+      });
+    }
+
+    function updateGutter() {
+      const lines = el.codeEditor.value.split("\n");
+      el.editorGutter.innerHTML = lines.map((_, i) => `<div class="gutter-line">${i + 1}</div>`).join("");
+      el.lineCountLabel.textContent = `${lines.length} baris (SQL)`;
+      el.codeEditor.style.height = "auto";
+      el.codeEditor.style.height = Math.max(310, lines.length * 21.5 + 28) + "px";
+    }
+
+    function setOutputTab(tab) {
+      document.querySelectorAll(".output-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.out === tab);
+      });
+      el.panelResult.classList.toggle("active", tab === "result");
+      el.panelSchema.classList.toggle("active", tab === "schema");
+      el.panelHistory.classList.toggle("active", tab === "history");
+    }
+
+    function renderSchemaInspector() {
+      const tables = Object.values(db);
+      el.tableBadge.textContent = String(tables.length);
+      el.schemaMeta.textContent = `${tables.length} tabel aktif`;
+
+      el.schemaList.innerHTML = tables.map((tbl) => `
+        <div class="schema-card">
+          <div class="schema-head">
+            <div>
+              <span class="schema-name">${escapeHtml(tbl.name)}</span>
+              <span style="font-size:11.5px; color:var(--text-muted); margin-left:8px;">${tbl.rows.length} baris</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-peek-table" data-table="${escapeHtml(tbl.name)}" style="padding:3px 9px; font-size:11.5px;">Lihat Isi</button>
+          </div>
+          <div class="schema-cols">
+            ${tbl.columns.map((c) => `
+              <span class="col-chip">
+                ${c.pk ? '<span class="key-tag">PK</span>' : ""}
+                ${c.fk ? `<span class="key-tag fk" title="Foreign Key ke ${escapeHtml(c.fk)}">FK</span>` : ""}
+                <span>${escapeHtml(c.name)}</span>
+                <span style="color:var(--text-muted); font-size:10.5px;">${escapeHtml(c.type)}</span>
+              </span>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      el.schemaList.querySelectorAll(".btn-peek-table").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          el.codeEditor.value = `SELECT * FROM ${btn.dataset.table};`;
+          updateGutter();
+          setOutputTab("result");
+          executeQuery({ resetBeforeDml: false });
+        });
+      });
+    }
+
+    function renderSessionHistory() {
+      el.histBadge.textContent = String(sessionHistory.length);
+      if (sessionHistory.length === 0) {
+        el.qhistList.innerHTML = `<div class="sql-empty">Belum ada query dijalankan.</div>`;
+        return;
+      }
+      el.qhistList.innerHTML = sessionHistory.map((item, idx) => `
+        <button type="button" class="qhist-item" data-hidx="${idx}">
+          <div class="qhist-meta">
+            <span>${escapeHtml(item.summary)}</span>
+            <span>${escapeHtml(item.time)}</span>
+          </div>
+          <div>${escapeHtml(item.sql.length > 140 ? item.sql.slice(0, 140) + "..." : item.sql)}</div>
+        </button>
+      `).join("");
+
+      el.qhistList.querySelectorAll(".qhist-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = sessionHistory[Number(btn.dataset.hidx)];
+          if (!item) return;
+          el.codeEditor.value = item.sql;
+          updateGutter();
+          setOutputTab("result");
+          executeQuery({ resetBeforeDml: false });
+        });
+      });
+    }
+
+    function formatCell(val) {
+      if (val === null || val === undefined) return `<span class="null-val">NULL</span>`;
+      if (typeof val === "number") return escapeHtml(Number.isInteger(val) ? String(val) : String(Math.round(val * 100) / 100));
+      return escapeHtml(String(val));
+    }
+
+    function executeQuery({ resetBeforeDml = false, recordHistory = true } = {}) {
+      if (resetBeforeDml) {
+        db = createDatabase(DEFAULT_ECOMMERCE_DB);
+      }
+      const sql = el.codeEditor.value.trim();
+      const t0 = performance.now();
+      const res = runSQL(sql, db);
+      const elapsedMs = Math.max(1, Math.round(performance.now() - t0));
+
+      renderSchemaInspector();
+
+      if (!res.ok) {
+        el.rowBadge.textContent = "!";
+        el.runMeta.textContent = "Error SQL";
+        el.resultBody.innerHTML = `<div class="sql-err">${escapeHtml(res.error)}</div>`;
+        return;
+      }
+
+      let html = "";
+      if (res.messages.length > 0) {
+        html += res.messages.map((m) => `<div class="sql-msg">✓ ${escapeHtml(m)}</div>`).join("");
+      }
+
+      let rowCount = 0;
+      if (res.result && res.result.type === "select") {
+        rowCount = res.result.rows.length;
+        if (rowCount === 0) {
+          html += `<div class="sql-empty">Query berhasil dijalankan, tetapi mengembalikan <strong>0 baris</strong>.</div>`;
+        } else {
+          html += `
+            <table class="result-table">
+              <thead>
+                <tr>${res.result.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${res.result.rows.map((r) => `
+                  <tr>${res.result.columns.map((c) => `<td>${formatCell(r[c])}</td>`).join("")}</tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `;
+        }
+      } else if (!html) {
+        html = `<div class="sql-empty">Perintah SQL selesai dijalankan.</div>`;
+      }
+
+      el.rowBadge.textContent = String(rowCount);
+      el.runMeta.textContent = `${rowCount} baris · ${elapsedMs} ms`;
+      el.resultBody.innerHTML = html;
+
+      if (recordHistory && sql) {
+        const now = new Date();
+        const hhmm = now.toTimeString().slice(0, 5);
+        sessionHistory.unshift({
+          sql,
+          summary: res.result ? `${rowCount} baris` : (res.messages[0] || "OK"),
+          time: hhmm
+        });
+        if (sessionHistory.length > 15) sessionHistory.pop();
+        renderSessionHistory();
+      }
+    }
+
+    function renderQuiz(ch) {
+      quizAnswers = {};
+      el.quizScoreBadge.textContent = `0 / ${ch.quiz.length} benar`;
+      el.quizContainer.innerHTML = ch.quiz.map((item, qIdx) => `
+        <div class="quiz-q" data-q="${qIdx}">
+          <div class="quiz-q-title">${qIdx + 1}. ${escapeHtml(item.q)}</div>
+          <div class="quiz-options">
+            ${item.options.map((opt, oIdx) => `
+              <button type="button" class="quiz-opt" data-q="${qIdx}" data-o="${oIdx}">${escapeHtml(opt)}</button>
+            `).join("")}
+          </div>
+          <div class="quiz-feedback" id="qfb-${qIdx}"></div>
+        </div>
+      `).join("");
+
+      el.quizContainer.querySelectorAll(".quiz-opt").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const qIdx = Number(btn.dataset.q);
+          const oIdx = Number(btn.dataset.o);
+          const item = ch.quiz[qIdx];
+          const isCorrect = oIdx === item.answer;
+          quizAnswers[qIdx] = isCorrect;
+
+          const group = el.quizContainer.querySelector(`.quiz-q[data-q="${qIdx}"]`);
+          group.querySelectorAll(".quiz-opt").forEach((b, i) => {
+            b.classList.remove("correct", "wrong");
+            if (i === oIdx) b.classList.add(isCorrect ? "correct" : "wrong");
+          });
+
+          const fb = $(`qfb-${qIdx}`);
+          fb.textContent = (isCorrect ? "Benar! " : "Belum tepat. ") + (item.explanation || item.explain || "");
+          fb.className = "quiz-feedback show " + (isCorrect ? "ok" : "err");
+
+          const correctCount = Object.values(quizAnswers).filter(Boolean).length;
+          el.quizScoreBadge.textContent = `${correctCount} / ${ch.quiz.length} benar`;
+
+          if (correctCount === ch.quiz.length && currentUser) {
+            const wasDone = Boolean(appState.completed[ch.id]);
+            appState.completed[ch.id] = true;
+            await persistProgressToCloud({ promptSignIn: false });
+            if (!wasDone) {
+              try {
+                await recordLearningHistory({
+                  moduleId: MODULE_ID,
+                  chapterId: ch.id,
+                  chapterTitle: `Modul 05 · Bab ${ch.num}: ${ch.shortTitle}`,
+                  actionType: "quiz_passed",
+                  note: `Menjawab semua kuis Bab ${ch.num} dengan benar (${correctCount}/${ch.quiz.length})`
+                });
+              } catch (_) {}
+            }
+            el.btnToggleComplete.textContent = "✓ Bab Selesai (Batalkan)";
+            renderSidebar();
+          }
+        });
+      });
+    }
+
+    function loadPreset(presetIdx) {
+      const ch = CHAPTERS[currentChapterIdx];
+      const p = ch.presets[presetIdx] || ch.presets[0];
+      el.codeEditor.value = p.sql;
+      updateGutter();
+      setOutputTab("result");
+      // Reset DB cleanly before running DML presets so switching presets stays deterministic
+      const isDml = /\b(INSERT|UPDATE|DELETE|CREATE)\b/i.test(p.sql);
+      executeQuery({ resetBeforeDml: isDml, recordHistory: false });
+    }
+
+    function loadChapter(idx, { syncCloud = true } = {}) {
+      currentChapterIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+      const ch = CHAPTERS[currentChapterIdx];
+
+      if (window.location.hash !== `#${ch.id}`) {
+        try { history.replaceState(null, "", `#${ch.id}`); } catch (_) { window.location.hash = ch.id; }
+      }
+
+      el.chapterKicker.textContent = `Modul 05 · Bab ${ch.num} dari ${CHAPTERS.length}`;
+      el.chapterTitle.textContent = ch.title;
+      el.chapterLead.textContent = ch.lead;
+      el.mobileTitle.textContent = `Bab ${ch.num}: ${ch.shortTitle}`;
+      el.chapterMaterial.innerHTML = ch.materialHtml;
+
+      el.presetSelect.innerHTML = ch.presets.map((p, i) => `<option value="${i}">${escapeHtml(p.name)}</option>`).join("");
+      tieredChallenges.syncChapter(ch);
+
+      db = createDatabase(DEFAULT_ECOMMERCE_DB);
+      loadPreset(0);
+      renderQuiz(ch);
+
+      el.btnPrevChapter.disabled = currentChapterIdx === 0;
+      el.btnNextChapter.textContent = currentChapterIdx === CHAPTERS.length - 1
+        ? "Kembali ke Bab 1 ↺"
+        : "Lanjut ke Bab Berikutnya →";
+      el.btnToggleComplete.textContent = appState.completed[ch.id]
+        ? "✓ Bab Selesai (Batalkan)"
+        : "Tandai Bab Selesai";
+
+      renderSidebar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (syncCloud && currentUser) {
+        persistProgressToCloud({ promptSignIn: false });
+      }
+    }
+
+    /* Events */
+    el.presetSelect.addEventListener("change", () => loadPreset(Number(el.presetSelect.value)));
+
+    document.querySelectorAll(".output-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setOutputTab(btn.dataset.out));
+    });
+
+    el.codeEditor.addEventListener("input", updateGutter);
+    el.codeEditor.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        setOutputTab("result");
+        executeQuery({ resetBeforeDml: false });
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const s = el.codeEditor.selectionStart;
+        const end = el.codeEditor.selectionEnd;
+        const val = el.codeEditor.value;
+        el.codeEditor.value = val.slice(0, s) + "  " + val.slice(end);
+        el.codeEditor.selectionStart = el.codeEditor.selectionEnd = s + 2;
+        updateGutter();
+      }
+    });
+
+    el.btnRun.addEventListener("click", () => {
+      setOutputTab("result");
+      executeQuery({ resetBeforeDml: false });
+    });
+
+    el.btnResetCode.addEventListener("click", () => loadPreset(Number(el.presetSelect.value)));
+
+    el.btnResetDb.addEventListener("click", () => {
+      db = createDatabase(DEFAULT_ECOMMERCE_DB);
+      renderSchemaInspector();
+      el.resultBody.innerHTML = `<div class="sql-msg">✓ Seluruh tabel database dikembalikan ke kondisi awal (4 tabel).</div>`;
+      el.runMeta.textContent = "DB direset";
+      el.rowBadge.textContent = "0";
+    });
+
+    el.btnSaveCode.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const origLabel = el.btnSaveCode.textContent;
+      el.btnSaveCode.disabled = true;
+      el.btnSaveCode.textContent = "Menyimpan...";
+      try {
+        const res = await recordLearningHistory({
+          moduleId: MODULE_ID,
+          chapterId: ch.id,
+          chapterTitle: `Modul 05 · Bab ${ch.num}: ${ch.shortTitle}`,
+          actionType: "code_saved",
+          note: `Menyimpan query SQL di Bab ${ch.num}`,
+          codeSnippet: el.codeEditor.value.trim()
+        });
+        if (res.saved) {
+          el.btnSaveCode.textContent = "✓ Tersimpan";
+          await persistProgressToCloud({ promptSignIn: false });
+          setTimeout(() => { el.btnSaveCode.textContent = origLabel; }, 1800);
+        } else {
+          handleAuthResultError(res);
+          el.btnSaveCode.textContent = origLabel;
+        }
+      } catch (err) {
+        showAuthBanner("Gagal menyimpan query: " + (err.message || err));
+        el.btnSaveCode.textContent = origLabel;
+      } finally {
+        el.btnSaveCode.disabled = false;
+      }
+    });
+
+    el.btnToggleHint.addEventListener("click", () => {
+      const open = el.hintBox.classList.toggle("open");
+      el.btnToggleHint.textContent = open ? "Sembunyikan Petunjuk" : "Lihat Petunjuk";
+    });
+
+    el.btnLoadSolution.addEventListener("click", () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      el.codeEditor.value = ch.solution;
+      updateGutter();
+      setOutputTab("result");
+      const isDml = /\b(INSERT|UPDATE|DELETE|CREATE)\b/i.test(ch.solution);
+      executeQuery({ resetBeforeDml: isDml });
+    });
+
+    el.btnPrevChapter.addEventListener("click", () => { if (currentChapterIdx > 0) loadChapter(currentChapterIdx - 1); });
+
+    el.btnNextChapter.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const nextIdx = currentChapterIdx < CHAPTERS.length - 1 ? currentChapterIdx + 1 : 0;
+      if (currentUser) {
+        const wasDone = Boolean(appState.completed[ch.id]);
+        appState.completed[ch.id] = true;
+        if (!wasDone) {
+          try {
+            await recordLearningHistory({
+              moduleId: MODULE_ID,
+              chapterId: ch.id,
+              chapterTitle: `Modul 05 · Bab ${ch.num}: ${ch.shortTitle}`,
+              actionType: "chapter_completed",
+              note: `Menyelesaikan Bab ${ch.num}: ${ch.shortTitle}`
+            });
+          } catch (_) {}
+        }
+      }
+      loadChapter(nextIdx);
+    });
+
+    el.btnToggleComplete.addEventListener("click", async () => {
+      const ch = CHAPTERS[currentChapterIdx];
+      const targetCompleted = !appState.completed[ch.id];
+      const prevCompleted = Boolean(appState.completed[ch.id]);
+
+      appState.completed[ch.id] = targetCompleted;
+      const res = await persistProgressToCloud({ promptSignIn: true });
+      if (!res.saved) {
+        appState.completed[ch.id] = prevCompleted;
+        return;
+      }
+
+      if (targetCompleted) {
+        try {
+          await recordLearningHistory({
+            moduleId: MODULE_ID,
+            chapterId: ch.id,
+            chapterTitle: `Modul 05 · Bab ${ch.num}: ${ch.shortTitle}`,
+            actionType: "chapter_completed",
+            note: `Menandai selesai Bab ${ch.num}: ${ch.shortTitle}`
+          });
+        } catch (_) {}
+      }
+
+      el.btnToggleComplete.textContent = appState.completed[ch.id] ? "✓ Bab Selesai (Batalkan)" : "Tandai Bab Selesai";
+      renderSidebar();
+    });
+
+    el.btnSignInSidebar.addEventListener("click", async () => {
+      hideAuthBanner();
+      const res = await signInWithGoogle();
+      handleAuthResultError(res);
+    });
+    el.btnSignOutSidebar.addEventListener("click", () => signOutUser());
+
+    const openModal = () => el.cheatsheetModal.classList.add("open");
+    const closeModal = () => el.cheatsheetModal.classList.remove("open");
+    el.btnCheatsheet.addEventListener("click", openModal);
+    el.btnCheatsheetMobile.addEventListener("click", openModal);
+    el.btnCloseModal.addEventListener("click", closeModal);
+    el.cheatsheetModal.addEventListener("click", (e) => { if (e.target === el.cheatsheetModal) closeModal(); });
+
+    el.btnTheme.addEventListener("click", () => applyTheme(appState.theme === "dark" ? "light" : "dark"));
+
+    const openMobileDrawer = () => { el.sidebar.classList.add("open"); el.drawerBackdrop.classList.add("open"); };
+    const closeMobileDrawer = () => { el.sidebar.classList.remove("open"); el.drawerBackdrop.classList.remove("open"); };
+    el.btnMenu.addEventListener("click", openMobileDrawer);
+    el.drawerBackdrop.addEventListener("click", closeMobileDrawer);
+
+    function resolveChapterFromHash() {
+      const hash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+      if (!hash) return null;
+      const found = CHAPTERS.findIndex((c) => c.id === hash);
+      return found >= 0 ? found : null;
+    }
+
+    window.addEventListener("hashchange", () => {
+      const hIdx = resolveChapterFromHash();
+      if (hIdx !== null && hIdx !== currentChapterIdx) loadChapter(hIdx);
+    });
+
+    subscribeAuth((user) => {
+      if (unsubProgress) { unsubProgress(); unsubProgress = null; }
+      currentUser = user;
+      renderAccountBox();
+
+      if (!user) {
+        hasLoadedInitialCloudProgress = false;
+        appState.completed = {};
+        el.btnToggleComplete.textContent = "Tandai Bab Selesai";
+        renderSidebar();
+        return;
+      }
+
+      hideAuthBanner();
+      unsubProgress = subscribeModuleProgress(
+        user.uid,
+        MODULE_ID,
+        (docData) => {
+          const nextCompleted = {};
+          if (docData && Array.isArray(docData.completedChapters)) {
+            docData.completedChapters.forEach((cid) => { nextCompleted[cid] = true; });
+          }
+          appState.completed = nextCompleted;
+
+          if (!hasLoadedInitialCloudProgress && docData && docData.lastChapterId && resolveChapterFromHash() === null) {
+            const savedIdx = CHAPTERS.findIndex((c) => c.id === docData.lastChapterId);
+            if (savedIdx >= 0 && savedIdx !== currentChapterIdx) {
+              hasLoadedInitialCloudProgress = true;
+              loadChapter(savedIdx, { syncCloud: false });
+              return;
+            }
+          }
+          hasLoadedInitialCloudProgress = true;
+
+          const ch = CHAPTERS[currentChapterIdx];
+          el.btnToggleComplete.textContent = appState.completed[ch.id] ? "✓ Bab Selesai (Batalkan)" : "Tandai Bab Selesai";
+          renderSidebar();
+        },
+        (err) => showAuthBanner("Gagal menyinkronkan progres: " + err.message)
+      );
+    });
+
+    // Init
+    applyTheme(readSavedTheme());
+    const initialIdx = resolveChapterFromHash();
+    loadChapter(initialIdx !== null ? initialIdx : 0, { syncCloud: false });
+  </script>
+</body>
+</html>

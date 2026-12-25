@@ -7,7 +7,7 @@
   <meta name="description" content="Jalur belajar coding bertahap untuk pemula mandiri: mulai dari algoritma & logika dasar hingga membangun proyek nyata langsung di browser." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Modul Coding — Belajar Pemrograman dari Nol di Browser" />
-  <meta property="og:description" content="Jalur belajar coding interaktif dari nol: Algoritma & Logika Dasar, HTML & CSS Dasar, JavaScript Praktis, dan Python & Otomatisasi Dasar langsung di browser." />
+  <meta property="og:description" content="Jalur belajar coding interaktif dari nol: Algoritma, HTML & CSS, JavaScript, Python & Otomatisasi, serta Database & SQL langsung di browser." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%23ffffff'%3E%7B %7D%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -1093,16 +1093,23 @@
         ]
       },
       {
-        phase: "Fase 4 · Data, Kolaborasi & Integrasi Web (Tahap Berikutnya)",
+        phase: "Fase 4 · Data, Kolaborasi & Integrasi Web",
         id: "sql-database",
         stepNum: "05",
         title: "Database Relasional & SQL Interaktif",
-        description: "Merancang tabel & relasi data nyata serta menjalankan query SELECT, WHERE, JOIN, dan GROUP BY langsung di SQL Lab browser.",
-        href: null,
-        status: "planned",
-        estimate: "Rencana",
-        tags: ["Segera Hadir", "SQL Lab", "Relasi Data"],
-        chapters: []
+        description: "Merancang tabel & relasi data nyata serta menjalankan query SELECT, WHERE, GROUP BY, JOIN, CRUD, dan analitik bisnis langsung di SQL Lab browser.",
+        href: "modul/sql-database/index.html",
+        status: "ready",
+        estimate: "~2,5 jam",
+        tags: ["SQL Lab", "3 Level Latihan", "Relasi Data"],
+        chapters: [
+          { id: "bab1", num: 1, title: "Mengenal Database & SELECT", desc: "Tabel, Primary Key, SELECT, AS, DISTINCT & kalkulasi kolom" },
+          { id: "bab2", num: 2, title: "Menyaring & Mengurutkan (WHERE)", desc: "WHERE, AND/OR, IN, BETWEEN, LIKE, ORDER BY & LIMIT" },
+          { id: "bab3", num: 3, title: "Agregasi, GROUP BY & HAVING", desc: "COUNT, SUM, AVG, MIN/MAX, GROUP BY & WHERE vs HAVING" },
+          { id: "bab4", num: 4, title: "Menggabungkan Tabel (JOIN)", desc: "INNER JOIN, LEFT JOIN, relasi FK & audit data kosong" },
+          { id: "bab5", num: 5, title: "Mengubah Data (INSERT, UPDATE, DELETE)", desc: "Menambah, memperbarui, menghapus data & aturan WHERE" },
+          { id: "bab6", num: 6, title: "Proyek Mini Analitik Bisnis SQL", desc: "Multi-JOIN 4 tabel, CASE WHEN & laporan omzet nyata" }
+        ]
       },
       {
         phase: null,
