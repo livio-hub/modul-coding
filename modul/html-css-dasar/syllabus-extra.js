@@ -356,6 +356,18 @@ footer { border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px; }`
       "Menggunakan <strong>CSS Variables</strong> (<code>--warna-utama</code>) agar tema warna mudah diubah dari satu tempat.",
       "Menciptakan umpan balik visual interaktif yang halus dengan <code>:hover</code>, <code>:focus</code>, dan <code>transition</code>."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Tangga Prioritas CSS (Spesifisitas)</h2>
+      <p class="mental-lead">Jika dua aturan CSS menarget elemen yang sama, aturan dengan bobot lebih tinggi yang menang:</p>
+      <div class="flow-strip">
+        <div class="flow-step"><strong>1. Tag (p, h1)</strong><span>Bobot 1 · Aturan dasar umum</span></div>
+        <span class="flow-arr">&lt;</span>
+        <div class="flow-step"><strong>2. Class (.btn)</strong><span>Bobot 10 · Paling disarankan dipakai</span></div>
+        <span class="flow-arr">&lt;</span>
+        <div class="flow-step"><strong>3. ID (#utama)</strong><span>Bobot 100 · Kalahkan class &amp; tag</span></div>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Bingung kenapa warna CSS tidak berubah (Kalah Spesifisitas)",
@@ -500,6 +512,21 @@ footer strong { color: #2dd4bf; }`
       "Memahami mengapa <code>box-sizing: border-box</code> adalah aturan wajib di hampir semua proyek CSS modern.",
       "Menengahkan kontainer halaman dengan pola klasik <code>max-width</code> + <code>margin: 0 auto</code>."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Cara Cepat Membaca Shorthand Padding &amp; Margin</h2>
+      <p class="mental-lead">Angka dibaca searah jarum jam dimulai dari <strong>Atas</strong>:</p>
+      <div class="micro-table-wrap">
+        <table class="micro-table">
+          <thead><tr><th>Penulisan</th><th>Artinya</th></tr></thead>
+          <tbody>
+            <tr><td><code>padding: 16px;</code></td><td>Semua 4 sisi (Atas, Kanan, Bawah, Kiri) = 16px</td></tr>
+            <tr><td><code>padding: 10px 18px;</code></td><td>Atas &amp; Bawah = 10px · Kiri &amp; Kanan = 18px</td></tr>
+            <tr><td><code>margin: 8px 12px 16px 0;</code></td><td>Atas 8px · Kanan 12px · Bawah 16px · Kiri 0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Kotak melebar keluar layar karena lupa box-sizing: border-box",
@@ -621,6 +648,19 @@ p { margin: 0; font-size: 12px; color: #64748b; }
       "Membangun galeri kartu yang otomatis menyesuaikan jumlah kolom menggunakan <strong>CSS Grid</strong> (<code>repeat(auto-fit, minmax(...))</code>).",
       "Memilih dengan tepat kapan harus memakai Flexbox (1 arah) vs Grid (baris &amp; kolom bersamaan)."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Kapan Pakai Flexbox vs CSS Grid?</h2>
+      <div class="micro-table-wrap">
+        <table class="micro-table">
+          <thead><tr><th>Teknik</th><th>Dimensi</th><th>Paling Cocok Untuk</th></tr></thead>
+          <tbody>
+            <tr><td><code>display: flex</code></td><td>1 Arah (baris ATAU kolom)</td><td>Navbar, bar tombol, avatar + nama + aksi sejajar</td></tr>
+            <tr><td><code>display: grid</code></td><td>2 Arah (baris DAN kolom)</td><td>Galeri produk, kartu KPI dashboard, layout 2 kolom</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Item Flexbox meluber ke samping saat layar sempit",
@@ -758,6 +798,17 @@ strong { color: #0f766e; font-size: 15px; }`
       "Menguji tampilan di mode <strong>Desktop vs HP (340px)</strong> dan memastikan tidak ada teks terpotong atau overflow horizontal.",
       "Membangun halaman portofolio/landing page mini yang layak dipublikasikan."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Alur Cepat Desain Responsif Anti-Jebol di HP</h2>
+      <div class="flow-strip">
+        <div class="flow-step"><strong>1. Fleksibel Dulu</strong><span>Pakai <code>width: 100%</code> + <code>max-width</code></span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>2. Breakpoint HP</strong><span>Tulis <code>@media (max-width: 400px)</code> di bawah</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>3. Uji Toggle HP</strong><span>Klik tombol <strong>HP (340px)</strong> di Studio</span></div>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Menentukan lebar tetap (px) terlalu besar sehingga jebol di HP",

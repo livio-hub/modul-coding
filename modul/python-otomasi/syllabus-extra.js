@@ -216,6 +216,19 @@ for qty in range(5, 31, 5):
       "Mengolah koleksi secara ringkas dengan <strong>List Comprehension</strong> serta <code>sum()</code>, <code>min()</code>, <code>max()</code>, dan <code>sorted()</code>.",
       "Merancang fungsi <code>def</code> yang menerima parameter default dan mengembalikan nilai terstruktur."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Kapan Pakai List <code>[]</code> vs Dictionary <code>{}</code>?</h2>
+      <div class="micro-table-wrap">
+        <table class="micro-table">
+          <thead><tr><th>Struktur</th><th>Cara Akses</th><th>Paling Cocok Untuk</th></tr></thead>
+          <tbody>
+            <tr><td><code>list = [80, 92, 74]</code></td><td>Nomor indeks <code>list[0]</code></td><td>Daftar berurutan (skor, antrean, daftar nama)</td></tr>
+            <tr><td><code>dict = {"kopi": 22000}</code></td><td>Nama kunci <code>dict["kopi"]</code></td><td>Profil objek, rekap total per kategori/cabang</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "KeyError karena langsung menambah d[kunci] += 1 tanpa cek",
@@ -431,6 +444,17 @@ for j in daftar_judul:
       "Menangani baris kosong atau data rusak di file CSV dengan aman menggunakan <code>continue</code> dan <code>try/except</code>.",
       "Mengunduh langsung file hasil otomatisasi (<code>.txt</code>/<code>.csv</code>) dari panel File Output."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Pola 3 Langkah Otomatisasi File (ETL Mini)</h2>
+      <div class="flow-strip">
+        <div class="flow-step"><strong>1. Extract (Baca)</strong><span><code>with open("data.csv", "r")</code></span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>2. Transform (Olah)</strong><span><code>.strip()</code>, <code>.split(",")</code>, hitung total</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>3. Load (Tulis)</strong><span><code>with open("laporan.txt", "w")</code></span></div>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Crash karena ada baris kosong atau kolom angka rusak di CSV",

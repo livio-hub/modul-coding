@@ -265,6 +265,18 @@ for (const nominal of pesanan) {
       "Menggunakan <em>destructuring</em> (<code>const { nama, harga } = item</code>) dan <em>spread</em> (<code>[...arr]</code>) agar data asli tidak rusak.",
       "Mencari item spesifik dengan <code>.find()</code> dan mengecek syarat dengan <code>.some()</code> / <code>.every()</code>."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Peta Alur Olah Data Array Modern</h2>
+      <p class="mental-lead">Tiga method ini paling sering dirangkai saat mengolah data dari database/API:</p>
+      <div class="flow-strip">
+        <div class="flow-step"><strong>.filter()</strong><span>Saring item yang memenuhi syarat</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>.map()</strong><span>Ubah bentuk tiap item (panjang sama)</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>.reduce()</strong><span>Ringkas jadi 1 angka total / objek</span></div>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Mengubah array asli tanpa sadar saat memakai .sort()",
@@ -406,6 +418,17 @@ console.log(\`TOTAL: Rp\${grandTotal.toLocaleString("id-ID")}\`);`,
       "Membangun elemen DOM baru secara aman dari data array menggunakan <code>document.createElement()</code> dan <code>textContent</code>.",
       "Memahami risiko keamanan XSS jika menaruh input pengguna mentah langsung ke <code>innerHTML</code>."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Pola 3 Langkah Manipulasi DOM yang Aman</h2>
+      <div class="flow-strip">
+        <div class="flow-step"><strong>1. Pilih Elemen</strong><span><code>document.querySelector("#id")</code></span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>2. Isi Aman</strong><span><code>el.textContent = ...</code> (hindari XSS)</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>3. Pasang / Gaya</strong><span><code>classList.toggle()</code> / <code>append()</code></span></div>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Menyisipkan input pengguna langsung ke innerHTML (Risiko XSS)",
@@ -551,6 +574,17 @@ ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
       "Mencegah halaman reload otomatis saat form dikirim dengan <code>event.preventDefault()</code>.",
       "Membangun komponen interaktif responsif seperti penghitung karakter langsung (live counter) dan validasi instan."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Siklus Interaktivitas Aplikasi Web</h2>
+      <div class="flow-strip">
+        <div class="flow-step"><strong>1. Aksi User</strong><span>Klik tombol / ketik input / submit form</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>2. Event Listener</strong><span><code>addEventListener("click", ...)</code></span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>3. Perbarui DOM</strong><span>Ubah teks, class, atau daftar di layar</span></div>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Langsung memanggil fungsi saat mendaftarkan event listener",
@@ -704,6 +738,18 @@ li { padding: 8px 11px; background: #fff; border: 1px solid #e2e8f0; border-radi
       "Menggabungkan input form, manipulasi array, perhitungan dinamis, dan pembaruan DOM tanpa bug sinkronisasi tampilan.",
       "Membangun mini aplikasi web fungsional (To-Do List, Split Bill, dan Pencatat Pengeluaran) siap taruh di portofolio."
     ],
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Arsitektur Aplikasi Web Modern: State → Render</h2>
+      <p class="mental-lead">Pola yang sama dipakai oleh React, Vue, dan aplikasi produksi nyata:</p>
+      <div class="flow-strip">
+        <div class="flow-step"><strong>1. State (Data)</strong><span>Array <code>tugas</code> / <code>katalog</code></span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>2. Event</strong><span>User tambah / centang / hapus item</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>3. render()</strong><span>Gambar ulang tampilan dari State</span></div>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Mengubah DOM manual di banyak tempat tanpa 1 sumber kebenaran (State)",
@@ -740,12 +786,15 @@ function render() {
   totalEl.textContent = "Rp" + total.toLocaleString("id-ID");
   pengeluaran.forEach((item, idx) => {
     const li = document.createElement("li");
-    li.innerHTML = \`<span>\${item.ket}</span><strong>Rp\${item.nominal.toLocaleString("id-ID")}</strong>\`;
+    const ketSpan = document.createElement("span");
+    ketSpan.textContent = item.ket;
+    const nomStrong = document.createElement("strong");
+    nomStrong.textContent = "Rp" + item.nominal.toLocaleString("id-ID");
     const del = document.createElement("button");
     del.textContent = "×";
     del.className = "del";
     del.addEventListener("click", () => { pengeluaran.splice(idx, 1); render(); });
-    li.appendChild(del);
+    li.append(ketSpan, nomStrong, del);
     listEl.appendChild(li);
   });
 }
@@ -853,7 +902,11 @@ function render() {
     row.className = "row";
 
     const info = document.createElement("div");
-    info.innerHTML = \`<strong>\${p.nama}</strong><small>Rp\${p.harga.toLocaleString("id-ID")}</small>\`;
+    const namaEl = document.createElement("strong");
+    namaEl.textContent = p.nama;
+    const hargaEl = document.createElement("small");
+    hargaEl.textContent = "Rp" + p.harga.toLocaleString("id-ID");
+    info.append(namaEl, hargaEl);
 
     const ctrl = document.createElement("div");
     ctrl.className = "ctrl";

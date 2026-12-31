@@ -2373,7 +2373,18 @@ eka saputra,80,82,85`
           challengeTextEl: el.challengeText,
           hintBoxEl: el.hintBox,
           btnToggleHintEl: el.btnToggleHint,
-          allowHtmlPrompt: true
+          allowHtmlPrompt: true,
+          onLevelChange: (lvl, ch, isUserClick) => {
+            if (!isUserClick) return "";
+            const levelFiles = lvl.starterFiles || lvl.solutionFiles || {};
+            const fileNames = Object.keys(levelFiles);
+            if (fileNames.length > 0) {
+              draftFiles = { ...draftFiles, ...levelFiles };
+              renderCodeTabs();
+              return `✓ File data virtual (${fileNames.join(", ")}) sudah disiapkan di tab editor — silakan tulis kode Python-mu di main.py!`;
+            }
+            return "";
+          }
         });
       }
       window.__m4TieredChallenges.syncChapter(ch);

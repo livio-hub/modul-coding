@@ -739,6 +739,7 @@
         duration: ch.duration,
         focus: ch.focus,
         outcomes: ch.outcomes,
+        mentalHtml: ch.mentalHtml || "",
         pitfalls: ch.pitfalls,
         presets: [],
         challenges: ch.tieredChallenges.slice(1).map((t) => ({
@@ -1040,7 +1041,17 @@
       if (!res.ok) {
         el.rowBadge.textContent = "!";
         el.runMeta.textContent = "Error SQL";
-        el.resultBody.innerHTML = `<div class="sql-err">${escapeHtml(res.error)}</div>`;
+        const canResetRetry = /PRIMARY KEY|sudah ada/i.test(res.error || "");
+        el.resultBody.innerHTML = `
+          <div class="sql-err">
+            <div>${escapeHtml(res.error)}</div>
+            ${canResetRetry ? '<button type="button" class="btn btn-sm" id="btnResetRetrySql" style="margin-top:8px;">↺ Reset DB &amp; Jalankan Ulang</button>' : ""}
+          </div>
+        `;
+        const retryBtn = document.getElementById("btnResetRetrySql");
+        if (retryBtn) {
+          retryBtn.addEventListener("click", () => executeQuery({ resetBeforeDml: true }));
+        }
         return;
       }
 

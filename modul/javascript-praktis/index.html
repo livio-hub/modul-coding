@@ -2052,9 +2052,10 @@ input { flex: 1; padding: 8px 10px; border-radius: 7px; border: 1px solid #cbc6b
       renderConsole();
 
       const safeJs = draftJs.replace(/<\/script/gi, "<\\/script");
-      const bridgeScript = `
+      const bridgeTemplate = (lineOffset) => `
         (function() {
           var runId = ${runId};
+          var lineOffset = ${lineOffset};
           function fmt(v) {
             if (typeof v === "string") return v;
             if (v === null) return "null";
@@ -2070,7 +2071,8 @@ input { flex: 1; padding: 8px 10px; border-radius: 7px; border: 1px solid #cbc6b
           console.warn = function() { send("warn", arguments); };
           console.error = function() { send("error", arguments); };
           window.onerror = function(msg, _src, line) {
-            send("error", [msg + (line ? " (baris " + line + ")" : "")]);
+            var adj = line && line > lineOffset ? (line - lineOffset) : line;
+            send("error", [msg + (adj ? " (baris " + adj + ")" : "")]);
             return true;
           };
           window.addEventListener("unhandledrejection", function(e) {
@@ -2079,19 +2081,21 @@ input { flex: 1; padding: 8px 10px; border-radius: 7px; border: 1px solid #cbc6b
         })();
       `;
 
-      const docHtml = `<!DOCTYPE html>
+      const buildPrefix = (offset) => `<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <style>${draftCss}</style>
-<script>${bridgeScript}<\/script>
+<script>${bridgeTemplate(offset)}<\/script>
 </head>
 <body>
 ${draftHtml}
 <script>
 try {
-${safeJs}
+`;
+      const exactOffset = buildPrefix(0).split("\n").length - 1;
+      const docHtml = `${buildPrefix(exactOffset)}${safeJs}
 } catch (err) {
   console.error(err && err.message ? err.message : String(err));
 }
@@ -2207,7 +2211,31 @@ ${safeJs}
           challengeTextEl: el.challengeText,
           hintBoxEl: el.hintBox,
           btnToggleHintEl: el.btnToggleHint,
-          allowHtmlPrompt: true
+          allowHtmlPrompt: true,
+          onLevelChange: (lvl, ch, isUserClick) => {
+            if (!isUserClick) return "";
+            const needsDomTemplate = Boolean(lvl.solutionHtml && /id="/.test(lvl.solutionHtml));
+            if (lvl.level > 1 && needsDomTemplate) {
+              draftHtml = lvl.starterHtml || lvl.solutionHtml;
+              draftCss = lvl.starterCss || lvl.solutionCss || "";
+              draftJs = lvl.starterJs || `// ${lvl.badge} — Template HTML & CSS sudah disiapkan di tab sebelah.\n// Tulis kode JavaScript milikmu di bawah ini, lalu klik ▶ Jalankan.\n\n`;
+              setEditorLang("js");
+              runSandbox();
+              return `✓ Template HTML & CSS untuk ${lvl.badge} otomatis dimuat — tulis kode JS milikmu di script.js!`;
+            }
+            if (lvl.level === 1 && needsDomTemplate) {
+              const p = ch.presets[0];
+              if (p) {
+                el.presetSelect.value = "0";
+                draftHtml = p.html;
+                draftCss = p.css;
+                draftJs = p.js;
+                setEditorLang("js");
+                runSandbox();
+              }
+            }
+            return "";
+          }
         });
       }
       window.__m3TieredChallenges.syncChapter(ch);

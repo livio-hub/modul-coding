@@ -18,8 +18,8 @@ const KEYWORDS = new Set([
   "SELECT", "DISTINCT", "FROM", "AS", "WHERE", "AND", "OR", "NOT", "IN",
   "BETWEEN", "LIKE", "IS", "NULL", "JOIN", "INNER", "LEFT", "OUTER", "ON",
   "GROUP", "BY", "HAVING", "ORDER", "ASC", "DESC", "LIMIT", "OFFSET",
-  "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE",
-  "CASE", "WHEN", "THEN", "ELSE", "END", "TRUE", "FALSE",
+  "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "DROP", "TABLE",
+  "IF", "EXISTS", "CASE", "WHEN", "THEN", "ELSE", "END", "TRUE", "FALSE",
   "PRIMARY", "KEY", "INTEGER", "INT", "TEXT", "REAL", "NUMERIC", "VARCHAR"
 ]);
 
@@ -180,7 +180,8 @@ function parseStatements(tokens) {
     if (isKw("UPDATE")) return parseUpdate();
     if (isKw("DELETE")) return parseDelete();
     if (isKw("CREATE")) return parseCreateTable();
-    throw new SqlError(`Perintah SQL '${cur().value}' belum didukung. Gunakan SELECT, INSERT, UPDATE, DELETE, atau CREATE TABLE.`);
+    if (isKw("DROP")) return parseDropTable();
+    throw new SqlError(`Perintah SQL '${cur().value}' belum didukung. Gunakan SELECT, INSERT, UPDATE, DELETE, CREATE TABLE, atau DROP TABLE.`);
   }
 
   function parseSelect() {
@@ -327,6 +328,12 @@ function parseStatements(tokens) {
   function parseCreateTable() {
     expectKw("CREATE");
     expectKw("TABLE");
+    let ifNotExists = false;
+    if (matchKw("IF")) {
+      expectKw("NOT");
+      expectKw("EXISTS");
+      ifNotExists = true;
+    }
     const table = expectIdent("nama tabel");
     expectOp("(");
     const columns = [];
@@ -349,7 +356,19 @@ function parseStatements(tokens) {
       if (!matchOp(",")) break;
     }
     expectOp(")");
-    return { type: "CreateTable", table, columns };
+    return { type: "CreateTable", table, columns, ifNotExists };
+  }
+
+  function parseDropTable() {
+    expectKw("DROP");
+    expectKw("TABLE");
+    let ifExists = false;
+    if (matchKw("IF")) {
+      expectKw("EXISTS");
+      ifExists = true;
+    }
+    const table = expectIdent("nama tabel");
+    return { type: "DropTable", table, ifExists };
   }
 
   /* --- Expressions --- */
@@ -865,12 +884,21 @@ function executeSelect(stmt, db) {
     });
   }
 
-  // 6. ORDER BY
+  // 6. ORDER BY (supports expressions, aliases, and 1-based column positions like ORDER BY 2 DESC)
   if (stmt.orderBy.length > 0) {
+    const getOrderVal = (ob, item) => {
+      if (ob.expr.type === "Literal" && typeof ob.expr.value === "number" && Number.isInteger(ob.expr.value)) {
+        const colIdx = ob.expr.value - 1;
+        if (colIdx >= 0 && colIdx < outColumns.length) {
+          return item.row[outColumns[colIdx]];
+        }
+      }
+      return evalExpr(ob.expr, item.group.rep, isGrouped ? item.group.rows : null, item.aliasesMap);
+    };
     projected.sort((a, b) => {
       for (const ob of stmt.orderBy) {
-        const va = evalExpr(ob.expr, a.group.rep, isGrouped ? a.group.rows : null, a.aliasesMap);
-        const vb = evalExpr(ob.expr, b.group.rep, isGrouped ? b.group.rows : null, b.aliasesMap);
+        const va = getOrderVal(ob, a);
+        const vb = getOrderVal(ob, b);
         const cmp = sqlCompare(va, vb);
         if (cmp !== 0) return ob.dir === "DESC" ? -cmp : cmp;
       }
@@ -889,12 +917,12 @@ function executeSelect(stmt, db) {
 function executeInsert(stmt, db) {
   const tbl = findTable(db, stmt.table);
   const colNames = stmt.columns || tbl.columns.map((c) => c.name);
-  // Validate column names
   const resolvedCols = colNames.map((cn) => {
     const found = tbl.columns.find((c) => c.name.toLowerCase() === cn.toLowerCase());
     if (!found) throw new SqlError(`Kolom '${cn}' tidak ada di tabel '${tbl.name}'.`);
     return found.name;
   });
+  const pkCol = tbl.columns.find((c) => c.pk)?.name || null;
 
   for (const valExprs of stmt.rows) {
     if (valExprs.length !== resolvedCols.length) {
@@ -904,6 +932,12 @@ function executeInsert(stmt, db) {
     resolvedCols.forEach((cn, idx) => {
       newRow[cn] = evalExpr(valExprs[idx], {});
     });
+    if (pkCol !== null && newRow[pkCol] !== null && newRow[pkCol] !== undefined) {
+      const dup = tbl.rows.some((r) => sqlCompare(r[pkCol], newRow[pkCol]) === 0);
+      if (dup) {
+        throw new SqlError(`Pelanggaran PRIMARY KEY: nilai ${pkCol} = ${newRow[pkCol]} sudah ada di tabel '${tbl.name}'. Klik 'Reset DB' jika ingin mengulang data awal.`);
+      }
+    }
     tbl.rows.push(newRow);
   }
   return { type: "dml", message: `${stmt.rows.length} baris berhasil ditambahkan ke tabel '${tbl.name}'.`, affected: stmt.rows.length };
@@ -938,8 +972,12 @@ function executeDelete(stmt, db) {
 }
 
 function executeCreateTable(stmt, db) {
-  if (Object.keys(db).some((k) => k.toLowerCase() === stmt.table.toLowerCase())) {
-    throw new SqlError(`Tabel '${stmt.table}' sudah ada.`);
+  const existing = Object.keys(db).find((k) => k.toLowerCase() === stmt.table.toLowerCase());
+  if (existing) {
+    if (stmt.ifNotExists) {
+      return { type: "dml", message: `Tabel '${existing}' sudah ada (dilewati oleh IF NOT EXISTS).`, affected: 0 };
+    }
+    throw new SqlError(`Tabel '${stmt.table}' sudah ada. Gunakan 'DROP TABLE IF EXISTS ${stmt.table};' atau klik 'Reset DB'.`);
   }
   db[stmt.table] = {
     name: stmt.table,
@@ -947,6 +985,18 @@ function executeCreateTable(stmt, db) {
     rows: []
   };
   return { type: "dml", message: `Tabel '${stmt.table}' (${stmt.columns.length} kolom) berhasil dibuat.`, affected: 0 };
+}
+
+function executeDropTable(stmt, db) {
+  const existing = Object.keys(db).find((k) => k.toLowerCase() === stmt.table.toLowerCase());
+  if (!existing) {
+    if (stmt.ifExists) {
+      return { type: "dml", message: `Tabel '${stmt.table}' belum ada (aman dilewati).`, affected: 0 };
+    }
+    throw new SqlError(`Tabel '${stmt.table}' tidak ditemukan untuk dihapus.`);
+  }
+  delete db[existing];
+  return { type: "dml", message: `Tabel '${existing}' berhasil dihapus.`, affected: 0 };
 }
 
 /**
@@ -973,6 +1023,8 @@ export function runSQL(sql, db) {
         messages.push(executeDelete(stmt, db).message);
       } else if (stmt.type === "CreateTable") {
         messages.push(executeCreateTable(stmt, db).message);
+      } else if (stmt.type === "DropTable") {
+        messages.push(executeDropTable(stmt, db).message);
       }
     }
     return { ok: true, result: lastResult, messages, error: null };

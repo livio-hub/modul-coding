@@ -344,6 +344,20 @@ ORDER BY tanggal DESC;`
         </div>
       </article>
     `,
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Urutan Eksekusi Klausa SQL di Belakang Layar</h2>
+      <p class="mental-lead">Inilah alasan mengapa <code>WHERE</code> tidak bisa memakai <code>COUNT()</code>, sedangkan <code>HAVING</code> dan <code>ORDER BY</code> bisa:</p>
+      <div class="flow-strip">
+        <div class="flow-step"><strong>1. FROM / JOIN</strong><span>Ambil &amp; gabungkan tabel</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>2. WHERE</strong><span>Saring baris mentah</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>3. GROUP BY + HAVING</strong><span>Kelompokkan &amp; saring grup</span></div>
+        <span class="flow-arr">→</span>
+        <div class="flow-step"><strong>4. SELECT → ORDER → LIMIT</strong><span>Hitung kolom, urutkan &amp; batasi</span></div>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Menaruh fungsi agregat (COUNT/SUM) di dalam WHERE",
@@ -509,6 +523,19 @@ ORDER BY total_omzet DESC;`
         </div>
       </article>
     `,
+    mentalHtml: `
+    <article class="mental-card">
+      <h2>Perbandingan Cepat: INNER JOIN vs LEFT JOIN</h2>
+      <div class="micro-table-wrap">
+        <table class="micro-table">
+          <thead><tr><th>Jenis JOIN</th><th>Pelanggan yang Punya Pesanan</th><th>Pelanggan Tanpa Pesanan (mis. Fajar)</th></tr></thead>
+          <tbody>
+            <tr><td><code>INNER JOIN</code></td><td>Muncul di hasil</td><td><strong>Tidak muncul</strong> (disaring keluar)</td></tr>
+            <tr><td><code>LEFT JOIN</code></td><td>Muncul di hasil</td><td><strong>Tetap muncul</strong> dengan kolom pesanan = <code>NULL</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>`,
     pitfalls: [
       {
         title: "Kolom 'id' atau 'nama' ambigu saat JOIN dua tabel",
@@ -732,7 +759,9 @@ ORDER BY stok ASC;`
       },
       {
         name: "Kasus 3: Buat Tabel Baru & Isi Data (CREATE TABLE)",
-        sql: `-- Membuat tabel voucher promo baru
+        sql: `-- Membuat tabel voucher promo baru secara aman (bisa dijalankan ulang)
+DROP TABLE IF EXISTS voucher;
+
 CREATE TABLE voucher (
   kode TEXT PRIMARY KEY,
   diskon_persen INT,

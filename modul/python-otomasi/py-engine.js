@@ -1273,6 +1273,23 @@ export function runPython(code, options = {}) {
       const fname = pyStr(args[0]);
       const mode = args[1] !== undefined ? pyStr(args[1]) : (kwargs.mode ? pyStr(kwargs.mode) : "r");
       return createVirtualFile(fname, mode, line);
+    }),
+    reversed: makeBuiltin("reversed", (args, _, line) => {
+      if (args.length !== 1) throw new PyError("TypeError", "reversed() membutuhkan tepat 1 argumen.", line);
+      return [...toIterable(args[0], line)].reverse();
+    }),
+    input: makeBuiltin("input", (args) => {
+      const promptText = args.length > 0 ? pyStr(args[0]) : "";
+      if (typeof options.onInput === "function") {
+        return String(options.onInput(promptText) ?? "");
+      }
+      if (typeof window !== "undefined" && typeof window.prompt === "function") {
+        const ans = window.prompt(promptText || "Masukkan input untuk Python:");
+        const val = ans === null ? "" : String(ans);
+        if (promptText) stdoutChunks.push(promptText + val + "\n");
+        return val;
+      }
+      return "";
     })
   };
 

@@ -1,9 +1,10 @@
 /**
  * syllabus-enhancer.js
- * Shared RPS + Bootcamp curriculum enhancer for Modul 01–04:
- * - Injects Target & Capaian Praktik card + Kesalahan Umum vs Cara Benar (Debugging) card
+ * Shared RPS + Bootcamp curriculum enhancer for Modul 01–05:
+ * - Injects Target & Capaian Praktik card, compact Visual Mental Model card, and Kesalahan Umum vs Cara Benar card
  * - Merges extra real-world & debugging lab presets + extra analytical quiz questions
  * - Upgrades the Challenge Strip into 3-tier practice: Level 1 (Dasar), Level 2 (Menengah), Level 3 (Proyek Mini)
+ *   with starter workspace hooks (onLevelChange) and clean "Petunjuk:" labeling.
  */
 
 function escapeHtml(s) {
@@ -65,6 +66,83 @@ function injectEnhancerStyles() {
     }
     .rps-outcomes li { margin: 0; color: var(--text); }
 
+    /* Compact Visual Mental Model Card */
+    .mental-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md, 12px);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .mental-card h2 {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      line-height: 1.35;
+    }
+    .mental-lead {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .flow-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .flow-step {
+      flex: 1 1 150px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm, 8px);
+      padding: 10px 12px;
+    }
+    .flow-step strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      margin-bottom: 3px;
+    }
+    .flow-step span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .flow-arr {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 16px;
+      user-select: none;
+    }
+    .micro-table-wrap { overflow-x: auto; }
+    .micro-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .micro-table th, .micro-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .micro-table th {
+      background: var(--surface-subtle);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .micro-table code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
     .pitfall-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -82,10 +160,7 @@ function injectEnhancerStyles() {
       font-size: 13.5px;
       color: var(--text-muted);
     }
-    .pitfall-list {
-      display: grid;
-      gap: 12px;
-    }
+    .pitfall-list { display: grid; gap: 12px; }
     .pitfall-item {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm, 8px);
@@ -120,14 +195,8 @@ function injectEnhancerStyles() {
       border-radius: 999px;
       margin-bottom: 6px;
     }
-    .pitfall-badge.bad {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-    .pitfall-badge.good {
-      background: var(--success-soft);
-      color: var(--success);
-    }
+    .pitfall-badge.bad { background: var(--danger-soft); color: var(--danger); }
+    .pitfall-badge.good { background: var(--success-soft); color: var(--success); }
     .pitfall-code {
       margin: 0 0 6px;
       padding: 8px 10px;
@@ -166,15 +235,20 @@ function injectEnhancerStyles() {
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .tier-btn:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
+    .tier-btn:hover { border-color: var(--accent); color: var(--text); }
     .tier-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: var(--accent-ink);
     }
+    .tier-notice {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      display: none;
+    }
+    .tier-notice.show { display: block; }
   `;
   document.head.appendChild(style);
 }
@@ -230,24 +304,18 @@ function buildPitfallsHtml(extra) {
 }
 
 /**
- * Mutates CHAPTERS in-place with RPS target cards, pitfall cards,
- * extra studio presets, 3-level tiered challenges, and extra quiz questions.
- *
- * @param {Array} chapters
- * @param {Record<string, object>} extraByChapterId
- * @param {"pseudo"|"htmlcss"|"js"|"python"} kind
+ * Mutates CHAPTERS in-place with RPS target cards, optional visual mental-model cards,
+ * pitfall cards, extra studio presets, 3-level tiered challenges, and extra quiz questions.
  */
 export function applySyllabusEnrichment(chapters, extraByChapterId, kind) {
   for (const ch of chapters) {
     const extra = extraByChapterId[ch.id];
     if (!extra) continue;
 
-    // 1. Append extra studio presets
     if (Array.isArray(extra.presets) && extra.presets.length > 0) {
       ch.presets = [...(ch.presets || []), ...extra.presets];
     }
 
-    // 2. Build 3-tier challenges (Level 1 = existing base challenge, Level 2 & 3 = extra)
     const baseLevel = {
       level: 1,
       badge: "Level 1 · Dasar",
@@ -258,7 +326,11 @@ export function applySyllabusEnrichment(chapters, extraByChapterId, kind) {
       solutionCss: ch.solutionCss,
       solutionJs: ch.solutionJs,
       solutionCode: ch.solutionCode,
-      solutionFiles: ch.solutionFiles ? { ...ch.solutionFiles } : undefined
+      solutionFiles: ch.solutionFiles ? { ...ch.solutionFiles } : undefined,
+      starterHtml: ch.starterHtml,
+      starterCss: ch.starterCss,
+      starterJs: ch.starterJs,
+      starterFiles: ch.starterFiles ? { ...ch.starterFiles } : undefined
     };
 
     const extraLevels = (extra.challenges || []).map((c, idx) => ({
@@ -271,12 +343,15 @@ export function applySyllabusEnrichment(chapters, extraByChapterId, kind) {
       solutionCss: c.solutionCss,
       solutionJs: c.solutionJs,
       solutionCode: c.solutionCode,
-      solutionFiles: c.solutionFiles ? { ...c.solutionFiles } : undefined
+      solutionFiles: c.solutionFiles ? { ...c.solutionFiles } : undefined,
+      starterHtml: c.starterHtml,
+      starterCss: c.starterCss,
+      starterJs: c.starterJs,
+      starterFiles: c.starterFiles ? { ...c.starterFiles } : undefined
     }));
 
     ch.tieredChallenges = [baseLevel, ...extraLevels];
 
-    // 3. Append extra quiz questions with module's expected explanation field
     if (Array.isArray(extra.quiz) && extra.quiz.length > 0) {
       const normalizedQuiz = extra.quiz.map((q) => {
         const text = q.explanation ?? q.explain ?? "";
@@ -288,22 +363,24 @@ export function applySyllabusEnrichment(chapters, extraByChapterId, kind) {
       ch.quiz = [...(ch.quiz || []), ...normalizedQuiz];
     }
 
-    // 4. Prepend Target Card (using exact computed counts) + Append Pitfalls Card
     const targetHtml = buildTargetHtml(extra, ch.tieredChallenges.length, (ch.quiz || []).length);
+    const mentalHtml = extra.mentalHtml || "";
     const pitfallsHtml = buildPitfallsHtml(extra);
-    ch.materialHtml = `${targetHtml}\n${ch.materialHtml}\n${pitfallsHtml}`;
+    ch.materialHtml = `${targetHtml}\n${ch.materialHtml}\n${mentalHtml}\n${pitfallsHtml}`;
   }
 }
 
 /**
- * Mounts the 3-level challenge switcher into the existing challenge container
- * and returns a controller whose `syncChapter(ch)` should be called inside `loadChapter`.
+ * Mounts the 3-level challenge switcher into the existing challenge container.
+ * Optional `onLevelChange(levelObj, ch, isUserClick)` lets modules auto-load
+ * starter workspace files/HTML for Level 2/3 without revealing the solution!
  */
 export function createTieredChallengeController({
   challengeTextEl,
   hintBoxEl,
   btnToggleHintEl,
-  allowHtmlPrompt = true
+  allowHtmlPrompt = true,
+  onLevelChange = null
 }) {
   injectEnhancerStyles();
 
@@ -317,10 +394,29 @@ export function createTieredChallengeController({
     challengeTextEl.parentNode.insertBefore(tierBar, challengeTextEl);
   }
 
+  let tierNotice = document.getElementById("challengeTierNotice");
+  if (!tierNotice && challengeTextEl && challengeTextEl.parentNode) {
+    tierNotice = document.createElement("p");
+    tierNotice.id = "challengeTierNotice";
+    tierNotice.className = "tier-notice";
+    challengeTextEl.insertAdjacentElement("afterend", tierNotice);
+  }
+
   let activeChapter = null;
   let activeLevelIdx = 0;
 
-  function applyLevel(idx) {
+  function setNotice(msg) {
+    if (!tierNotice) return;
+    if (msg) {
+      tierNotice.textContent = msg;
+      tierNotice.classList.add("show");
+    } else {
+      tierNotice.textContent = "";
+      tierNotice.classList.remove("show");
+    }
+  }
+
+  function applyLevel(idx, isUserClick = false) {
     if (!activeChapter || !Array.isArray(activeChapter.tieredChallenges)) return;
     const levels = activeChapter.tieredChallenges;
     activeLevelIdx = Math.max(0, Math.min(levels.length - 1, idx));
@@ -328,14 +424,15 @@ export function createTieredChallengeController({
 
     if (allowHtmlPrompt) {
       challengeTextEl.innerHTML = cur.prompt;
-      hintBoxEl.innerHTML = cur.hint;
+      hintBoxEl.innerHTML = `<strong>Petunjuk:</strong> ${cur.hint}`;
     } else {
       challengeTextEl.textContent = cur.prompt;
-      hintBoxEl.textContent = cur.hint;
+      hintBoxEl.textContent = `Petunjuk: ${cur.hint}`;
     }
 
     hintBoxEl.classList.remove("open");
     if (btnToggleHintEl) btnToggleHintEl.textContent = "Lihat Petunjuk";
+    setNotice("");
 
     // Sync active level's solution onto the chapter object so existing btnLoadSolution works seamlessly
     if (cur.solution !== undefined) activeChapter.solution = cur.solution;
@@ -352,6 +449,11 @@ export function createTieredChallengeController({
         btn.setAttribute("aria-selected", isOn ? "true" : "false");
       });
     }
+
+    if (typeof onLevelChange === "function") {
+      const noticeMsg = onLevelChange(cur, activeChapter, isUserClick);
+      if (noticeMsg) setNotice(noticeMsg);
+    }
   }
 
   function syncChapter(ch) {
@@ -360,6 +462,7 @@ export function createTieredChallengeController({
     const levels = ch && Array.isArray(ch.tieredChallenges) ? ch.tieredChallenges : [];
     if (levels.length <= 1) {
       tierBar.style.display = "none";
+      setNotice("");
       return;
     }
     tierBar.style.display = "flex";
@@ -368,11 +471,11 @@ export function createTieredChallengeController({
     `).join("");
 
     tierBar.querySelectorAll(".tier-btn").forEach((btn) => {
-      btn.addEventListener("click", () => applyLevel(Number(btn.dataset.tier)));
+      btn.addEventListener("click", () => applyLevel(Number(btn.dataset.tier), true));
     });
 
-    applyLevel(0);
+    applyLevel(0, false);
   }
 
-  return { syncChapter, applyLevel };
+  return { syncChapter, applyLevel, setNotice };
 }
